@@ -49,7 +49,7 @@ internal val Ink = Color(0xFF102834)
 internal val Muted = Color(0xFF45616B)
 internal val Ocean = Color(0xFF006F70)
 internal val Foam = Color(0xFFD2EDE7)
-private val Signal = Color(0xFFFFAC56)
+internal val Signal = Color(0xFFFFAC56)
 
 @Composable
 internal fun Type(text: String, size: Int, color: Color = Ink, bold: Boolean = false, lines: Int = Int.MAX_VALUE) {

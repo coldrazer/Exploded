@@ -32,6 +32,7 @@ internal fun DetailPanel(state: UiState, store: ExplodedStore) {
     }
     key(d.key) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            LensPanel(d)
             Type(state.model?.spec?.title.orEmpty(), 25, Ocean, true)
             Type("Pinch to open   /   Hold to go up   /   Drag grid to orbit", 21, Muted)
             if (depth > 1) Type(state.trail.dropLast(1).joinToString("   ›   ") { it.node.title }, 23, Muted)
