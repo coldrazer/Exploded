@@ -108,7 +108,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         spec = preview ?: state.model?.spec,
         mode = if (preview != null) ViewMode.Free(0.5f) else state.mode,
         pulls = if (free && preview == null) state.view.pulls else emptyMap(),
-        selected = station?.id ?: state.selectedPartId,
+        selected = state.training?.takeUnless { it.timed }?.case?.target ?: station?.id ?: state.selectedPartId,
         highlight = state.highlight + if (state.directHands) state.lesson.highlights else emptySet(),
         gauge = state.ruler,
         dial = state.dial,

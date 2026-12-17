@@ -33,3 +33,7 @@ In Tools or an open component, choose Time control. Scrub the 240-step cycle, fr
 ### 8. spatial measurement tools
 
 Choose Measure in Tools or in a detail. Pinch two centers for a dotted ruler and projected bounding-box clearance. A third point gives angle ABC. The caliper reports local bounds. Negative projected gap means the boxes overlap on that axis. Values use diagram coordinates with separate scaled estimates when available. In a detail, move the section slider through the mesh to see its intersection contour.
+
+### 9. Academy repair missions and badges
+
+Learn contains a guided repair and a 60-second test per subject. Detach the faulty piece, snap it back and answer the assessment. Guided mode identifies the part. Badges persist on the device alongside the existing rebuild scores and spaced review. These are practice achievements.

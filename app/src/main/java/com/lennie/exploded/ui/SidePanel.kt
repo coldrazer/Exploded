@@ -450,6 +450,8 @@ private fun LearnTab(state: UiState, store: ExplodedStore) {
             ReviewSection(state, store)
             return@Column
         }
+        if (state.directHands) Academy(state, store)
+        if (state.training != null)return@Column
         MasteryRow(state, store)
         QuizSection(state, store)
     }

@@ -18,6 +18,7 @@ import com.lennie.exploded.domain.Gauge
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.Language
 import com.lennie.exploded.domain.Leitner
+import com.lennie.exploded.domain.Mission
 import com.lennie.exploded.domain.Part
 import com.lennie.exploded.domain.QuizItem
 import com.lennie.exploded.domain.SceneSpec
@@ -177,6 +178,8 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val mission: Mission? = null,
+    val awards: Set<String> = emptySet(),
     val gauge: Gauge? = null,
     val timeline: TimeDial? = null,
     val instruction: Lesson = Lesson(),
@@ -231,6 +234,7 @@ data class UiState(
     val compare: CompareState = CompareState(),
 ) {
     val detail get() = trail.lastOrNull()
+    val training get() = mission?.takeIf { panel == SidePanel.LEARN && detail == null && directHands }
     val ruler get() = gauge?.takeIf {
         directHands && it.scene == (detail?.scene?.id ?: model?.id) &&
             (detail != null && detail?.close != true || panel == SidePanel.MODEL && detail == null)
@@ -267,6 +271,7 @@ const val DEFAULT_MODEL_ID = "jet_engine"
 
 /** Persisted switches the store reads and writes; implemented by [com.lennie.exploded.data.Settings]. */
 interface Preferences {
+    var awards: Set<String>
     var solved: Set<String>
     var onboardingSeen: Boolean
     var muted: Boolean

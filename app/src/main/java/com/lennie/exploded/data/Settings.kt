@@ -21,6 +21,10 @@ class Settings(context: Context) : TokenStore, Preferences {
         }
     }
 
+    override var awards: Set<String>
+        get() = prefs.getStringSet("academy", emptySet()).orEmpty().toSet()
+        set(value) = prefs.edit { putStringSet("academy", value) }
+
     override var solved: Set<String>
         get() = prefs.getStringSet("solved", emptySet()).orEmpty().toSet()
         set(value) = prefs.edit { putStringSet("solved", value) }

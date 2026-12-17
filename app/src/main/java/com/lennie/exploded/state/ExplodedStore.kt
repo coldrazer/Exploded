@@ -20,6 +20,7 @@ import com.lennie.exploded.domain.FaultLab
 import com.lennie.exploded.domain.Gauge
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.HandAssembly
+import com.lennie.exploded.domain.Mission
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.PromptRules
 import com.lennie.exploded.domain.QuizScoring
@@ -62,6 +63,7 @@ class ExplodedStore(
 ) {
     private val _state = MutableStateFlow(
         UiState(
+            awards = prefs.awards,
             solved = prefs.solved,
             generationConfigured = generator.configured,
             showOnboarding = !prefs.onboardingSeen,
@@ -172,6 +174,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                mission = null,
                 gauge = null,
                 timeline = null,
                 handled = null,
@@ -331,11 +334,45 @@ class ExplodedStore(
 
     // ---- selection ----
 
+    fun startMission(timed: Boolean) {
+        val s = _state.value
+        val id = s.model?.id ?: return
+        if (id !in Mission.cases || !s.directHands)return
+        snap(1f)
+        _state.update {
+            it.copy(
+                panel = SidePanel.LEARN,
+                selectedPartId = null,
+                layer = null,
+                gauge = null,
+                timeline = null,
+                mission = Mission(id, timed, clock()),
+            )
+        }
+    }
+    fun exitMission() = _state.update { it.copy(mission = null) }
+    fun answerMission(option: Int) {
+        val active = _state.value.training ?: return
+        val next = active.assess(option, clock())
+        if (next.complete) {
+            prefs.awards = prefs.awards + next.badge
+            host.sound(SoundKind.SUCCESS)
+        }
+        _state.update { it.copy(mission = next, awards = prefs.awards) }
+    }
+    fun missionTime() = clock()
+
     fun onModelGesture(sceneId: String, partId: String, action: HandAssembly.Action) {
         val s = _state.value
         val detail = s.detail
         val scene = detail?.scene ?: s.model?.spec ?: return
         if (!s.directHands || scene.id != sceneId) return
+        s.training?.let { mission ->
+            val next = mission.handle(partId, action, clock())
+            _state.update { it.copy(mission = next) }
+            if (next.repaired && !mission.repaired)host.sound(SoundKind.PLACE)
+            return
+        }
         if (action == HandAssembly.Action.OPEN) {
             s.ruler?.let {
                 measure(it.pick(partId))
@@ -645,6 +682,7 @@ class ExplodedStore(
     }
 
     fun showPanel(panel: SidePanel) {
+        if (panel != SidePanel.LEARN)exitMission()
         measure(null)
         if (_state.value.cascade != null) simulate(null)
         if (_state.value.detail != null) backInside(0)

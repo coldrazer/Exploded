@@ -215,6 +215,7 @@ class FakeNarrator(var available: Boolean = true, private val msPerLine: Long = 
 }
 
 class FakePrefs : Preferences {
+    override var awards: Set<String> = emptySet()
     override var solved = emptySet<String>()
     override var onboardingSeen = false
     override var muted = false
