@@ -31,6 +31,7 @@ class SceneController(private val workbench: Boolean = false) {
     val owner: Entity = Entity().also { it.setName("exploded_owner") }
     private val bank = ResourceBank()
     val primary = ModelRig(bank, "rig_primary")
+    internal val instruments = Instruments(bank, this)
     private var secondary: ModelRig? = null
     private var attached = false
     private val adopted = HashSet<Long>()
@@ -76,11 +77,13 @@ class SceneController(private val workbench: Boolean = false) {
 
     fun rotateBy(deltaRadians: Float) {
         if (!deltaRadians.isFinite()) return
+        if (instruments.plotting)return instruments.rotate(deltaRadians)
         primary.rotateBy(deltaRadians)
         secondary?.rotateBy(deltaRadians)
     }
 
     fun resetRotation() {
+        if (instruments.plotting)return instruments.reset()
         primary.resetRotation()
         secondary?.resetRotation()
     }
@@ -237,6 +240,7 @@ class SceneController(private val workbench: Boolean = false) {
     fun destroy() {
         secondary?.destroy()
         secondary = null
+        instruments.destroy()
         primary.destroy()
         leaders.values.forEach { it.destroy() }
         leaders.clear()

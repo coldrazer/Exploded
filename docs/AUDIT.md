@@ -31,3 +31,15 @@ The [smoke script](../scripts/workbench-smoke.sh) checks semantic click response
 - The debug APK is for evaluation. Release signing, distribution and hackathon submission were outside this run.
 - The optional Worker was tested locally. Before deploying, check provider model availability, pricing and quota enforcement. Its key-value counters can lag under concurrent requests. No live provider call was needed for these five scenes.
 - The PC and engine are instructional diagrams. The fault diagnosis is a simulation. The paper is a worked example of counting note starts in the bundled score, with no claim of peer review.
+
+## Version 2.1 lab verification
+
+The [lab guide](LABS.md) covers the five new experiments. The additional automated tests exercise both spool work balances across 1,024 control combinations, out-of-range cycle behavior, frame bottlenecks, causal attention, temperature, stereo gains, dense and silent patterns, the exact phase distribution, station mapping and shared score state. A failing engine test exposed a case where the assumed exhaust pressure fell below ambient. Lab now marks that operating point as unavailable and withholds the thrust result.
+
+The version 2.1 test run passed 215 domain, 77 app, 148 Worker and 10 instrumented tests, 450 in total. Android lint, Kotlin style, the offline evaluation self-test and the generated-file comparison also passed.
+
+The [PICO lab walkthrough](../scripts/lab-smoke.sh) performed 46 control actions in one process. All 35 underlying parts loaded across the five subjects, then the engine loaded again. The run exercised both mechanical close-ups, head and temperature changes, a 4K synthetic workload, live stereo edits, and analysis of the modified score. Android reported an active media track. The paper showed 18 starts on 13 occupied slots after the first bass hit was removed.
+
+During this walkthrough, 31 samples from Android dumpsys meminfo ranged from approximately 133 to 149 MiB of proportional set size for the app process. Sampling occurred about every four seconds. This range is specific to one emulator session and may miss peaks. The final framing adjustment reduced the maximum magnification to leave room for the caption. Hardware frame pacing, eye and hand input, subjective audio and prolonged thermal performance remain unmeasured.
+
+After the framing adjustment the standard walkthrough passed on the signed debug APK, including the engine repair and original song playback. The installed package and standalone APK shared SHA-256 `2f5381953f6a62833880c599a1f858a0c57a45c0b1e5e0439ed2f1a5b259b6cb`. This identifies the tested local binary. Other debug signing keys can produce a different digest.

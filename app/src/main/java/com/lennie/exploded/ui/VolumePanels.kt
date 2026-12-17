@@ -62,6 +62,7 @@ fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit)
                 val tour = state.tour
                 val step = state.stepIndex
                 when {
+                    state.experiment != null -> LabDock(state, store, onResetView)
                     challenge != null -> ChallengeControls(challenge, spec, store)
                     tour != null -> TourControls(tour, state, store)
                     step != null -> StepControls(spec, step, store)

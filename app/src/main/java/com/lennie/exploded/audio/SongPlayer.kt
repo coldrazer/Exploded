@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import com.lennie.exploded.domain.Afterglow
+import com.lennie.exploded.domain.Score
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
@@ -12,18 +13,34 @@ import kotlinx.coroutines.withContext
 /** The transport keeps running when a stem is isolated. Playback never blocks the UI thread. */
 class SongPlayer {
     @Volatile
-    var solo: String? = null
+    var mix = Score()
 
     @Volatile
     var slot: Int = -1
         private set
 
     private val rate = SoundSynth.SAMPLE_RATE
-    private val stems by lazy { Afterglow.pattern.keys.associateWith { Afterglow.render(it, rate) } }
+    private val ids = Afterglow.pattern.keys.toList()
+
+    @Volatile private var rendered: Pair<List<Int>, List<ShortArray>>? = null
+
+    suspend fun prepare(score: Score) = withContext(Dispatchers.Default) {
+        val old = rendered
+        val samples = ids.mapIndexed { i, id ->
+            if (old != null && old.first[i] == score.tracks[i]) {
+                old.second[i]
+            } else {
+                Afterglow.render(id, rate, score.starts(i))
+            }
+        }
+        if (currentCoroutineContext().isActive) rendered = score.tracks to samples
+    }
 
     suspend fun play() = withContext(Dispatchers.IO) {
-        val samples = stems
-        val length = samples.values.first().size
+        while (rendered == null) kotlinx.coroutines.delay(8)
+        val length = requireNotNull(rendered).second.first().size
+        val left = FloatArray(256)
+        val right = FloatArray(256)
         val buffer = ShortArray(512)
         val track = AudioTrack.Builder()
             .setAudioAttributes(
@@ -32,14 +49,14 @@ class SongPlayer {
             )
             .setAudioFormat(
                 AudioFormat.Builder().setSampleRate(rate)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build(),
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build(),
             ).setTransferMode(AudioTrack.MODE_STREAM)
             .setBufferSizeInBytes(
                 maxOf(
                     4096,
                     AudioTrack.getMinBufferSize(
                         rate,
-                        AudioFormat.CHANNEL_OUT_MONO,
+                        AudioFormat.CHANNEL_OUT_STEREO,
                         AudioFormat.ENCODING_PCM_16BIT,
                     ),
                 ),
@@ -48,18 +65,25 @@ class SongPlayer {
             track.play()
             var cursor = 0
             while (currentCoroutineContext().isActive) {
-                val selected = solo
-                buffer.fill(0)
-                for ((id, stem) in samples) {
-                    if (selected != null && selected != id) continue
-                    for (i in buffer.indices) {
-                        val value = buffer[i] + stem[(cursor + i) % length]
-                        buffer[i] = value.coerceIn(-32768, 32767).toShort()
+                val levels = mix
+                val samples = requireNotNull(rendered).second
+                left.fill(0f)
+                right.fill(0f)
+                for ((row, stem) in samples.withIndex()) {
+                    val (l, r) = levels.gains(row)
+                    for (i in left.indices) {
+                        val sample = stem[(cursor + i) % length]
+                        left[i] += sample * l
+                        right[i] += sample * r
                     }
+                }
+                for (i in left.indices) {
+                    buffer[2 * i] = left[i].toInt().coerceIn(-32768, 32767).toShort()
+                    buffer[2 * i + 1] = right[i].toInt().coerceIn(-32768, 32767).toShort()
                 }
                 val count = track.write(buffer, 0, buffer.size)
                 check(count > 0) { "Audio output stopped" }
-                cursor = (cursor + count) % length
+                cursor = (cursor + count / 2) % length
                 slot = ((track.playbackHeadPosition.toUInt().toLong() % length) * 64 / length).toInt() % 16
             }
         } finally {

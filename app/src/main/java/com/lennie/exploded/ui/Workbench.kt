@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lennie.exploded.domain.Bench
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FaultLab
 import com.lennie.exploded.domain.RepairPhase
@@ -121,7 +122,9 @@ internal fun DrawingBoard(state: UiState, slot: Int) {
         }
         val subject = spec?.id
         val selected = spec?.parts?.find { it.id == state.selectedPartId }
-        val note = if (selected != null && subject != "song") {
+        val note = state.experiment?.let {
+            labNote(subject, it, songSlot = slot)
+        } ?: if (selected != null && subject != "song") {
             selected.name
         } else {
             when (subject) {
@@ -151,8 +154,20 @@ internal fun DrawingBoard(state: UiState, slot: Int) {
                 state.challenge != null -> "REASSEMBLY"
                 else -> "EXPLODED VIEW"
             }
-            Type("$status    /    $count PARTS", 26, Signal, true)
-            Type(spec?.title ?: "Opening workbench…", 49, Color.White, true, lines = 1)
+            if (state.experiment != null) {
+                Type("EXPERIMENT    /    ${labMetric(subject,state.bench)}", 26, Signal, true)
+            } else {
+                Type("$status    /    $count PARTS", 26, Signal, true)
+            }
+            Type(
+                state.experiment?.let {
+                    labTitle(subject)
+                } ?: spec?.title ?: "Opening workbench…",
+                49,
+                Color.White,
+                true,
+                lines = 1,
+            )
         }
     }
 }
@@ -173,7 +188,12 @@ internal fun Navigation(state: UiState, store: ExplodedStore) {
                 drawLine(color, Offset(.5f * w, y + .20f * w), Offset(.92f * w, y), w * .12f)
             }
         }
-        Type("EXPLODED", 39, Ink, true, Modifier.weight(1f))
+        Type("EXPLODED", 36, Ink, true, Modifier.weight(1f))
+        if (state.model?.id in Bench.subjects && state.streamPreview == null &&
+            state.freeExplore && state.diagnosis == null
+        ) {
+            Key("Lab", primary = true, onClick = { store.showPanel(SidePanel.EXPERIMENT) })
+        }
         Key("Settings", selected = state.panel == SidePanel.SETTINGS) { store.showPanel(SidePanel.SETTINGS) }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {

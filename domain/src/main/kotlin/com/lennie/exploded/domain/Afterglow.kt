@@ -24,15 +24,15 @@ object Afterglow {
         listOf(79, 76, 72, 67, 64),
     )
 
-    /** Render once on the audio thread. Four bars, with note tails wrapping at the loop point. */
-    fun render(id: String, rate: Int): ShortArray {
+    /** Render the edited stem on a worker thread. Four bars, with note tails wrapping at the loop point. */
+    fun render(id: String, rate: Int, starts: List<Int> = pattern.getValue(id)): ShortArray {
         val bar = rate * 60 * 4 / BPM
         val out = ShortArray(bar * 4)
         val noise = Random(96)
         for (b in 0..3) {
-            pattern.getValue(id).forEachIndexed { n, slot ->
+            starts.forEachIndexed { n, slot ->
                 val start = b * bar + slot * bar / 16
-                val note = if (id == "lead") melody[b][n] else roots[b] + listOf(0, 7, 12, 0, 7, 12)[n]
+                val note = if (id == "lead") melody[b][n % 5] else roots[b] + listOf(0, 7, 12, 0, 7, 12)[n % 6]
                 val hz = 440.0 * 2.0.pow((note - 69) / 12.0)
                 var previous = 0.0
                 for (i in 0 until rate * 3 / 5) {
@@ -51,7 +51,7 @@ object Afterglow {
                     }
                     val fade = min(1.0, min(t * 400, (0.6 - t) * 30))
                     val j = (start + i) % out.size
-                    out[j] = (out[j] + 31000 * fade * v).toInt().toShort()
+                    out[j] = (out[j] + 31000 * fade * v).toInt().coerceIn(-32768, 32767).toShort()
                 }
             }
         }

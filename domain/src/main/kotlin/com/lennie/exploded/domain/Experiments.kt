@@ -1,0 +1,291 @@
+package com.lennie.exploded.domain
+
+import java.util.Locale
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.pow
+
+/** Independent controls survive switching subjects during a session. */
+data class Bench(
+    val engine: Engine = Engine(),
+    val decoder: Decoder = Decoder(),
+    val pc: Workload = Workload(),
+    val score: Score = Score(),
+    val study: Study = Study(),
+    val station: Int = 0,
+    val row: Int = 0,
+    val column: Int = 0,
+    val isolate: Boolean = false,
+) {
+    companion object {
+        val subjects = setOf("jet_engine", "language_model", "computer", "song", "paper")
+    }
+}
+
+fun Double.reading() = String.format(Locale.US, "%.1f", this)
+fun Double.percent() = (this * 100).reading() + "%"
+
+data class Station(val id: String, val label: String, val value: String, val explanation: String)
+
+/** Static, constant-property separate-stream teaching cycle. Ignore fuel mass and pressure thrust.
+ * Station temperatures are total temperatures. Each turbine supplies its own spool's work.
+ */
+data class Engine(val throttle: Int = 75, val bypass: Int = 5, val efficiency: Int = 88) {
+    private val load = throttle / 100.0
+    private val fanRatio = 1 + .55 * load
+    private val lowRatio = 1 + 1.4 * load
+    private val highRatio = 1 + 10 * load
+    private val eta = efficiency / 100.0
+    private fun compress(t: Double, ratio: Double) = t * (1 + (ratio.pow(2.0 / 7) - 1) / eta)
+    private val inlet = 288.0
+    val fan = compress(inlet, fanRatio)
+    val low = compress(fan, lowRatio)
+    val high = compress(low, highRatio)
+    val burner = 920 + 780 * load
+    val hpt = burner - (high - low)
+    val lpt = hpt - (low - fan) - (bypass + 1) * (fan - inlet)
+    val pressure = fanRatio * lowRatio * highRatio
+    private fun expansion(start: Double, end: Double) = (1 - (1 - end / start) / .9).coerceAtLeast(0.0).pow(3.5)
+    val exitRatio = pressure * .95 * expansion(burner, hpt) * expansion(hpt, lpt)
+    private fun velocity(t: Double, pr: Double) =
+        kotlin.math.sqrt(2 * 1005 * t * (1 - pr.coerceAtLeast(1.0).pow(-2.0 / 7)))
+    val core = velocity(lpt, exitRatio)
+    val cold = velocity(fan, fanRatio)
+    val flow = 24 + 96 * load
+
+    // If the LP spool demands too much work the assumed flow cannot discharge to ambient.
+    val thrust = if (exitRatio > 1) flow * (core + bypass * cold) / (1 + bypass) / 1000 else null
+    val stations get() = listOf(
+        Station(
+            "spinner",
+            "Inlet",
+            "288 K",
+            "Static air enters at 101 kPa. Total intake flow is ${flow.reading()} kg/s in this example.",
+        ),
+        Station(
+            "fan",
+            "Fan",
+            "${fan.reading()} K",
+            "Fan pressure ratio ${fanRatio.reading()}. This stage compresses both streams. " +
+                "Bypass exit speed is ${cold.reading()} m/s.",
+        ),
+        Station(
+            "lp_compressor",
+            "LP compressor",
+            "${low.reading()} K",
+            "Only ${(flow / (1 + bypass)).reading()} kg/s enters the core. The low spool " +
+                "powers this stage and the fan.",
+        ),
+        Station(
+            "hp_compressor",
+            "HP compressor",
+            "${high.reading()} K",
+            "Overall pressure ratio ${pressure.reading()}. Lower compressor efficiency " +
+                "adds heat for the same pressure rise.",
+        ),
+        Station(
+            "combustor",
+            "Burner",
+            "${burner.reading()} K",
+            "Heat input ≈ ${(1.005 * (burner - high)).reading()} kJ/kg of core air. The " +
+                "model assumes a 5% total pressure loss.",
+        ),
+        Station(
+            "hp_turbine",
+            "HP turbine",
+            "${hpt.reading()} K",
+            "The temperature drops ${(burner - hpt).reading()} K to pay for high compressor work.",
+        ),
+        Station(
+            "lp_turbine",
+            "LP turbine",
+            "${lpt.reading()} K",
+            "Increasing bypass loads the low spool. More air must pass through the fan per kg of core air.",
+        ),
+        Station(
+            "exhaust_cone",
+            "Core nozzle",
+            "${core.reading()} m/s",
+            "Nozzle pressure ratio ${exitRatio.reading()}. Ideal expansion converts excess " +
+                "total pressure to jet speed.",
+        ),
+        Station(
+            "shaft",
+            "Spool balance",
+            "${((fan - inlet) * (1 + bypass) + low - fan).reading()} K",
+            "Equivalent LP work per kg of core air, divided by specific heat. HP and LP rotate independently.",
+        ),
+        Station(
+            "nacelle",
+            "Bypass duct",
+            "${(flow * bypass / (1 + bypass)).reading()} kg/s",
+            if (thrust == null) {
+                "The assumed bypass flow cannot be sustained at this operating point."
+            } else {
+                "The duct carries the cold stream. Its momentum supplies " +
+                    "${(flow * bypass * cold / (1 + bypass) / 1000).reading()} kN of static thrust."
+            },
+        ),
+    )
+}
+
+/** Synthetic overlapping pipeline. Each stage cost is a service time per frame, in ms. */
+data class Workload(val pixels: Int = 1440, val drawCalls: Int = 2000, val channels: Int = 2, val stream: Int = 12) {
+    val mp = pixels * pixels * 16.0 / 9e6
+    val memory = (80 + 28 * mp) / (channels * 22)
+    val cpu = 1.2 + drawCalls * .002
+    val gpu = 1.5 + mp * 1.75
+    val disk = stream / 3.0
+    val bus = (stream + 12) / 12.0
+    val costs get() = linkedMapOf("ssd" to disk, "memory" to memory, "cpu" to cpu, "board" to bus, "gpu" to gpu)
+    val limit = costs.maxBy { it.value }.key
+    val frame = costs.getValue(limit)
+    val fps = 1000 / frame
+    val power = 38 + 70 * cpu / frame + 235 * gpu / frame
+    val stations get() = listOf(
+        Station(
+            "ssd",
+            "Storage",
+            "${disk.reading()} ms",
+            "Read $stream MB of fresh assets per frame at 3 GB/s. Streaming from cache would reduce this stage.",
+        ),
+        Station(
+            "memory",
+            "DRAM",
+            "${memory.reading()} ms",
+            "Read ${(memory * channels * 22).reading()} MB per frame at ${channels * 22} " +
+                "GB/s. Compare one and two memory channels.",
+        ),
+        Station(
+            "cpu",
+            "CPU",
+            "${cpu.reading()} ms",
+            "Simulation takes 1.2 ms plus 2 µs per draw call. Batching objects reduces command submission time.",
+        ),
+        Station(
+            "board",
+            "PCIe",
+            "${bus.reading()} ms",
+            "Uploads share an effective 12 GB/s path. Each frame moves $stream MB of " +
+                "assets plus 12 MB of commands and buffers.",
+        ),
+        Station(
+            "gpu",
+            "GPU",
+            "${gpu.reading()} ms",
+            "At ${mp.reading()} megapixels, the shader pass costs 1.75 ms/MP plus 1.5 ms fixed overhead.",
+        ),
+        Station(
+            "psu",
+            "Power",
+            "${power.reading()} W",
+            "Synthetic load sums 38 W base, CPU duty × 70 W and GPU duty × 235 W.",
+        ),
+        Station(
+            "fan",
+            "Cooling",
+            "${(power * .12).reading()} K",
+            "Illustrative steady-state temperature rise at 0.12 K/W. Heat and fan speed respond to the workload.",
+        ),
+        Station(
+            "tray",
+            "Chassis",
+            "${(power / 12).reading()} A",
+            "Equivalent current at 12 V. The chassis supports the boards and provides a return path for shielding.",
+        ),
+        Station(
+            "cover",
+            "Air intake",
+            "${(power * .12 + 22).reading()} °C",
+            "Illustrative internal temperature at 22 °C ambient with unobstructed airflow.",
+        ),
+    )
+}
+
+/** Five tokens, two manually designed two-dimensional heads and a five-word readout. */
+data class Decoder(
+    val dog: Boolean = false,
+    val local: Boolean = false,
+    val causal: Boolean = true,
+    val temperature: Int = 10,
+    val query: Int = 4,
+    val key: Int = 1,
+) {
+    val tokens = listOf("The", if (dog) "dog" else "cat", "sat", "on", "the")
+    val words = listOf("mat", "rug", "bed", "floor", "sofa")
+    private val features = listOf(.1, if (dog) -1.0 else 1.0, .5, 0.0, .1)
+    private fun softmax(logits: List<Double>): List<Double> {
+        val max = logits.max()
+        val exps = logits.map { exp(it - max) }
+        val sum = exps.sum()
+        return exps.map { it / sum }
+    }
+    fun dot(q: Int, k: Int): Double {
+        // The local head uses a Fourier position pair. The content head queries noun and verb flags.
+        val a = q * .83
+        val b = k * .83
+        return if (local) {
+            3 * (kotlin.math.cos(a) * kotlin.math.cos(b) + kotlin.math.sin(a) * kotlin.math.sin(b))
+        } else {
+            (if (k == 1) 2.5 else 0.0) * (1 + features[q] * .4) + (if (k == 2) 1.3 else 0.0)
+        }
+    }
+    val weights = List(5) { q ->
+        softmax(
+            List(5) { k ->
+                if (causal && k > q) Double.NEGATIVE_INFINITY else dot(q, k) / kotlin.math.sqrt(2.0)
+            },
+        )
+    }
+    val context = features.indices.sumOf { weights[query][it] * features[it] }
+    val logits = listOf(1 + 3 * context, 1.2 + context, 1 - 3 * context, .9 - context, .55)
+    val probs = softmax(logits.map { it * 10 / temperature })
+    val entropy = -probs.sumOf { it * ln(it) / ln(2.0) }
+    val best = probs.indices.maxBy { probs[it] }
+}
+
+data class Score(
+    val tracks: List<Int> = Afterglow.pattern.values.map { slots -> slots.fold(0) { m, i -> m or (1 shl i) } },
+    val levels: List<Int> = List(4) { 100 },
+    val pans: List<Int> = List(4) { 0 },
+    val solo: Int? = null,
+) {
+    fun hit(row: Int, col: Int) = tracks[row] and (1 shl col) != 0
+    fun toggle(row: Int, col: Int) = copy(tracks = tracks.mapIndexed { i, m -> if (i == row) m xor (1 shl col) else m })
+    fun starts(row: Int) = (0..15).filter { hit(row, it) }
+    fun gains(row: Int): Pair<Float, Float> {
+        val gain = if (solo == null || solo == row) levels[row] / 100f else 0f
+        val pan = pans[row] / 100f
+        return gain * (1 - pan.coerceAtLeast(0f)) to gain * (1 + pan.coerceAtMost(0f))
+    }
+}
+
+/** Hold the kick fixed and rotate the other three tracks independently. Enumeration is exact
+ * for this phase-randomization null, including repeated phases of periodic patterns. */
+data class Study(val excluded: Int? = null, val shift: Int = 0, val histogram: Boolean = false) {
+    private fun rotate(mask: Int, n: Int) = ((mask shl n) or (mask ushr (16 - n))) and 65535
+    fun analyze(score: Score): Evidence {
+        val tracks = score.tracks.mapIndexed { i, m ->
+            when (i) {
+                excluded -> 0
+                2 -> rotate(m, shift)
+                else -> m
+            }
+        }
+        val counts = List(16) { i -> tracks.count { it and (1 shl i) != 0 } }
+        val distribution = MutableList(17) { 0 }
+        val phases = tracks.map { m -> IntArray(16) { rotate(m, it) } }
+        for (a in phases[1]) for (b in phases[2]) {
+            val union = tracks[0] or a or b
+            for (c in phases[3]) distribution[Integer.bitCount(union or c)]++
+        }
+        return Evidence(counts, distribution)
+    }
+}
+
+data class Evidence(val counts: List<Int>, val distribution: List<Int>) {
+    val coverage = counts.count { it > 0 }
+    val collisions = counts.sum() - coverage
+    val tail = distribution.drop(coverage).sum() / 4096.0
+    val mean = distribution.indices.sumOf { it * distribution[it] } / 4096.0
+}

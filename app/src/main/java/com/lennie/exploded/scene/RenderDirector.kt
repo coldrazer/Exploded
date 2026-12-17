@@ -36,6 +36,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val colorblind: Boolean = false,
         val compareSpec: SceneSpec? = null,
         val lifeScale: Float? = null,
+        val bench: com.lennie.exploded.domain.Bench? = null,
+        val spread: Float = 0f,
     )
 
     private var inputs: Inputs? = null
@@ -44,6 +46,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     private var pendingTransition = false
     private var transitionStartNs: Long? = null
     private var motionStartNs: Long? = null
+    private var elapsed = 0f
 
     /** Applies new inputs. Returns true when at least one frame is needed. */
     suspend fun update(next: Inputs): Boolean {
@@ -63,6 +66,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             scene.secondaryColorblind(PoseEngine.poses(compare, ViewMode.Free(COMPARE_EXPLODE)), next.colorblind)
         }
 
+        scene.primary.inspect(next.selected?.takeIf { next.bench?.isolate == true }, next.spread)
+        scene.instruments.update(spec.id, next.bench, next.spread, next.colorblind)
         inputs = next
         val newTargets = PoseEngine.poses(spec, next.mode, next.pulls)
         if (newTargets != targets) {
@@ -102,11 +107,16 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         }
         val moving = i.motionOn && spec.motion != null
         if (moving) {
-            val start = motionStartNs ?: nowNs.also { motionStartNs = it }
+            val dt = motionStartNs?.let { ((nowNs - it) / 1e9f).coerceIn(0f, .1f) } ?: 0f
+            motionStartNs = nowNs
             val speed = if (i.reducedMotion) i.motionSpeed * REDUCED_SPEED else i.motionSpeed
-            poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt((nowNs - start) / 1e9f, speed), i.stopped)
+            // Accumulate phase instead of multiplying the full run time by each new speed.
+            if (dt == 0f) elapsed = 0f
+            elapsed += dt * speed
+            poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt(elapsed, 1f), i.stopped)
         }
         scene.primary.applyPoses(poses, looks(i, targets), i.colorblind)
+        i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
         return transitioning || moving
     }
 
@@ -116,6 +126,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val cut = i.cutaway?.let { Cutaway.cutParts(poses, scene.primaryFit(), scene.primary.yawRadians, it) }.orEmpty()
         return poses.associate { p ->
             p.partId to when {
+                i.bench?.isolate == true -> Look.NORMAL
                 p.partId == i.selected -> Look.SELECTED
                 p.partId in failed -> Look.FAILED
                 p.partId in cut -> Look.CUT

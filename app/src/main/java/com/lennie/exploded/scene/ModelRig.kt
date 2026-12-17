@@ -154,7 +154,31 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         else -> 0f
     }
 
+    private var isolated: String? = null
+    private var pitch = 0f
+
+    fun inspect(id: String?, zoom: Float) {
+        if (id != isolated) {
+            isolated = id
+            pitch = 0f
+            nodes.forEach { (key, node) -> node.entity.enabled = id == null || key == id }
+        }
+        if (id != null) {
+            nodes[id]?.let {
+                val radius = PoseEngine.boundingRadius(it.part).coerceAtLeast(.001f)
+                scaleOverride = halfExtent * (.27f + .24f * zoom) / radius
+            }
+        }
+    }
+
+    fun tilt(delta: Float) {
+        if (isolated == null || !delta.isFinite()) return
+        pitch = (pitch + delta).coerceIn(-1.5f, 1.5f)
+        applyRootTransform()
+    }
+
     fun resetRotation() {
+        pitch = 0f
         yawRadians = initialYaw(spec)
         applyRootTransform()
     }
@@ -222,12 +246,15 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         }
     }
 
+    fun anchor(id: String): Vec3? = current[id]?.minus(fit.center)
+
     fun snapshot(): Map<String, Vec3> = HashMap(current)
 
     fun applyPoses(poses: List<PartPose>, looks: Map<String, Look>, colorblind: Boolean) {
         poses.forEach { pose ->
             val node = nodes[pose.partId] ?: return@forEach
-            val local = pose.position - fit.center
+            if (isolated != null && isolated != pose.partId) return@forEach
+            val local = if (isolated != null) Vec3.ZERO else pose.position - fit.center
             node.entity.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(local.x, local.y, local.z))
                 setQuaternion(pose.rotation.toSdk())
@@ -264,6 +291,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             node.entity.destroy()
         }
         bank.forgetMeshes()
+        isolated = null
+        pitch = 0f
         nodes.clear()
         entityToPart.clear()
         current.clear()
@@ -280,7 +309,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         val s = shownScale
         root.components[TransformComponent::class.java]?.apply {
             setPosition(Vector3(offset.x, offset.y, offset.z))
-            setQuaternion(Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians).toSdk())
+            val yaw = Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians)
+            setQuaternion((Quat4.axisAngle(Vec3(1f, 0f, 0f), pitch) * yaw).toSdk())
             setScaleVector(Vector3(s, s, s))
         }
     }

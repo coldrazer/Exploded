@@ -2,7 +2,21 @@
 
 Take apart a jet engine, trace a token through a language model, inspect a running PC, solo a bass line, and check a paper's claim against the music you just heard. All five experiences run offline in a native PICO spatial app.
 
-![Exploded jet engine in the PICO emulator](docs/views/jet_engine.png)
+![Two-spool engine experiment in the PICO emulator](docs/views/lab_engine.png)
+
+## Experiment in Lab
+
+Choose one of the five subjects in **Explore**, then select **Lab** beside Settings. Lab parameters and edits stay in memory while you switch subjects. **Exit lab** returns to the original exhibit. Restarting the app resets the experiments.
+
+| Experiment | First thing to try |
+| --- | --- |
+| [Engine test stand](docs/views/lab_engine.png) | Change throttle, bypass ratio and compressor efficiency. Follow both streams. Select **Isolate** and **Next station** for a [close-up of the blade rows](docs/views/lab_rotor.png). Drag vertically to tilt an isolated part. |
+| [Attention microscope](docs/views/lab_llm.png) | Swap cat for dog and compare predictions. Probe a row and column, unmask a future token, then change temperature and watch the five output bars. |
+| [Frame profiler](docs/views/lab_computer.png) | Switch from 1440p to 4K. Use **Find bottleneck**, then change the memory channels or asset budget. Isolate the [motherboard](docs/views/lab_board.png) to examine its traces. |
+| [Stereo sequencer](docs/views/lab_song.png) | Tap the 64 spatial pads to change the rhythm during playback. Pick a row, set level and pan, or listen to it solo. |
+| [Rhythm replication](docs/views/lab_study.png) | Analyze the score you edited. Exclude a track, shift the bass or inspect any bin of the exact distribution over 4,096 alignments. |
+
+The [lab guide](docs/LABS.md) explains what the instruments measure and how to reproduce the experiments.
 
 ## Try the five views
 
@@ -34,13 +48,14 @@ The first build downloads dependencies. No account or API key is needed to run t
 
 ## Verify the build
 
-With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last command uses PICO CLI to exercise the app and capture five spatial screenshots. Start it on **Explore** with the jet selected and the app freshly launched.
+With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last two commands use PICO CLI to exercise the app and capture spatial screenshots. Start each on **Explore** with the jet selected and the app freshly launched.
 
 ```sh
 scripts/check.sh
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w com.lennie.exploded.test/androidx.test.runner.AndroidJUnitRunner
 scripts/workbench-smoke.sh
+scripts/lab-smoke.sh
 ```
 
 See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope of the original prototype.

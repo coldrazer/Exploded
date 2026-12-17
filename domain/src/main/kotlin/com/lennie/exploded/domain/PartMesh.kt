@@ -44,19 +44,27 @@ class PartMesh {
     }
 
     /** A closed tooth or vane between two rings. Twist is specified at the tip. */
-    private fun vanes(count: Int, hub: Float, tip: Float, half: Float, swept: Boolean) {
+    private fun vanes(
+        count: Int,
+        hub: Float,
+        tip: Float,
+        half: Float,
+        swept: Boolean,
+        offset: Float = 0f,
+        phase: Float = 0f,
+    ) {
         val pitch = TAU / count
         repeat(count) { i ->
             fun ring(r: Float, outer: Boolean): List<Vec3> {
-                val a = pitch * (i + if (swept && outer) 0.58f else 0f)
+                val a = pitch * (i + phase + if (swept && outer) 0.58f else 0f)
                 val w = pitch * if (swept) 0.36f else if (outer) 0.18f else 0.3f
                 val tilt = if (swept) half * (if (outer) 0.4f else 0.8f) else 0f
                 val h = if (swept) half * 0.13f else half
                 return listOf(
-                    point(r, -h - tilt, a - w),
-                    point(r, h - tilt, a - w),
-                    point(r, h + tilt, a + w),
-                    point(r, -h + tilt, a + w),
+                    point(r, offset - h - tilt, a - w),
+                    point(r, offset + h - tilt, a - w),
+                    point(r, offset + h + tilt, a + w),
+                    point(r, offset - h + tilt, a + w),
                 )
             }
             val base = ring(hub, false)
@@ -103,6 +111,19 @@ class PartMesh {
             val jet = model == "jet_engine"
             when {
                 part.primitive == Primitive.CONE -> turn(0f to -h, r to -h, 0f to h)
+                jet && part.id == "shaft" -> {
+                    turn(0f to -h, r * .64f to -h, r * .64f to h, 0f to h)
+                    turn(.68f * r to -.48f * h, r to -.48f * h, r to .51f * h, .68f * r to .51f * h)
+                    for (i in listOf(-.83f, -.46f, .49f, .85f)) {
+                        val y = i * h
+                        turn(
+                            .61f * r to y - .005f,
+                            1.35f * r to y - .005f,
+                            1.35f * r to y + .005f,
+                            .61f * r to y + .005f,
+                        )
+                    }
+                }
                 jet && part.id == "nacelle" -> {
                     turn(r * 0.94f to -h, r to -h, r to h, r * 0.94f to h)
                     for (y in listOf(-0.96f, -0.45f, 0.45f, 0.96f)) {
@@ -119,7 +140,30 @@ class PartMesh {
                     (model == "centrifugal_pump" && part.id == "impeller") -> {
                     val hub = r * if (part.id == "fan") 0.35f else 0.55f
                     turn(0f to -h, hub to -h, hub to h, 0f to h)
-                    vanes(p.teeth ?: 18, hub * 0.97f, r, h, true)
+                    // Stagger successive blade rows while retaining one draw call per rotor.
+                    val rows = when (part.id) {
+                        "lp_compressor" -> 3
+                        "hp_compressor" -> 5
+                        "lp_turbine" -> 2
+                        else -> 1
+                    }
+                    repeat(rows) { i ->
+                        val center = (2 * i + 1 - rows) * h / rows
+                        val radius = r * (1f - .12f * i / rows)
+                        vanes(p.teeth ?: 18 + i * 2, hub * .97f, radius, h / rows, true, center, i * .45f)
+                    }
+                    if (jet) {
+                        for (side in listOf(-1f, 1f)) {
+                            val y = side * h
+                            val lip = h * .065f
+                            turn(
+                                hub * .72f to y - lip,
+                                hub * .92f to y - lip,
+                                hub * .92f to y + lip,
+                                hub * .72f to y + lip,
+                            )
+                        }
+                    }
                 }
                 part.primitive == Primitive.GEAR -> {
                     val hub = r - requireNotNull(p.toothDepth)

@@ -4,6 +4,7 @@ import com.lennie.exploded.data.LoadedModel
 import com.lennie.exploded.data.db.LibraryRow
 import com.lennie.exploded.domain.AskAnswer
 import com.lennie.exploded.domain.Badge
+import com.lennie.exploded.domain.Bench
 import com.lennie.exploded.domain.ChallengeEngine
 import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.Comparison
@@ -23,6 +24,7 @@ import com.lennie.exploded.domain.ViewMode
 enum class SidePanel(val label: String) {
     LAB("Explore"),
     PARTS("Parts"),
+    EXPERIMENT("Lab"),
     LIBRARY("Library"),
     BUILD("Build"),
     MODEL("Tools"),
@@ -169,6 +171,7 @@ data class CompareState(
 )
 
 data class UiState(
+    val bench: Bench = Bench(),
     val library: List<LibraryRow> = emptyList(),
     val libraryLoaded: Boolean = false,
     val libraryError: String? = null,
@@ -219,6 +222,12 @@ data class UiState(
     /** Parts shown as failed in the what-if chain, in order. */
     val failedParts: List<String>
         get() = whatIf?.chain?.links?.take(whatIf.revealed)?.map { it.partId }.orEmpty()
+
+    /** The technical lab shares the current model and only runs in free exploration. */
+    val experiment get() = bench.takeIf {
+        panel == SidePanel.EXPERIMENT && freeExplore && streamPreview == null && diagnosis == null &&
+            model?.id in Bench.subjects && compare.other == null
+    }
 
     /** Hand pulls, motion and cutaway only apply in free exploration. */
     val freeExplore: Boolean get() = challenge == null && tour == null && mode is ViewMode.Free

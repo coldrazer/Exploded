@@ -136,4 +136,42 @@ class WorkbenchTest {
             }
         }
     }
+
+    @Test
+    fun labSelectsPartsAndCarriesEditedScoreToStudy() = runTest {
+        val store = harness(configured = false, extra = subjects.drop(1)).store
+        for (id in subjects) {
+            store.openModel(id)
+            runCurrent()
+            store.showPanel(SidePanel.EXPERIMENT)
+            val b = requireNotNull(store.state.value.experiment)
+            when (id) {
+                "jet_engine", "computer" -> {
+                    val stations = if (id == "jet_engine") b.engine.stations else b.pc.stations
+                    val model = requireNotNull(store.state.value.model)
+                    assertEquals(model.spec.parts.map { it.id }.toSet(), stations.map { it.id }.toSet())
+                    stations.forEachIndexed { i, station ->
+                        store.selectPart(station.id)
+                        assertEquals(i, store.state.value.bench.station)
+                        assertNull(store.state.value.selectedPartId)
+                    }
+                }
+                "language_model" -> {
+                    store.probe(7)
+                    assertEquals(1, store.state.value.bench.decoder.query)
+                    assertEquals(2, store.state.value.bench.decoder.key)
+                    store.probe(29)
+                    assertEquals(4, store.state.value.bench.column)
+                }
+                "song" -> store.probe(32)
+                "paper" -> {
+                    assertEquals(18, b.study.analyze(b.score).counts.sum())
+                    store.probe(63)
+                    assertEquals(0, store.state.value.bench.column)
+                }
+            }
+            store.showPanel(SidePanel.LAB)
+            assertNull(store.state.value.experiment)
+        }
+    }
 }

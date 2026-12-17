@@ -27,10 +27,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lennie.exploded.audio.SongPlayer
 import com.lennie.exploded.audio.Sounds
+import com.lennie.exploded.domain.Afterglow
 import com.lennie.exploded.domain.LabelLayout
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.PullMath
 import com.lennie.exploded.domain.RealScale
+import com.lennie.exploded.domain.Score
 import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.domain.ViewMode
 import com.lennie.exploded.scene.RenderDirector
@@ -71,17 +73,29 @@ const val TABLETOP_STAGE = "tabletop"
 fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
     val preview = state.streamPreview
     val free = state.freeExplore
+    val lab = state.experiment
+    val station = when (state.model?.id) {
+        "jet_engine" -> lab?.engine?.stations?.getOrNull(lab.station)
+        "computer" -> lab?.pc?.stations?.getOrNull(lab.station)
+        else -> null
+    }
     return RenderDirector.Inputs(
+        bench = lab, spread = state.explode,
         spec = preview ?: state.model?.spec,
         mode = if (preview != null) ViewMode.Free(0.5f) else state.mode,
         pulls = if (free && preview == null) state.view.pulls else emptyMap(),
-        selected = state.selectedPartId,
+        selected = station?.id ?: state.selectedPartId,
         highlight = state.highlight,
         failed = state.failedParts,
         cutaway = if (free) state.view.cutaway else null,
         stopped = state.diagnosis?.stopped.orEmpty(),
-        motionOn = state.view.motionOn && free && preview == null,
-        motionSpeed = state.view.motionSpeed,
+        motionOn = state.view.motionOn && free && preview == null &&
+            !(state.model?.id=="jet_engine" && lab!=null && lab.engine.thrust==null),
+        motionSpeed = when {
+            lab == null -> state.view.motionSpeed
+            state.model?.id == "jet_engine" -> lab.engine.throttle / 75f
+            else -> lab.pc.power.toFloat() / 220f
+        },
         animate = state.animate,
         reducedMotion = state.reducedMotion,
         colorblind = state.a11y.colorblind,
@@ -105,7 +119,13 @@ fun ExplodedApp(store: ExplodedStore) {
     var songSlot by remember { mutableIntStateOf(-1) }
     val playing = state.model?.id == "song" && state.view.motionOn && !state.muted &&
         state.freeExplore && state.streamPreview == null
-    LaunchedEffect(state.selectedPartId) { song.solo = state.selectedPartId }
+    val mix = state.experiment?.score ?: remember(state.selectedPartId) {
+        Score(
+            solo = Afterglow.pattern.keys.indexOf(state.selectedPartId).takeIf { it >= 0 },
+        )
+    }
+    LaunchedEffect(mix) { song.mix = mix }
+    LaunchedEffect(mix.tracks, playing) { if (playing) song.prepare(mix) }
     LaunchedEffect(playing) {
         songSlot = -1
         if (!playing) return@LaunchedEffect
@@ -165,16 +185,20 @@ fun ExplodedApp(store: ExplodedStore) {
         fitInfo
     }
 
-    LaunchedEffect(songSlot, state.explode, playing, state.reducedMotion) {
-        scene.primary.playhead(if (playing && !state.reducedMotion) songSlot else -1, state.explode)
+    LaunchedEffect(songSlot, state.explode, playing, state.reducedMotion, state.experiment != null) {
+        scene.primary.playhead(
+            if (playing && !state.reducedMotion && state.experiment == null) songSlot else -1,
+            state.explode,
+        )
+        scene.instruments.playhead(if (playing && !state.reducedMotion) songSlot else -1)
     }
-    val inputs = renderInputs(state, lifeScale)
+    val inputs = remember(state, lifeScale) { renderInputs(state, lifeScale) }
     LaunchedEffect(inputs, sceneReady) {
         if (!sceneReady || !director.update(inputs)) return@LaunchedEffect
         if (scene.primary.failedParts > 0) store.reportSkipped(scene.primary.failedParts)
         do {
             val more = withFrameNanos { director.frame(it) }
-            if (latest.view.labels) revision++
+            if (latest.view.labels && latest.experiment == null) revision++
         } while (more)
     }
 
@@ -198,7 +222,9 @@ fun ExplodedApp(store: ExplodedStore) {
     }
 
     val shown = state.shownSpec ?: state.model?.spec
-    val labelIds = if (state.view.labels && !comparing && state.streamPreview == null && shown != null) {
+    val labelIds = if (state.view.labels && state.experiment == null && !comparing &&
+        state.streamPreview == null && shown != null
+    ) {
         remember(shown.id, shown.parts.size) { LabelLayout.pick(shown, MAX_LABELS_SHOWN) }
     } else {
         emptyList()
@@ -212,8 +238,12 @@ fun ExplodedApp(store: ExplodedStore) {
                 .depth(1280.dp)
                 .onSizeChanged { widthPx = it.width }
                 .pointerInput(scene) {
-                    detectSpatialTapGesture(context, TargetEntity.any { e -> scene.partIdFor(e) != null }) { tap ->
-                        store.selectPart(scene.partIdFor(tap.targetEntity))
+                    detectSpatialTapGesture(
+                        context,
+                        TargetEntity.any { e -> scene.partIdFor(e) != null || scene.instruments.index(e) != null },
+                    ) { tap ->
+                        val cell = scene.instruments.index(tap.targetEntity)
+                        if (cell != null) store.probe(cell) else store.selectPart(scene.partIdFor(tap.targetEntity))
                     }
                 }
                 .pointerInput(scene) {
@@ -223,7 +253,7 @@ fun ExplodedApp(store: ExplodedStore) {
                     var travel = Vec3.ZERO
                     detectSpatialDragGesture(
                         context,
-                        TargetEntity.any { e -> scene.partIdFor(e) != null },
+                        TargetEntity.any { e -> scene.partIdFor(e) != null || scene.instruments.index(e) != null },
                         onDragStart = { _, value ->
                             val s = latest
                             val pulling = s.view.pullMode && s.freeExplore
@@ -239,6 +269,7 @@ fun ExplodedApp(store: ExplodedStore) {
                         val part = id?.let { pid -> latest.model?.spec?.parts?.firstOrNull { it.id == pid } }
                         if (id == null || part == null) {
                             scene.rotateBy(a.x * DRAG_RADIANS_PER_PX)
+                            scene.primary.tilt(a.y * DRAG_RADIANS_PER_PX)
                             if (latest.view.cutaway != null) director.frame(System.nanoTime())
                         } else {
                             travel += scene.dragToOwner(a.x, a.y, a.z)

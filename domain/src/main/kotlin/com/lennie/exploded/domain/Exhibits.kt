@@ -83,21 +83,55 @@ object Exhibits {
                         ink(ColorToken.METAL).box(sign * .18f, 0f, z, .015f, .43f, .006f)
                         ink(ColorToken.METAL).box(0f, sign * .21f, z, .36f, .015f, .006f)
                     }
-                    "board" -> repeat(13) { i ->
-                        val x = -.135f + i * .022f
-                        ink(ColorToken.BRASS).box(x, 0f, z, .003f, .27f, .003f)
-                        if (i % 3 == 0) ink(dark).box(x, -.07f, z, .034f, .055f, .01f)
-                    }
-                    "gpu" -> for (x in listOf(-.075f, 0f, .075f)) {
-                        repeat(10) { i ->
-                            val angle = i * PI.toFloat() / 5
-                            ink(
-                                ColorToken.METAL,
-                            ).box(x + .019f * cos(angle), .019f * sin(angle), z, .025f, .009f, .005f, angle + .4f)
+                    "board" -> {
+                        // Copper traces fan out from a socket to the memory and expansion slots.
+                        val copper = ink(ColorToken.COPPER)
+                        repeat(20) { i ->
+                            val y = .035f + i * .0045f
+                            copper.box(-.071f, y, z, .115f, .0015f, .002f)
+                            copper.box(-.002f, y - .006f, z, .028f, .0015f, .002f, -.5f)
+                            copper.box(.051f, y - .012f, z, .083f, .0015f, .002f)
                         }
-                        ink(orange).box(x, 0f, z, .015f, .015f, .005f)
+                        repeat(3) { i ->
+                            val x = .096f + i * .017f
+                            ink(dark).box(x, .063f, z, .011f, .142f, .006f)
+                            ink(light).box(x, .132f, z + .004f, .012f, .012f, .006f)
+                        }
+                        repeat(2) { i ->
+                            ink(dark).box(-.01f, -.122f + i * .022f, z, .219f, .012f, .008f)
+                        }
+                        repeat(9) { i ->
+                            ink(ColorToken.METAL).box(-.13f + .014f * i, .13f, z, .009f, .011f, .012f)
+                        }
+                        repeat(13) { i ->
+                            val x = -.135f + i * .022f
+                            ink(ColorToken.BRASS).box(x, -.046f, z, .002f, .094f, .002f)
+                            if (i % 3 == 0) ink(dark).box(x, -.07f, z, .034f, .055f, .01f)
+                        }
+                    }
+                    "gpu" -> {
+                        repeat(36) { i ->
+                            ink(ColorToken.METAL).box(i * .007f - .122f, .039f, .006f, .002f, .005f, .106f)
+                        }
+                        repeat(26) { i ->
+                            ink(ColorToken.BRASS).box(i * .006f - .078f, -.04f, 0f, .0045f, .006f, .005f)
+                        }
+                        for (x in listOf(-.075f, 0f, .075f)) {
+                            repeat(10) { i ->
+                                val angle = i * PI.toFloat() / 5
+                                ink(
+                                    ColorToken.METAL,
+                                ).box(x + .019f * cos(angle), .019f * sin(angle), z, .025f, .009f, .005f, angle + .4f)
+                            }
+                            ink(orange).box(x, 0f, z, .015f, .015f, .005f)
+                        }
                     }
                     "cpu" -> {
+                        for (i in 0..9)for (j in 0..9) {
+                            ink(
+                                ColorToken.BRASS,
+                            ).box((i - 4.5f) * .007f, (j - 4.5f) * .007f, -face, .003f, .003f, .006f)
+                        }
                         ink(dark).box(0f, 0f, z, .065f, .065f, .004f)
                         ink(ColorToken.BRASS).box(0f, 0f, z + .003f, .044f, .044f, .003f)
                     }

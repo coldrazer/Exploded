@@ -72,6 +72,7 @@ fun SidePanelContent(state: UiState, store: ExplodedStore) {
         Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (state.panel) {
                 SidePanel.LAB -> LabTab(state, store)
+                SidePanel.EXPERIMENT -> LabPanel(state, store)
                 SidePanel.PARTS -> PartsTab(state, store)
                 SidePanel.LIBRARY -> LibraryTab(state, store)
                 SidePanel.BUILD -> BuildTab(state, store)

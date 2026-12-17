@@ -10,6 +10,7 @@ import com.lennie.exploded.data.LoadedModel
 import com.lennie.exploded.data.ModelStore
 import com.lennie.exploded.data.TextStore
 import com.lennie.exploded.data.db.ModelSource
+import com.lennie.exploded.domain.Bench
 import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FaultLab
@@ -165,7 +166,11 @@ class ExplodedStore(
             it.copy(
                 model = model,
                 diagnosis = fault?.let { case -> Diagnosis(case) },
-                panel = if (fault != null || it.panel == SidePanel.LEARN) SidePanel.LAB else it.panel,
+                panel = if (fault != null || it.panel in listOf(SidePanel.LEARN, SidePanel.EXPERIMENT)) {
+                    SidePanel.LAB
+                } else {
+                    it.panel
+                },
                 shownSpec = model.spec,
                 quality = GeometryLint.check(model.spec),
                 loadingModelId = null,
@@ -299,6 +304,11 @@ class ExplodedStore(
         val s = _state.value
         val model = s.model ?: return
         val part = partId?.let { id -> model.spec.parts.firstOrNull { it.id == id } }
+        s.experiment?.let { b ->
+            val stations = if (model.id == "jet_engine") b.engine.stations else b.pc.stations
+            stations.indexOfFirst { it.id == partId }.takeIf { it >= 0 }?.let { probe(it) }
+            return
+        }
         if (s.diagnosis != null && s.diagnosis.phase != RepairPhase.INSPECT) return
         if (challenge.active) {
             if (part != null) challenge.select(part.id)
@@ -479,7 +489,67 @@ class ExplodedStore(
 
     // ---- panels and settings ----
 
+    fun adjust(change: (Bench) -> Bench) {
+        _state.update { if (it.experiment == null) it else it.copy(bench = change(it.bench)) }
+    }
+
+    fun probe(index: Int) {
+        val current = _state.value
+        val model = current.model?.id
+        // A spatial event can arrive after switching to a chart with fewer colliders.
+        val count = when (model) {
+            "language_model" -> 30
+            "song" -> 64
+            "paper" -> if (current.bench.study.histogram) 17 else 16
+            "jet_engine" -> 10
+            "computer" -> 9
+            else -> 0
+        }
+        if (index !in 0 until count) return
+        adjust { b ->
+            when (model) {
+                "language_model" -> if (index < 25) {
+                    b.copy(decoder = b.decoder.copy(query = index / 5, key = index % 5))
+                } else {
+                    b.copy(column = index - 25)
+                }
+                "song" -> b.copy(row = index / 16, column = index % 16, score = b.score.toggle(index / 16, index % 16))
+                "paper" -> b.copy(column = index)
+                else -> b.copy(station = index)
+            }
+        }
+    }
+
     fun showPanel(panel: SidePanel) {
+        if (panel == SidePanel.EXPERIMENT) {
+            val current = _state.value
+            if (!current.freeExplore || current.model?.id !in Bench.subjects ||
+                current.diagnosis != null || current.streamPreview != null || current.experiment != null
+            ) {
+                return
+            }
+            compare.clear()
+            parts.reset()
+            _state.update {
+                it.copy(
+                    panel = panel,
+                    selectedPartId = null,
+                    bench = it.bench.copy(station = 0, column = 0, row = 0, isolate = false),
+                    view = it.view.copy(
+                        pulls = emptyMap(),
+                        pullMode = false,
+                        cutaway = null,
+                        lifeSize = false,
+                        motionOn = if (it.model?.id == "song") {
+                            it.view.motionOn
+                        } else {
+                            !it.reducedMotion && it.model?.spec?.motion != null
+                        },
+                    ),
+                )
+            }
+            return
+        }
         if (_state.value.diagnosis != null && panel != SidePanel.LAB) exitCase()
         clearSelection()
         if (panel == SidePanel.LEARN) openQuiz() else _state.update { it.copy(panel = panel) }
