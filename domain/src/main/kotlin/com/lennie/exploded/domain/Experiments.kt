@@ -1,14 +1,12 @@
 package com.lennie.exploded.domain
 
 import java.util.Locale
-import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.pow
 
 /** Independent controls survive switching subjects during a session. */
 data class Bench(
     val engine: Engine = Engine(),
-    val decoder: Decoder = Decoder(),
+    val bridge: BridgeLoad = BridgeLoad(),
     val pc: Workload = Workload(),
     val score: Score = Score(),
     val study: Study = Study(),
@@ -18,7 +16,7 @@ data class Bench(
     val isolate: Boolean = false,
 ) {
     companion object {
-        val subjects = setOf("jet_engine", "language_model", "computer", "song", "paper")
+        val subjects = setOf("jet_engine", "golden_gate", "computer", "song", "paper")
     }
 }
 
@@ -202,46 +200,68 @@ data class Workload(val pixels: Int = 1440, val drawCalls: Int = 2000, val chann
     )
 }
 
-/** Five tokens, two manually designed two-dimensional heads and a five-word readout. */
-data class Decoder(
-    val dog: Boolean = false,
-    val local: Boolean = false,
-    val causal: Boolean = true,
-    val temperature: Int = 10,
-    val query: Int = 4,
-    val key: Int = 1,
-) {
-    val tokens = listOf("The", if (dog) "dog" else "cat", "sat", "on", "the")
-    val words = listOf("mat", "rug", "bed", "floor", "sofa")
-    private val features = listOf(.1, if (dog) -1.0 else 1.0, .5, 0.0, .1)
-    private fun softmax(logits: List<Double>): List<Double> {
-        val max = logits.max()
-        val exps = logits.map { exp(it - max) }
-        val sum = exps.sum()
-        return exps.map { it / sum }
-    }
-    fun dot(q: Int, k: Int): Double {
-        // The local head uses a Fourier position pair. The content head queries noun and verb flags.
-        val a = q * .83
-        val b = k * .83
-        return if (local) {
-            3 * (kotlin.math.cos(a) * kotlin.math.cos(b) + kotlin.math.sin(a) * kotlin.math.sin(b))
-        } else {
-            (if (k == 1) 2.5 else 0.0) * (1 + features[q] * .4) + (if (k == 2) 1.3 else 0.0)
-        }
-    }
-    val weights = List(5) { q ->
-        softmax(
-            List(5) { k ->
-                if (causal && k > q) Double.NEGATIVE_INFINITY else dot(q, k) / kotlin.math.sqrt(2.0)
-            },
-        )
-    }
-    val context = features.indices.sumOf { weights[query][it] * features[it] }
-    val logits = listOf(1 + 3 * context, 1.2 + context, 1 - 3 * context, .9 - context, .55)
-    val probs = softmax(logits.map { it * 10 / temperature })
-    val entropy = -probs.sumOf { it * ln(it) / ln(2.0) }
-    val best = probs.indices.maxBy { probs[it] }
+/** Incremental reactions for a point load on a simply supported equivalent main span.
+ * This omits self weight, dynamic effects, side spans and the actual cable stiffness. */
+data class BridgeLoad(val position: Int = 50, val force: Int = 200) {
+    val right = force * position / 100.0
+    val left = force - right
+    val moment = left * 1280 * position / 100000.0
+    val stations get() = listOf(
+        Station(
+            "truck",
+            "Vehicle",
+            "$force kN",
+            "The applied load is ${(position * 12.8).reading()} m from the left support.",
+        ),
+        Station(
+            "deck",
+            "Deck",
+            "${moment.reading()} MN·m",
+            "Moment = left reaction × distance. Compare the midpoint and the quarter point.",
+        ),
+        Station(
+            "truss",
+            "Truss",
+            "${left.reading()} kN",
+            "The shear just left of the load equals the left reaction. At the load it drops by $force kN.",
+        ),
+        Station(
+            "hangers",
+            "Suspenders",
+            "250 pairs",
+            "Load reaches the main cables through vertical tension members. Spacing along the actual span is 50 ft.",
+        ),
+        Station(
+            "cables",
+            "Main cables",
+            "27,572 wires",
+            "Each cable contains 61 strands. Many fine wires can bend together over a saddle.",
+        ),
+        Station(
+            "saddles",
+            "Saddles",
+            "2 towers",
+            "A saddle redirects tension, transferring a downward resultant to the supporting tower.",
+        ),
+        Station(
+            "towers",
+            "Tower legs",
+            "746 ft",
+            "The towers carry compression. The reaction readouts describe the simplified span only.",
+        ),
+        Station(
+            "piers",
+            "Piers",
+            "${(left + right).reading()} kN",
+            "Both support reactions sum to the applied vertical load at every position.",
+        ),
+        Station(
+            "anchors",
+            "Anchorages",
+            "2 ends",
+            "The side spans take cable tension to anchorages. Horizontal cable forces are outside this beam model.",
+        ),
+    )
 }
 
 data class Score(

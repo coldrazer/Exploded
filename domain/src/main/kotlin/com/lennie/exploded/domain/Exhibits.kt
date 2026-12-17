@@ -29,30 +29,7 @@ object Exhibits {
                     if (i in hits) ink(dark).box(x, 0f, .037f, .005f, .03f, .003f)
                 }
             }
-            "language_model" -> {
-                // A row is one token position. The lower triangle is the causal mask.
-                for (row in 0..4) {
-                    val y = (.08f - row * .04f)
-                    val cols = when (part.id) {
-                        "tokens", "output" -> 1
-                        "attention" -> row + 1
-                        else -> 5
-                    }
-                    repeat(cols) { col ->
-                        val z = if (cols == 1 && part.id != "attention") 0f else (col - 2) * .04f
-                        val value = ((col + 2) * (row + 1)) % 5
-                        val w = when (part.id) {
-                            "tokens" -> .14f
-                            "output" -> listOf(.18f, .126f, .0765f, .045f, .0225f)[row]
-                            else -> .026f
-                        }
-                        val x = if (part.id == "position") -.016f + row * .008f else 0f
-                        val cell = if (cols > 1 && value == 0) ink(ColorToken.METAL) else body
-                        cell.box(x, y, z, .015f + value * .005f, .026f, w)
-                    }
-                }
-                ink(ColorToken.METAL).box(0f, -.122f, 0f, .044f, .007f, .22f)
-            }
+            "golden_gate" -> return SuspensionBridge.layers(part.id)
             "paper" -> {
                 base()
                 val page = pages.indexOf(part.id)

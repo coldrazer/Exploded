@@ -1,4 +1,4 @@
-# Exploded 2.1 lab guide
+# Exploded 2.2 lab guide
 
 Open **Lab** beside Settings on the selected exhibit. The native PICO volume keeps the controls in reach while the scene changes. Drag a chart to see depth. **Reset view** restores its orientation. For small targets, use the station, step, row, column and bar controls in the panels.
 
@@ -12,13 +12,13 @@ The cycle starts with static air at 288 K. Each compressor raises total temperat
 
 Try 55% throttle, 8 to 1 bypass and 80% compressor efficiency. The assumed cycle leaves insufficient pressure to discharge the core. The app pauses flow and suppresses the thrust estimate until the cycle recovers. This is a teaching model with illustrative settings and slowed motion.
 
-## 2. What can a token see?
+## 2. How does a truck load reach the ground?
 
-The grid follows the prompt in both directions. Read queries from top to bottom and keys from left to right. Tap a cell to inspect its dot product and normalized attention weight. Greater depth means more weight. Select row 1 and column 5, then alternate **Causal** and **Unmasked**. With the mask on, no probability can reach that later position.
+Select **Assemble**, then **Center** and set the load to 200 kN. The two vertical reactions are 100 kN each. Select **Right** to move the truck to 75% of the main span. The left reaction falls to 50 kN and the right rises to 150 kN. The bending moment under the truck drops from 64 to 48 MN·m. Step through the stations to see which parts carry tension, compression and shear.
 
-The two-dimensional content head uses noun and verb features. The local head uses sine and cosine position pairs. Each head computes a scaled dot product, masks future positions when requested and normalizes each row with softmax. The selected row mixes scalar values. Five hand-designed readout functions turn that context into logits. The lower bars show softmax of the logits divided by temperature. Inspect the entropy in bits as you change temperature. The attention matrix stays the same.
+The calculation treats the 1,280 m main span as a simply supported beam. For a point load W at distance x from the left support of a span L, the right reaction is W × x / L. Subtract it from W to get the left reaction. Multiply the left reaction by x for the bending moment at the load. This idealization omits dead load, side spans, cable stiffness, wind and dynamics. Use it to study equilibrium only. It cannot predict actual bridge stresses or capacity.
 
-This small calculation illustrates [scaled dot-product attention](https://arxiv.org/abs/1706.03762) using fixed synthetic weights. It does not load a language checkpoint or contact a provider.
+At **Main cables**, press **Inside**. Each dot represents one of the 61 strands in a cable. Follow **Parallel strand → Galvanized wire → Zinc coating** to see how a scratch exposes steel and why zinc can still protect it. The [Golden Gate Bridge District’s design and construction statistics](https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/) give the main span, wire diameter, 27,572 wires per cable and suspender spacing. The scene exaggerates vertical dimensions and shows a sample of the suspenders for legibility.
 
 ## 3. Which stage limits frame rate?
 

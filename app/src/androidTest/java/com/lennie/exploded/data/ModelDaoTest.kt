@@ -54,10 +54,13 @@ class ModelDaoTest {
     @Test
     fun seedingTheRealAssetsIsIdempotentAndLoadsFeaturedSubjects() = runTest {
         val seeder = CuratedSeeder(context.assets, db)
+        db.models().insertIgnore(row("language_model", ModelSource.CURATED, 0))
         assertEquals(24, seeder.seed())
+        assertTrue(db.models().observeLibrary(100).first().none { it.id == "language_model" })
+        assertTrue(db.models().get("language_model") != null)
         assertEquals(24, seeder.seed())
         val store = RoomModelStore(db)
-        listOf("jet_engine", "language_model", "computer", "song", "paper").forEach {
+        listOf("jet_engine", "golden_gate", "computer", "song", "paper").forEach {
             assertTrue(store.load(it) is LoadResult.Ok)
         }
     }

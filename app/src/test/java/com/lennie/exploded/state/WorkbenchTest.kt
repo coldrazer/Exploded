@@ -1,6 +1,7 @@
 package com.lennie.exploded.state
 
 import com.lennie.exploded.domain.Afterglow
+import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
 import com.lennie.exploded.domain.FaultLab
 import com.lennie.exploded.domain.MotionEngine
@@ -22,7 +23,77 @@ import kotlin.math.abs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkbenchTest {
-    private val subjects = listOf("jet_engine", "language_model", "computer", "song", "paper")
+    private val subjects = listOf("jet_engine", "golden_gate", "computer", "song", "paper")
+
+    @Test
+    fun everyPartCanOpenNestedMeshesAndReturnToItsPreviousView() = runTest {
+        val store = harness(configured = false, extra = subjects.drop(1)).store
+        val paths = mutableSetOf<String>()
+        var roots = 0
+        for (id in subjects) {
+            store.openModel(id)
+            runCurrent()
+            val spec = requireNotNull(store.state.value.model).spec
+            var leaves = 0
+            var deepest = 0
+            val start = paths.size
+
+            fun walk(depth: Int) {
+                val d = requireNotNull(store.state.value.detail)
+                assertTrue(paths.add(d.scene.id))
+                deepest = maxOf(depth, deepest)
+                assertEquals(depth, store.state.value.trail.size)
+                val parts = d.scene.parts
+                assertTrue(parts.size in 2..4)
+                val poses = PoseEngine.poses(d.scene, ViewMode.Free(1f))
+                assertEquals(parts.size, poses.map { it.position }.distinct().size)
+                store.detailSpread(.42f)
+                store.toggleDetailFocus()
+                store.detailSpread(.66f)
+                for ((index, part) in parts.withIndex()) {
+                    val layers = DetailMeshes.layers(part)
+                    assertTrue(part.name, layers.isNotEmpty())
+                    for (mesh in layers.values) {
+                        assertTrue(mesh.vertices.size in 3..65535)
+                        assertTrue(mesh.vertices.all { it.length().isFinite() })
+                        assertTrue(mesh.indices.all { it in mesh.vertices.indices })
+                    }
+                    store.selectPart(part.id)
+                    val parent = store.state.value.trail
+                    val selected = parent.last()
+                    assertEquals(index, selected.selected)
+                    assertTrue(selected.close)
+                    assertEquals(.42f, selected.spread)
+                    assertEquals(.66f, selected.zoom)
+                    assertEquals(part.name, selected.focus.title)
+                    store.descend()
+                    if (selected.focus.children.isEmpty()) {
+                        assertTrue("${d.key} / ${part.name}", depth >= 2)
+                        leaves++
+                    } else {
+                        walk(depth + 1)
+                        store.backInside(depth)
+                    }
+                    assertEquals(parent, store.state.value.trail)
+                }
+            }
+            store.snap(.36f)
+            for (part in spec.parts) {
+                roots++
+                store.selectPart(part.id)
+                val mode = store.state.value.mode
+                store.openInside(part.id)
+                walk(1)
+                store.backInside(0)
+                assertNull(store.state.value.detail)
+                assertEquals(mode, store.state.value.mode)
+                assertEquals(part.id, store.state.value.selectedPartId)
+                assertEquals(spec, store.state.value.model?.spec)
+            }
+            println("$id diagrams=${paths.size - start} leaves=$leaves depth=$deepest")
+        }
+        assertEquals(38, roots)
+    }
 
     @Test
     fun fiveOfflineSubjectsRoundTrip() = runTest {
@@ -146,22 +217,25 @@ class WorkbenchTest {
             store.showPanel(SidePanel.EXPERIMENT)
             val b = requireNotNull(store.state.value.experiment)
             when (id) {
-                "jet_engine", "computer" -> {
-                    val stations = if (id == "jet_engine") b.engine.stations else b.pc.stations
+                "jet_engine", "computer", "golden_gate" -> {
+                    val stations = when (id) {
+                        "jet_engine" -> b.engine.stations
+                        "golden_gate" -> b.bridge.stations
+                        else -> b.pc.stations
+                    }
                     val model = requireNotNull(store.state.value.model)
                     assertEquals(model.spec.parts.map { it.id }.toSet(), stations.map { it.id }.toSet())
                     stations.forEachIndexed { i, station ->
                         store.selectPart(station.id)
                         assertEquals(i, store.state.value.bench.station)
+                        val before = store.state.value.experiment
+                        store.openInside(station.id)
+                        store.descend()
+                        assertEquals(2, store.state.value.trail.size)
+                        store.backInside(0)
+                        assertEquals(before, store.state.value.experiment)
                         assertNull(store.state.value.selectedPartId)
                     }
-                }
-                "language_model" -> {
-                    store.probe(7)
-                    assertEquals(1, store.state.value.bench.decoder.query)
-                    assertEquals(2, store.state.value.bench.decoder.key)
-                    store.probe(29)
-                    assertEquals(4, store.state.value.bench.column)
                 }
                 "song" -> store.probe(32)
                 "paper" -> {

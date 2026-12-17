@@ -24,6 +24,12 @@ object Afterglow {
         listOf(79, 76, 72, 67, 64),
     )
 
+    internal fun overtone(phase: Double, bass: Boolean): Double =
+        if (bass) .27 * sin(2 * phase) else .38 * sin(2.003 * phase)
+
+    internal fun tone(phase: Double, bass: Boolean): Double =
+        sin(phase) + overtone(phase, bass) + if (bass) 0.0 else .19 * sin(3 * phase)
+
     /** Render the edited stem on a worker thread. Four bars, with note tails wrapping at the loop point. */
     fun render(id: String, rate: Int, starts: List<Int> = pattern.getValue(id)): ShortArray {
         val bar = rate * 60 * 4 / BPM
@@ -46,8 +52,8 @@ object Afterglow {
                             previous = raw
                             high * 0.15 * exp(-44 * t)
                         }
-                        "bass" -> 0.22 * (sin(p) + 0.27 * sin(2 * p)) * exp(-10 * t)
-                        else -> 0.14 * (sin(p) + 0.38 * sin(2.003 * p) + 0.19 * sin(3 * p)) * exp(-7 * t)
+                        "bass" -> 0.22 * tone(p, true) * exp(-10 * t)
+                        else -> 0.14 * tone(p, false) * exp(-7 * t)
                     }
                     val fade = min(1.0, min(t * 400, (0.6 - t) * 30))
                     val j = (start + i) % out.size

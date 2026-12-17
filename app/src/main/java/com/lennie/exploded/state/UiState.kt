@@ -9,6 +9,7 @@ import com.lennie.exploded.domain.ChallengeEngine
 import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.Comparison
 import com.lennie.exploded.domain.Depth
+import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FailureChain
 import com.lennie.exploded.domain.GeometryLint
@@ -172,6 +173,7 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val trail: List<Detail> = emptyList(),
     val library: List<LibraryRow> = emptyList(),
     val libraryLoaded: Boolean = false,
     val libraryError: String? = null,
@@ -216,6 +218,9 @@ data class UiState(
     val remix: RemixState = RemixState(),
     val compare: CompareState = CompareState(),
 ) {
+    val detail get() = trail.lastOrNull()
+    val canDrill get() = model?.id in Bench.subjects && freeExplore && diagnosis == null &&
+        streamPreview == null && compare.other == null && view.tabletop == Tabletop.OFF
     val visibleLibrary: List<LibraryRow> get() = library.filterNot { it.id in pendingDeletes }
     val stepIndex: Int? get() = (mode as? ViewMode.Step)?.index
 

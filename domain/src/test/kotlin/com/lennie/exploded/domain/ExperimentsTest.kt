@@ -34,24 +34,19 @@ class ExperimentsTest {
         assertEquals(50.0, Workload(stream = 60).fps)
     }
 
-    @Test fun allHeadsRespectCausalityAndNormalize() {
-        for (local in listOf(true, false)) for (q in 0..4) {
-            val d = Decoder(local = local, query = q)
-            assertEquals(1.0, d.weights[q].sum(), 1e-10)
-            assertTrue(d.weights[q].drop(q + 1).all { it == 0.0 })
-            assertTrue(d.copy(causal = false).weights[q].all { it > 0.0 })
-            assertEquals(1.0, d.probs.sum(), 1e-10)
+    @Test fun bridgeReactionsBalanceMovingLoad() {
+        for (x in 5..95 step 5) for (f in 25..400 step 25) {
+            val b = BridgeLoad(x, f)
+            assertEquals(f.toDouble(), b.left + b.right, 1e-8)
+            assertEquals(b.left, b.copy(position = 100 - x).right, 1e-8)
+            assertTrue(b.moment <= BridgeLoad(50, f).moment)
         }
     }
 
-    @Test fun temperatureChangesSamplingButNotAttention() {
-        val cool = Decoder(temperature = 2)
-        val warm = cool.copy(temperature = 20)
-        assertTrue(cool.entropy < warm.entropy)
-        assertEquals(cool.weights, warm.weights)
-        assertEquals("mat", warm.words[warm.best])
-        val dog = warm.copy(dog = true)
-        assertEquals("bed", dog.words[dog.best])
+    @Test fun centeredLoadDividesEqually() {
+        val b = BridgeLoad()
+        assertEquals(100.0, b.left)
+        assertEquals(64.0, b.moment)
     }
 
     @Test fun phaseNullConservesMassAndIsIndependentOfInitialBassShift() {

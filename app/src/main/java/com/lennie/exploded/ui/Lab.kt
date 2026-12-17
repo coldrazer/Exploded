@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lennie.exploded.domain.Bench
-import com.lennie.exploded.domain.Decoder
+import com.lennie.exploded.domain.BridgeLoad
 import com.lennie.exploded.domain.Engine
 import com.lennie.exploded.domain.Score
 import com.lennie.exploded.domain.Station
@@ -36,7 +36,7 @@ private val tracks = listOf("Kick", "Hat", "Bass", "Lead")
 internal fun labTitle(id: String?) = when (id) {
     "jet_engine" -> "Two-spool cycle"
     "computer" -> "Frame pipeline"
-    "language_model" -> "Attention × prediction"
+    "golden_gate" -> "Golden Gate Bridge"
     "paper" -> "Rhythm replication"
     else -> "Afterglow   /   Sequencer"
 }
@@ -46,7 +46,7 @@ internal fun labMetric(id: String?, b: Bench) = when (id) {
         "${it.reading()} kN STATIC   •   ${b.engine.pressure.reading()}× PRESSURE"
     } ?: "NO CORE EXPANSION   /   CYCLE LIMIT"
     "computer" -> "${b.pc.fps.reading()} FPS   •   ${b.pc.frame.reading()} ms   •   ${b.pc.limit.uppercase()} LIMIT"
-    "language_model" -> "${b.decoder.tokens.joinToString(" ")}    /    H = ${b.decoder.entropy.reading()} bits"
+    "golden_gate" -> "${b.bridge.force} kN    /    ${b.bridge.moment.reading()} MN·m"
     "song" -> "96 BPM    /    ${b.score.tracks.sumOf { Integer.bitCount(it) }} STARTS PER BAR"
     else -> if (b.study.histogram) "4,096 PHASE SHIFTS" else "ONSET COUNTS    /    ONE BAR"
 }
@@ -60,7 +60,7 @@ internal fun labNote(id: String?, b: Bench, songSlot: Int) = when (id) {
     } else {
         "Storage    →    RAM    →    CPU    →    PCIe    →    GPU"
     }
-    "language_model" -> b.decoder.words.joinToString("                    ")
+    "golden_gate" -> "Left  ${b.bridge.left.reading()} kN       /       Right  ${b.bridge.right.reading()} kN"
     "song" -> if (songSlot < 0) {
         "Tap any pad to edit   /   Drag to turn"
     } else {
@@ -189,42 +189,28 @@ internal fun LabPanel(state: UiState, store: ExplodedStore) {
                 )
                 Type("These are estimates for the desktop model, independent of headset performance.", 22, Muted)
             }
-            "language_model" -> {
-                val d = b.decoder
-                fun decoder(x: Decoder) = store.adjust { it.copy(decoder = x) }
-                val q = d.query
-                val k = d.key
-                Type("Attention microscope", 34, bold = true)
-                Reading(
-                    "Q${q + 1}  ${d.tokens[q]}   →   K${k + 1}  ${d.tokens[k]}",
-                    if (d.causal && k > q) "Masked" else d.weights[q][k].percent(),
-                    "Q · K = ${d.dot(
-                        q,
-                        k,
-                    ).reading()}    /    Value mix = ${d.context.reading()}\n" +
-                        "Top candidate   ${d.words[d.best]}  ${d.probs[d.best].percent()}",
-                )
-                Options(listOf("Cat", "Dog"), if (d.dog) 1 else 0) { decoder(d.copy(dog = it == 1)) }
-                Options(
-                    listOf("Content head", "Local head"),
-                    if (d.local) 1 else 0,
-                ) { decoder(d.copy(local = it == 1)) }
-                Options(listOf("Causal", "Unmasked"), if (d.causal) 0 else 1) { decoder(d.copy(causal = it == 0)) }
-                Dial("Temperature", (d.temperature / 10.0).reading()) {
-                    decoder(d.copy(temperature = (d.temperature + 2 * it).coerceIn(2, 20)))
+            "golden_gate" -> {
+                val span = b.bridge
+                fun load(x: BridgeLoad) = store.adjust { it.copy(bridge = x) }
+                Type("Moving load", 35, bold = true)
+                Probe(span.stations, b, store)
+                Options(listOf("Left", "Center", "Right"), listOf(25, 50, 75).indexOf(span.position)) {
+                    load(span.copy(position = listOf(25, 50, 75)[it]))
                 }
-                Dial("Query row", "${q + 1}") { decoder(d.copy(query = (q + 5 + it) % 5)) }
-                Dial("Key column", "${k + 1}") { decoder(d.copy(key = (k + 5 + it) % 5)) }
-                Type("Toy head  /  Two dimensions", 25, Ocean, true)
+                Dial(
+                    "Position",
+                    "${span.position}%",
+                ) { load(span.copy(position = (span.position + 5 * it).coerceIn(5, 95))) }
+                Dial("Load", "${span.force} kN") { load(span.copy(force = (span.force + 25 * it).coerceIn(25, 400))) }
+                Type("Vertical reactions", 26, Ocean, true)
+                Type("Left  ${span.left.reading()} kN    /    Right  ${span.right.reading()} kN", 26, bold = true)
                 Type(
-                    "Rows query columns in prompt order. Depth encodes attention. Each row " +
-                        "uses softmax(QKᵀ / √2) after masking. Unmask row 1 to expose future information.",
+                    "The nearer support takes more load. Both reactions sum to ${span.force} kN.",
                     24,
                 )
                 Type(
-                    "Tap a lower bar for its probability. Temperature scales only output " +
-                        "logits. Higher entropy H means less certainty. Weights are hand-designed.",
-                    24,
+                    "Beam model of the 1,280 m span. Omits bridge weight, cable stiffness and side spans.",
+                    23,
                     Muted,
                 )
             }
@@ -322,7 +308,9 @@ internal fun LabDock(state: UiState, store: ExplodedStore, reset: () -> Unit) {
     val song = id == "song"
     val machine = id == "jet_engine" || id == "computer"
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Key(if (b.isolate) "Zoom out" else if (machine) "Assemble" else "Compact") { store.snap(0f) }
+        Key(
+            if (b.isolate) "Zoom out" else if (machine || id == "golden_gate") "Assemble" else "Compact",
+        ) { store.snap(0f) }
         Slider(
             value = state.explode,
             onValueChange = store::setExplode,
@@ -330,7 +318,9 @@ internal fun LabDock(state: UiState, store: ExplodedStore, reset: () -> Unit) {
                 .background(Muted, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp),
             valueRange = 0f..1f,
         )
-        Key(if (b.isolate) "Zoom in" else if (machine) "Explode" else "Expand", primary = true) { store.snap(1f) }
+        Key(if (b.isolate) "Zoom in" else if (machine || id == "golden_gate") "Explode" else "Expand", primary = true) {
+            store.snap(1f)
+        }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (machine || song) {
@@ -347,9 +337,7 @@ internal fun LabDock(state: UiState, store: ExplodedStore, reset: () -> Unit) {
             }
         }
         val hint = when (id) {
-            "language_model" -> b.decoder.run {
-                "${words[b.column]}   /   logit ${logits[b.column].reading()}    →    ${probs[b.column].percent()}"
-            }
+            "golden_gate" -> "Load at ${b.bridge.position}%    /    Select a part"
             "paper" -> b.study.analyze(b.score).run {
                 if (b.study.histogram) {
                     "${b.column} occupied    /    ${distribution[b.column]} of 4,096"
@@ -361,12 +349,23 @@ internal fun LabDock(state: UiState, store: ExplodedStore, reset: () -> Unit) {
             else -> if (b.isolate) "Drag to rotate and tilt" else "Tap a part to probe it"
         }
         Type(hint, 24, Ink, true, Modifier.weight(1f), 1)
-        if (id == "paper" || id == "language_model") {
+        if (id == "paper") {
             Key("Next bar") {
-                val count = if (id == "language_model") 5 else if (b.study.histogram) 17 else 16
+                val count = if (b.study.histogram) 17 else 16
                 store.adjust { it.copy(column = (it.column + 1) % count) }
             }
         }
+        if (state.canDrill && id != "paper") {
+            Key("Inside", primary = true) {
+                val part = when (id) {
+                    "golden_gate" -> b.bridge.stations[b.station].id
+                    "jet_engine" -> b.engine.stations[b.station].id
+                    "computer" -> b.pc.stations[b.station].id
+                    else -> requireNotNull(state.model).spec.parts[b.row].id
+                }
+                store.openInside(part)
+            }
+        } else if (state.canDrill) Key("Inside") { store.openInside(if (b.study.histogram) "results" else "data") }
         Key("Reset view", onClick = reset)
         Key("Exit lab", selected = true) { store.showPanel(SidePanel.LAB) }
     }

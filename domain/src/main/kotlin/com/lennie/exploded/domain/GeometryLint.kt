@@ -124,6 +124,23 @@ object GeometryLint {
                 val b = parts[j].id
                 val rMin = minOf(radius.getValue(a), radius.getValue(b))
                 if (rMin <= 0f) continue
+                // Long, thin parts can be fully separated even when their bounding spheres overlap.
+                val left = parts[i]
+                val right = parts[j]
+                if (left.primitive == Primitive.BOX && right.primitive == Primitive.BOX &&
+                    left.rotationDeg.all { it == 0f } && right.rotationDeg.all { it == 0f }
+                ) {
+                    val delta = exploded.getValue(a) - exploded.getValue(b)
+                    val gap = listOf(delta.x, delta.y, delta.z)
+                    val w = left.params.size
+                    val h = right.params.size
+                    if (w != null && h != null && gap.indices.any {
+                            kotlin.math.abs(gap[it]) * 2 >= w[it] + h[it]
+                        }
+                    ) {
+                        continue
+                    }
+                }
                 val reach = radius.getValue(a) + radius.getValue(b)
                 val overlapAssembled = reach - (pos.getValue(a) - pos.getValue(b)).length()
                 val overlapExploded = reach - (exploded.getValue(a) - exploded.getValue(b)).length()

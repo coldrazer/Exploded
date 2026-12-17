@@ -1,0 +1,396 @@
+{
+ "schemaVersion": 1,
+ "id": "golden_gate",
+ "title": "Golden Gate Bridge",
+ "prompt": "How does a suspension bridge carry traffic?",
+ "summary": "Follow a vehicle load across the deck, up the suspenders and out to the towers and anchorages. Vertical dimensions and cable thickness are exaggerated.",
+ "parts": [
+  {
+   "id": "truck",
+   "name": "Vehicle",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.055,
+     0.033,
+     0.03
+    ]
+   },
+   "position": [
+    0.0,
+    -0.005,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    -0.66436,
+    0.3424,
+    0.66436
+   ],
+   "explodeDistance": 0.19568,
+   "function": "A moving axle concentrates weight at small tire contact patches. The deck spreads this load into several supporting members.",
+   "failureEffect": "A heavier axle increases local deck bending."
+  },
+  {
+   "id": "deck",
+   "name": "Road deck",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.84,
+     0.012,
+     0.088
+    ]
+   },
+   "position": [
+    0.0,
+    -0.03,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0.0,
+    -0.15438,
+    0.98801
+   ],
+   "explodeDistance": 0.16194,
+   "function": "The orthotropic steel deck uses a top plate reinforced by ribs. The 1,280 m main span runs between the two towers.",
+   "failureEffect": "A flexible floor would concentrate stresses around each wheel."
+  },
+  {
+   "id": "truss",
+   "name": "Stiffening trusses",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.84,
+     0.032,
+     0.1
+    ]
+   },
+   "position": [
+    0.0,
+    -0.052,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0.0,
+    -0.80506,
+    0.5932
+   ],
+   "explodeDistance": 0.118,
+   "function": "Triangulated steel members stiffen the roadway. Chords carry bending as a pair of axial forces.",
+   "failureEffect": "A deck without this stiffness would deform more under uneven traffic."
+  },
+  {
+   "id": "hangers",
+   "name": "Suspender ropes",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.83,
+     0.215,
+     0.1
+    ]
+   },
+   "position": [
+    0.0,
+    0.084,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.0,
+    0.39994,
+    0.91654
+   ],
+   "explodeDistance": 0.12002,
+   "function": "Vertical ropes transfer deck loads to bands on the main cables. The actual bridge has 250 pairs. This drawing samples the repeating bays.",
+   "failureEffect": "Adjacent connections must redistribute load if a rope stops carrying tension."
+  },
+  {
+   "id": "cables",
+   "name": "Main cables",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.85,
+     0.24,
+     0.11
+    ]
+   },
+   "position": [
+    0.0,
+    0.1,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "explodeDistance": 0.147,
+   "function": "Two continuous main cables carry tension. Each contains 61 strands with 27,572 steel wires in total.",
+   "failureEffect": "Losing effective metallic area raises the stress carried by remaining wires."
+  },
+  {
+   "id": "saddles",
+   "name": "Tower saddles",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.59,
+     0.02,
+     0.134
+    ]
+   },
+   "position": [
+    0.0,
+    0.21,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0.0,
+    0.96152,
+    -0.27472
+   ],
+   "explodeDistance": 0.0728,
+   "function": "Grooved steel castings turn cable tension over each tower. The cable direction changes, producing a downward force.",
+   "failureEffect": "A sharp bend would concentrate contact pressure on individual wires."
+  },
+  {
+   "id": "towers",
+   "name": "Steel towers",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.59,
+     0.36,
+     0.144
+    ]
+   },
+   "position": [
+    0.0,
+    0.03,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "explodeDistance": 0.15,
+   "function": "The two 746 ft towers carry compressive forces down into the piers. Cross beams connect their legs.",
+   "failureEffect": "Unbraced columns are less resistant to sideways movement and buckling."
+  },
+  {
+   "id": "piers",
+   "name": "Piers and foundations",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.63,
+     0.1,
+     0.19
+    ]
+   },
+   "position": [
+    0.0,
+    -0.2,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0.0,
+    -0.92308,
+    -0.38462
+   ],
+   "explodeDistance": 0.13,
+   "function": "Each tower rests on a massive concrete pier that spreads concentrated forces into the supporting ground.",
+   "failureEffect": "Differential settlement changes the alignment of the superstructure."
+  },
+  {
+   "id": "anchors",
+   "name": "Cable anchorages",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.9,
+     0.11,
+     0.16
+    ]
+   },
+   "position": [
+    0.0,
+    -0.073,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.0,
+    -0.59136,
+    -0.8064
+   ],
+   "explodeDistance": 0.18601,
+   "function": "At the ends of the suspension spans, wire strands fan out into anchor hardware embedded in concrete.",
+   "failureEffect": "Without end restraint, cable tension could pull the ends inward."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "truck"
+   ],
+   "caption": "A moving axle concentrates weight at small tire contact patches. The deck spreads this load into several supporting members."
+  },
+  {
+   "partIds": [
+    "deck"
+   ],
+   "caption": "The orthotropic steel deck uses a top plate reinforced by ribs. The 1,280 m main span runs between the two towers."
+  },
+  {
+   "partIds": [
+    "truss"
+   ],
+   "caption": "Triangulated steel members stiffen the roadway. Chords carry bending as a pair of axial forces."
+  },
+  {
+   "partIds": [
+    "hangers"
+   ],
+   "caption": "Vertical ropes transfer deck loads to bands on the main cables. The actual bridge has 250 pairs. This drawing samples the repeating bays."
+  },
+  {
+   "partIds": [
+    "cables"
+   ],
+   "caption": "Two continuous main cables carry tension. Each contains 61 strands with 27,572 steel wires in total."
+  },
+  {
+   "partIds": [
+    "saddles"
+   ],
+   "caption": "Grooved steel castings turn cable tension over each tower. The cable direction changes, producing a downward force."
+  },
+  {
+   "partIds": [
+    "towers"
+   ],
+   "caption": "The two 746 ft towers carry compressive forces down into the piers. Cross beams connect their legs."
+  },
+  {
+   "partIds": [
+    "piers"
+   ],
+   "caption": "Each tower rests on a massive concrete pier that spreads concentrated forces into the supporting ground."
+  },
+  {
+   "partIds": [
+    "anchors"
+   ],
+   "caption": "At the ends of the suspension spans, wire strands fan out into anchor hardware embedded in concrete."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Which element works primarily in tension?",
+   "options": [
+    "Main cable",
+    "Concrete pier",
+    "Tower leg",
+    "Road paint"
+   ],
+   "answerIndex": 0,
+   "explanation": "A cable can pull along its length."
+  },
+  {
+   "question": "What turns the cable over a tower?",
+   "options": [
+    "Deck rib",
+    "Saddle",
+    "Bearing seal",
+    "Floor beam"
+   ],
+   "answerIndex": 1,
+   "explanation": "The grooved saddle supports the cable through the bend."
+  },
+  {
+   "question": "How many strands form one main cable?",
+   "options": [
+    "2",
+    "250",
+    "61",
+    "4,200"
+   ],
+   "answerIndex": 2,
+   "explanation": "Each of the 61 strands contains an average of 452 wires."
+  }
+ ],
+ "motion": {
+  "label": "Move vehicle",
+  "drivers": [
+   {
+    "partId": "truck",
+    "kind": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.16,
+    "amplitude": 0.35,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

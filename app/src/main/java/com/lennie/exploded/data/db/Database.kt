@@ -181,6 +181,7 @@ interface ModelDao {
         SELECT m.id, m.title, m.source, m.last_opened_at_utc, m.sort_order, m.parent_id,
             (SELECT COUNT(*) FROM achievements a WHERE a.model_id = m.id) AS badges
         FROM models m
+        WHERE NOT (m.source = 'CURATED' AND m.id = 'language_model')
         ORDER BY CASE m.source WHEN 'CURATED' THEN 1 ELSE 0 END, m.last_opened_at_utc DESC, m.sort_order ASC, m.id ASC
         LIMIT :limit
         """,
@@ -193,7 +194,7 @@ interface ModelDao {
     @Query("SELECT * FROM models WHERE prompt_hash = :hash LIMIT 1")
     suspend fun getByPromptHash(hash: String): ModelEntity?
 
-    @Query("SELECT COUNT(*) FROM models WHERE source = 'CURATED'")
+    @Query("SELECT COUNT(*) FROM models WHERE source = 'CURATED' AND id != 'language_model'")
     suspend fun curatedCount(): Int
 
     @Query("SELECT id, spec_json FROM models WHERE source = 'CURATED'")
@@ -290,13 +291,13 @@ interface LearningDao {
 
     @Query(
         """
-        SELECT * FROM review_items WHERE due_at_utc <= :now
+        SELECT * FROM review_items WHERE due_at_utc <= :now AND model_id != 'language_model'
         ORDER BY due_at_utc ASC, model_id ASC, question_index ASC LIMIT :limit
         """,
     )
     suspend fun due(now: Long, limit: Int): List<ReviewItemEntity>
 
-    @Query("SELECT COUNT(*) FROM review_items WHERE due_at_utc <= :now")
+    @Query("SELECT COUNT(*) FROM review_items WHERE due_at_utc <= :now AND model_id != 'language_model'")
     suspend fun dueCount(now: Long): Int
 
     @Query("SELECT badge FROM achievements WHERE model_id = :modelId")

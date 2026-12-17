@@ -38,6 +38,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val lifeScale: Float? = null,
         val bench: com.lennie.exploded.domain.Bench? = null,
         val spread: Float = 0f,
+        val close: Boolean = false,
     )
 
     private var inputs: Inputs? = null
@@ -47,11 +48,17 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     private var transitionStartNs: Long? = null
     private var motionStartNs: Long? = null
     private var elapsed = 0f
+    private val orientations = mutableMapOf<String, Pair<Float, Float>>()
 
     /** Applies new inputs. Returns true when at least one frame is needed. */
     suspend fun update(next: Inputs): Boolean {
         val prev = inputs
         val spec = next.spec ?: return false
+        val oldId = scene.primary.spec?.id
+        val switching = oldId != spec.id
+        if (switching && spec.id.startsWith("detail/") && oldId != null) {
+            orientations[oldId] = scene.primary.orientation
+        }
         if (scene.primary.spec != spec || prev?.spec != spec || !scene.primary.ready) {
             targets = emptyList()
             motionStartNs = null
@@ -66,10 +73,31 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             scene.secondaryColorblind(PoseEngine.poses(compare, ViewMode.Free(COMPARE_EXPLODE)), next.colorblind)
         }
 
-        scene.primary.inspect(next.selected?.takeIf { next.bench?.isolate == true }, next.spread)
+        scene.primary.inspect(next.selected?.takeIf { next.bench?.isolate == true || next.close }, next.spread)
+        if (switching) {
+            orientations.remove(spec.id)?.let(scene.primary::restoreOrientation)
+            if (!spec.id.startsWith("detail/")) orientations.clear()
+        }
         scene.instruments.update(spec.id, next.bench, next.spread, next.colorblind)
         inputs = next
-        val newTargets = PoseEngine.poses(spec, next.mode, next.pulls)
+        val base = PoseEngine.poses(spec, next.mode, next.pulls)
+        val newTargets = if (spec.id == "golden_gate" && next.bench != null) {
+            base.map { pose ->
+                if (pose.partId != "truck") {
+                    pose
+                } else {
+                    pose.copy(
+                        position = Vec3(
+                            (next.bench.bridge.position - 50) * .0055f,
+                            -.005f + .067f * next.spread,
+                            .13f * next.spread,
+                        ),
+                    )
+                }
+            }
+        } else {
+            base
+        }
         if (newTargets != targets) {
             val current = scene.primary.snapshot()
             val moves = newTargets.any { t -> current[t.partId]?.let { (it - t.position).length() > 1e-5f } ?: false }
@@ -126,7 +154,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val cut = i.cutaway?.let { Cutaway.cutParts(poses, scene.primaryFit(), scene.primary.yawRadians, it) }.orEmpty()
         return poses.associate { p ->
             p.partId to when {
-                i.bench?.isolate == true -> Look.NORMAL
+                i.bench?.isolate == true || i.close -> Look.NORMAL
                 p.partId == i.selected -> Look.SELECTED
                 p.partId in failed -> Look.FAILED
                 p.partId in cut -> Look.CUT

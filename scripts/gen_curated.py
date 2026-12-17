@@ -59,7 +59,8 @@ class Model:
                "summary": self.summary, "parts": self.parts, "steps": self.steps, "quiz": self.quiz}
         extra = EXTRAS.get(self.id)
         if extra:
-            out["realSizeMeters"] = extra["real"]
+            if extra.get("real"):
+                out["realSizeMeters"] = extra["real"]
             if extra.get("drivers"):
                 drivers = []
                 for d in extra["drivers"]:
@@ -970,6 +971,7 @@ RIGHT_BANK = (0.7071, 0.7071, 0)
 CARRIER = round(18 / 68, 4)
 
 EXTRAS = {
+    "golden_gate": {"label": "Move vehicle", "drivers": [slide("truck", X, .16, .35)]},
     "computer": {"real": .44, "label": "Fan", "drivers": [spin("fan", Z, 1)]},
     "jet_engine": {"real": 3.5, "label": "Run engine", "drivers": [
         spin("fan", X, 1), spin("spinner", X, 1), spin("lp_compressor", X, 1), spin("lp_turbine", X, 1),

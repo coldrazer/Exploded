@@ -5,9 +5,7 @@ def build_exhibits(Model):
     def lessons(model, rows, questions):
         for i, (key, title, color, note, loss) in enumerate(rows):
             t = i - (len(rows) - 1) / 2
-            if model.id == "language_model":
-                size, at, vector, rotation = (.042, .24, .22), (t * .047, 0, 0), (t * .125, t * .055, 0), (0, 0, 0)
-            elif model.id == "song":
+            if model.id == "song":
                 size, at, vector, rotation = (.66, .06, .08), (0, -t * .067, 0), (0, -t * .124, 0), (0, 0, 0)
             else:
                 size, at = (.25, .326, .008), (0, 0, t * .014)
@@ -20,20 +18,45 @@ def build_exhibits(Model):
             model.q(*q)
         return model
 
-    def language_model():
-        return lessons(Model("language_model", "Inside a language model", "How does an LLM predict a token?",
-            "Follow a toy example from words to scores. Each slice represents a stage of a decoder transformer. The numbers are illustrative."), [
-            ("tokens", "Tokenization", "accent", "The prompt “The cat sat on the” becomes a sequence of token IDs. A token can be a word or just part of one.", "Using a different vocabulary changes the meaning of each ID."),
-            ("embedding", "Embedding", "brass", "Each ID looks up a row of learned numbers. This vector is the starting representation of a token.", "Without a learned mapping the ID alone carries little useful structure."),
-            ("position", "Position", "ceramic", "Order matters. A position signal helps distinguish “cat sat” from “sat cat”. Some models rotate attention queries and keys.", "The model loses an important cue about word order."),
-            ("attention", "Causal attention", "glass", "Each position weighs earlier tokens and itself. The last “the” can draw on “cat” and “sat” but cannot see the next token.", "Removing the causal mask leaks future answers during training."),
-            ("network", "Feed-forward network", "copper", "A small network transforms each position. Attention and feed-forward blocks repeat, with residual paths carrying information forward.", "The block loses a nonlinear way to combine features."),
-            ("output", "Next-token scores", "accent", "A projection scores the vocabulary. Softmax turns scores into probabilities. A decoder might pick “mat”, append it and repeat.", "With no output projection the hidden vector has no score for each candidate."),
-        ], [
-            ("What does tokenization produce?", ["A picture", "A list of IDs", "New weights", "A citation"], 1, "A tokenizer maps text pieces to vocabulary IDs."),
-            ("Which tokens can causal attention read?", ["Only the future", "All future tokens", "Earlier tokens and itself", "None"], 2, "The mask blocks later positions."),
-            ("What follows choosing “mat”?", ["Append it and predict again", "Erase the prompt", "Retrain the model", "Discard the vocabulary"], 0, "Generation reuses the expanded context."),
-        ])
+    def bridge():
+        m = Model("golden_gate", "Golden Gate Bridge", "How does a suspension bridge carry traffic?",
+                  "Follow a vehicle load across the deck, up the suspenders and out to the towers and anchorages. Vertical dimensions and cable thickness are exaggerated.")
+        def piece(key, name, size, height, color, offset, note, loss):
+            distance = sum(x*x for x in offset)**.5
+            axis = [round(x / distance, 5) for x in offset]
+            m.p(key, name, "box", {"size": size}, [0,height,0], color, axis, distance, note, loss)
+            m.step([key], note)
+        piece("truck","Vehicle",[.055,.033,.03],-.005,"brass",[-.13,.067,.13],
+              "A moving axle concentrates weight at small tire contact patches. The deck spreads this load into several supporting members.",
+              "A heavier axle increases local deck bending.")
+        piece("deck","Road deck",[.84,.012,.088],-.03,"darkMetal",[0,-.025,.16],
+              "The orthotropic steel deck uses a top plate reinforced by ribs. The 1,280 m main span runs between the two towers.",
+              "A flexible floor would concentrate stresses around each wheel.")
+        piece("truss","Stiffening trusses",[.84,.032,.1],-.052,"copper",[0,-.095,.07],
+              "Triangulated steel members stiffen the roadway. Chords carry bending as a pair of axial forces.",
+              "A deck without this stiffness would deform more under uneven traffic.")
+        piece("hangers","Suspender ropes",[.83,.215,.1],.084,"metal",[0,.048,.11],
+              "Vertical ropes transfer deck loads to bands on the main cables. The actual bridge has 250 pairs. This drawing samples the repeating bays.",
+              "Adjacent connections must redistribute load if a rope stops carrying tension.")
+        piece("cables","Main cables",[.85,.24,.11],.10,"accent",[0,.147,0],
+              "Two continuous main cables carry tension. Each contains 61 strands with 27,572 steel wires in total.",
+              "Losing effective metallic area raises the stress carried by remaining wires.")
+        piece("saddles","Tower saddles",[.59,.02,.134],.21,"brass",[0,.070,-.02],
+              "Grooved steel castings turn cable tension over each tower. The cable direction changes, producing a downward force.",
+              "A sharp bend would concentrate contact pressure on individual wires.")
+        piece("towers","Steel towers",[.59,.36,.144],.03,"accent",[0,0,-.15],
+              "The two 746 ft towers carry compressive forces down into the piers. Cross beams connect their legs.",
+              "Unbraced columns are less resistant to sideways movement and buckling.")
+        piece("piers","Piers and foundations",[.63,.10,.19],-.20,"plastic",[0,-.12,-.05],
+              "Each tower rests on a massive concrete pier that spreads concentrated forces into the supporting ground.",
+              "Differential settlement changes the alignment of the superstructure.")
+        piece("anchors","Cable anchorages",[.9,.11,.16],-.073,"ceramic",[0,-.11,-.15],
+              "At the ends of the suspension spans, wire strands fan out into anchor hardware embedded in concrete.",
+              "Without end restraint, cable tension could pull the ends inward.")
+        m.q("Which element works primarily in tension?",["Main cable","Concrete pier","Tower leg","Road paint"],0,"A cable can pull along its length.")
+        m.q("What turns the cable over a tower?",["Deck rib","Saddle","Bearing seal","Floor beam"],1,"The grooved saddle supports the cable through the bend.")
+        m.q("How many strands form one main cable?",["2","250","61","4,200"],2,"Each of the 61 strands contains an average of 452 wires.")
+        return m
 
     def computer():
         m = Model("computer", "Desktop computer", "What is inside a desktop computer?",
@@ -88,4 +111,4 @@ def build_exhibits(Model):
             ("How many slots had no start?",["Three","Six","Thirteen","Nineteen"],0,"Sixteen minus thirteen leaves three."),
             ("Does an empty slot mean silence?",["Always","No, earlier notes may sustain","Only in the bass","Only at 96 BPM"],1,"The study measured onsets, not loudness."),
         ])
-    return [language_model, computer, song, paper]
+    return [bridge, computer, song, paper]

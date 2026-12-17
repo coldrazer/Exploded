@@ -45,3 +45,30 @@ During this walkthrough, 31 samples from Android dumpsys meminfo ranged from app
 After the framing adjustment the standard walkthrough passed on the signed debug APK, including the engine repair and original song playback. The installed package and standalone APK shared SHA-256 `2f5381953f6a62833880c599a1f858a0c57a45c0b1e5e0439ed2f1a5b259b6cb`. This identifies the tested local binary. Other debug signing keys can produce a different digest.
 
 GitHub reported seven alerts on the optional proxy lockfile, six in development dependencies and one in its runtime validator. These Node packages are separate from the Android APK. The follow-up pins Zod 4.6.7 and Vitest 4.1.12 and removes the transitive Tinypool dependency. A clean npm install, TypeScript check and all 148 Worker tests passed. npm audit reported zero known vulnerabilities for the resulting lockfile. No service was deployed.
+
+## Version 2.2.0 • Component exploration
+
+The Golden Gate Bridge takes the second slot. Upgrading hides the previous language model from the library and review queue but keeps its stored record and progress. The other 19 mechanical models retain their original level of detail.
+
+[WorkbenchTest](../app/src/test/java/com/lennie/exploded/state/WorkbenchTest.kt) traverses the component trees with the same state transitions used by the panels. It opens every component, selects each child by spatial part ID, validates its mesh buffers and checks that separated positions differ. It changes the spread, isolates a child and changes zoom before descending. Returning must restore the parent selection and both slider values. It also verifies that the original subject and lab station survive exploration.
+
+| Subject | Primary parts | Diagram paths | Terminal paths | Maximum level |
+| --- | ---: | ---: | ---: | ---: |
+| Engine | 10 | 60 | 130 | 3 |
+| Bridge | 9 | 71 | 155 | 4 |
+| Computer | 9 | 95 | 191 | 5 |
+| Music | 4 | 25 | 58 | 3 |
+| Paper | 6 | 44 | 94 | 5 |
+| Total | 38 | 295 | 628 | 5 |
+
+Level one is the diagram opened from a primary part. Each path counts once even when another branch uses the same underlying mechanism. For example, several assemblies lead to the same rolling bearing. Only the current diagram needs a set of spatial entities. Its parent retains lightweight navigation state. Paths end at a named element with an explanation.
+
+The bridge mesh uses a parabolic main span, straight side spans and repeated truss and hanger geometry. Its load lab checks 304 combinations of truck position and weight for equilibrium, left/right symmetry and the maximum center moment. The [lab guide](LABS.md) describes the model assumptions and source measurements. A shared fixture for separated plates exercises the same geometry check in Kotlin and TypeScript. Thin, unrotated boxes can have overlapping bounding spheres even with a clear gap along one axis.
+
+The final run passed 216 domain, 78 app, 149 Worker and 10 instrumented tests, 453 in total. Android lint, Kotlin style, TypeScript, the offline evaluation and generated-file checks passed. Gradle now tracks the shared fixtures, curated models and Room schemas as inputs to the relevant test tasks.
+
+The [depth walkthrough](../scripts/depth-smoke.sh) used 46 controls on the official PICO emulator, including assembly, isolation, zoom, backtracking and switching between all five subjects. The renderer reported zero failures across 16 nested diagram loads, including a repeat visit to the fan. The exhaustive test runs on the JVM. The emulator exercises representative paths. Physical headset ergonomics, tracking, thermals and sustained frame rate remain unverified.
+
+The installed package and the local signed 2.2.0 debug APK matched SHA-256 `6ab8bd2ba877f90591e2f7d79bd8577b118e7f38152e86e7f840e429b289e2c2`.
+
+The depth and workbench walkthroughs ran consecutively in one process. Together they exercised 76 actions, including song playback, a bass solo, the paper results and an engine repair. Renderer logs recorded 129 part loads across 24 scene loads, with zero failed parts. During the latter portion of the run, 46 samples from Android dumpsys meminfo gave approximately 133–149 MiB of proportional set size. Four-second sampling can miss peaks.

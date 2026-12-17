@@ -62,6 +62,7 @@ fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit)
                 val tour = state.tour
                 val step = state.stepIndex
                 when {
+                    state.detail != null -> DetailControls(state, store, onResetView)
                     state.experiment != null -> LabDock(state, store, onResetView)
                     challenge != null -> ChallengeControls(challenge, spec, store)
                     tour != null -> TourControls(tour, state, store)
@@ -100,8 +101,8 @@ private fun FreeControls(state: UiState, spec: SceneSpec, store: ExplodedStore, 
             when (spec.id) {
                 "jet_engine" -> Key("Diagnose", primary = true) { store.startCase(spec.id) }
                 "song" -> Key("Tracks") { store.showPanel(SidePanel.PARTS) }
-                "language_model", "paper" -> {
-                    val name = if (spec.id == "paper") "Read study" else "Trace token"
+                "golden_gate", "paper" -> {
+                    val name = if (spec.id == "paper") "Read study" else "Load path"
                     Key(name, primary = true) {
                         store.clearSelection()
                         store.selectPart(spec.parts.first().id)
@@ -236,9 +237,12 @@ fun PartCard(state: UiState, part: Part?, stepNumber: Int?, store: ExplodedStore
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Key("Back to parts") { store.showPanel(SidePanel.PARTS) }
         Type(part.name, 36, bold = true)
+        if (state.canDrill) {
+            Key("Explode inside", Modifier.fillMaxWidth(), primary = true) { store.openInside(part.id) }
+        }
         if (spec?.id == "song") Type("SOLO    /    ${part.name}", 23, Ocean, true)
         if (stepNumber != null) Type("Step $stepNumber", 22, Muted)
-        if (spec != null && spec.id in setOf("paper", "language_model", "song")) {
+        if (spec != null && spec.id in setOf("paper", "golden_gate", "song")) {
             val i = spec.parts.indexOfFirst { it.id == part.id }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 if (i > 0) Key("Previous") { store.selectPart(spec.parts[i - 1].id) }
@@ -250,18 +254,6 @@ fun PartCard(state: UiState, part: Part?, stepNumber: Int?, store: ExplodedStore
             }
         }
         Body(part.function)
-        if (spec?.id == "language_model") {
-            val sample = when (part.id) {
-                "tokens" -> "The   /   cat   /   sat   /   on   /   the"
-                "embedding" -> "cat  →  [ 0.3, −0.8, 0.6, … ]"
-                "position" -> "The¹   cat²   sat³   on⁴   the⁵"
-                "attention" -> "Position 3 sees The, cat and sat."
-                "network" -> "Expand  →  Activate  →  Project"
-                else -> "mat   40%     rug   28%     floor   17%     bed   10%     sofa   5%"
-            }
-            Type("TOY EXAMPLE", 20, Ocean, true)
-            Type(sample, 26, bold = true)
-        }
         Type(if (spec?.id == "paper") "Why it matters" else "Without it", 23, Ocean, true)
         Body(part.failureEffect)
 

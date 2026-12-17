@@ -30,8 +30,8 @@ android {
         applicationId = "com.lennie.exploded"
         minSdk = 35
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.1.0"
+        versionCode = 5
+        versionName = "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters.add("arm64-v8a") }
@@ -129,4 +129,10 @@ configurations.all {
         exclude("androidx.compose.ui", "ui-text")
         exclude("androidx.compose.foundation", "foundation")
     }
+}
+
+// Local tests read the bundled exhibits and exported Room schemas directly from disk.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/assets/curated")
+    inputs.dir("schemas")
 }

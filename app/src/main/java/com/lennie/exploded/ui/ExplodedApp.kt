@@ -71,11 +71,24 @@ const val TABLETOP_STAGE = "tabletop"
 
 /** Everything the frame loop needs from state, so it restarts only when one of these changes. */
 fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
+    state.detail?.let { d ->
+        return RenderDirector.Inputs(
+            d.scene,
+            ViewMode.Free(d.spread),
+            selected = d.scene.parts[d.selected].id,
+            close = d.close,
+            spread = d.zoom,
+            colorblind = state.a11y.colorblind,
+            reducedMotion = state.reducedMotion,
+            animate = d.spread == 0f || d.spread == 1f || d.spread == .92f,
+        )
+    }
     val preview = state.streamPreview
     val free = state.freeExplore
     val lab = state.experiment
     val station = when (state.model?.id) {
         "jet_engine" -> lab?.engine?.stations?.getOrNull(lab.station)
+        "golden_gate" -> lab?.bridge?.stations?.getOrNull(lab.station)
         "computer" -> lab?.pc?.stations?.getOrNull(lab.station)
         else -> null
     }
@@ -89,7 +102,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         failed = state.failedParts,
         cutaway = if (free) state.view.cutaway else null,
         stopped = state.diagnosis?.stopped.orEmpty(),
-        motionOn = state.view.motionOn && free && preview == null &&
+        motionOn = !(lab!=null && state.model?.id=="golden_gate") && state.view.motionOn && free && preview == null &&
             !(state.model?.id=="jet_engine" && lab!=null && lab.engine.thrust==null),
         motionSpeed = when {
             lab == null -> state.view.motionSpeed
@@ -117,7 +130,7 @@ fun ExplodedApp(store: ExplodedStore) {
     val sounds = remember { Sounds() }
     val song = remember { SongPlayer() }
     var songSlot by remember { mutableIntStateOf(-1) }
-    val playing = state.model?.id == "song" && state.view.motionOn && !state.muted &&
+    val playing = state.detail == null && state.model?.id == "song" && state.view.motionOn && !state.muted &&
         state.freeExplore && state.streamPreview == null
     val mix = state.experiment?.score ?: remember(state.selectedPartId) {
         Score(
@@ -165,7 +178,7 @@ fun ExplodedApp(store: ExplodedStore) {
     val comparing = state.compare.other != null
     val fitScale = drawSpec?.let { PoseEngine.fit(it, scene.halfExtent * SceneController.FILL).scale }
     val maxShown = 2f * scene.halfExtent * SceneController.FILL
-    val fitInfo = if (drawSpec != null && fitScale != null && !comparing) {
+    val fitInfo = if (state.detail == null && drawSpec != null && fitScale != null && !comparing) {
         RealScale.info(
             drawSpec,
             fitScale,
@@ -198,7 +211,7 @@ fun ExplodedApp(store: ExplodedStore) {
         if (scene.primary.failedParts > 0) store.reportSkipped(scene.primary.failedParts)
         do {
             val more = withFrameNanos { director.frame(it) }
-            if (latest.view.labels && latest.experiment == null) revision++
+            if (latest.detail == null && latest.view.labels && latest.experiment == null) revision++
         } while (more)
     }
 
@@ -222,7 +235,7 @@ fun ExplodedApp(store: ExplodedStore) {
     }
 
     val shown = state.shownSpec ?: state.model?.spec
-    val labelIds = if (state.view.labels && state.experiment == null && !comparing &&
+    val labelIds = if (state.detail == null && state.view.labels && state.experiment == null && !comparing &&
         state.streamPreview == null && shown != null
     ) {
         remember(shown.id, shown.parts.size) { LabelLayout.pick(shown, MAX_LABELS_SHOWN) }
@@ -256,7 +269,7 @@ fun ExplodedApp(store: ExplodedStore) {
                         TargetEntity.any { e -> scene.partIdFor(e) != null || scene.instruments.index(e) != null },
                         onDragStart = { _, value ->
                             val s = latest
-                            val pulling = s.view.pullMode && s.freeExplore
+                            val pulling = s.detail == null && s.view.pullMode && s.freeExplore
                             dragPart = if (pulling) scene.partIdFor(value.targetEntity) else null
                             pullStart = dragPart?.let { s.view.pulls[it] } ?: 0f
                             travel = Vec3.ZERO

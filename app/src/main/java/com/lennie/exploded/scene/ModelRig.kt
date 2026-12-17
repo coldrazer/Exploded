@@ -3,6 +3,7 @@ package com.lennie.exploded.scene
 import android.util.Log
 import androidx.compose.runtime.withFrameNanos
 import com.lennie.exploded.domain.ColorToken
+import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
 import com.lennie.exploded.domain.Fit
 import com.lennie.exploded.domain.Part
@@ -150,12 +151,19 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         "jet_engine", "dc_motor" -> 0.58f
         "gearbox", "centrifugal_pump" -> -0.52f
         "computer" -> 0.45f
-        "language_model" -> 0.38f
-        else -> 0f
+        "golden_gate" -> .24f
+        else -> if (spec?.id?.startsWith("detail/") == true) .36f else 0f
     }
 
     private var isolated: String? = null
     private var pitch = 0f
+
+    val orientation get() = yawRadians to pitch
+    fun restoreOrientation(orientation: Pair<Float, Float>) {
+        yawRadians = orientation.first
+        pitch = orientation.second
+        applyRootTransform()
+    }
 
     fun inspect(id: String?, zoom: Float) {
         if (id != isolated) {
@@ -172,7 +180,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     }
 
     fun tilt(delta: Float) {
-        if (isolated == null || !delta.isFinite()) return
+        if ((isolated == null && spec?.id?.startsWith("detail/") != true) || !delta.isFinite()) return
         pitch = (pitch + delta).coerceIn(-1.5f, 1.5f)
         applyRootTransform()
     }
@@ -306,7 +314,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     }
 
     private fun applyRootTransform() {
-        val s = shownScale
+        val s = shownScale * if (spec?.id?.startsWith("detail/") == true && isolated == null) .84f else 1f
         root.components[TransformComponent::class.java]?.apply {
             setPosition(Vector3(offset.x, offset.y, offset.z))
             val yaw = Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians)
@@ -345,8 +353,14 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             Primitive.BOX -> {
                 val s = need(p.size, "size")
                 val model = spec?.id.orEmpty()
-                if (model in setOf("paper", "language_model", "song", "computer")) {
-                    Exhibits.layers(model, part).forEach { (token, layer) ->
+                val detail = model.startsWith("detail/")
+                if (detail || model in setOf("paper", "golden_gate", "song", "computer")) {
+                    val layers = if (detail) {
+                        DetailMeshes.layers(part)
+                    } else {
+                        Exhibits.layers(model, part)
+                    }
+                    layers.forEach { (token, layer) ->
                         val key = "$model:${part.id}:$p:$token"
                         meshChild(bank.mesh(key) { upload(key, layer) }, token)
                     }

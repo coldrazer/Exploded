@@ -1,8 +1,24 @@
 # Exploded
 
-Take apart a jet engine, trace a token through a language model, inspect a running PC, solo a bass line, and check a paper's claim against the music you just heard. All five experiences run offline in a native PICO spatial app.
+Take apart a jet engine, follow a load across the Golden Gate Bridge, inspect a running PC, solo a bass line, and check a paper's claim against the music you just heard. All five experiences run offline in a native PICO spatial app.
 
-![Two-spool engine experiment in the PICO emulator](docs/views/lab_engine.png)
+![Golden Gate Bridge in the PICO emulator](docs/views/golden_gate.png)
+
+## Open a component
+
+Choose **Parts → Inside** beside a component, or select the piece in space and choose **Explode inside**. The **Inside** button in Lab opens the current station. Pick any element marked **›** and press **Go deeper** to open its own 3D diagram. Use **Up one level** to retrace your path or **Whole model** to return to the exhibit.
+
+Drag to turn and tilt. **Isolate** hides the neighbors and turns the assembly slider into a zoom control. **Show all** restores the spread. The side panel explains the selected element and marks the end of each path.
+
+| Subject | Example path | Deepest diagram |
+| --- | --- | ---: |
+| Jet engine | [Fan → Blade section → Camber](docs/views/depth_blade.png) | 3 |
+| Golden Gate Bridge | [Main cables → Parallel strand](docs/views/depth_cable.png) → [Galvanized wire → Zinc coating → Sacrificial action](docs/views/depth_zinc.png) | 4 |
+| Computer | [Processor → Execution core → Binary adder → Logic gate → PMOS pull-up → Gate electrode](docs/views/depth_transistor.png) | 5 |
+| Song | [Bass line → Harmonic stack → Sine oscillator → Phase](docs/views/depth_bass.png) | 3 |
+| Research paper | [Results → Upper tail → Occupied slots → Count starts → Track records → Bass](docs/views/depth_counts.png) | 5 |
+
+All 38 primary components have at least two levels of diagrams. The paths are finite and share mechanisms such as bearings and logic gates. The diagrams emphasize how parts interact. Shapes and dimensions are schematic. The music and paper diagrams use the original score. Use Lab to experiment with edits.
 
 ## Experiment in Lab
 
@@ -11,7 +27,7 @@ Choose one of the five subjects in **Explore**, then select **Lab** beside Setti
 | Experiment | First thing to try |
 | --- | --- |
 | [Engine test stand](docs/views/lab_engine.png) | Change throttle, bypass ratio and compressor efficiency. Follow both streams. Select **Isolate** and **Next station** for a [close-up of the blade rows](docs/views/lab_rotor.png). Drag vertically to tilt an isolated part. |
-| [Attention microscope](docs/views/lab_llm.png) | Swap cat for dog and compare predictions. Probe a row and column, unmask a future token, then change temperature and watch the five output bars. |
+| [Moving load](docs/views/lab_bridge.png) | Place the truck at the center, then on the right. Increase its load and compare the two vertical reactions. |
 | [Frame profiler](docs/views/lab_computer.png) | Switch from 1440p to 4K. Use **Find bottleneck**, then change the memory channels or asset budget. Isolate the [motherboard](docs/views/lab_board.png) to examine its traces. |
 | [Stereo sequencer](docs/views/lab_song.png) | Tap the 64 spatial pads to change the rhythm during playback. Pick a row, set level and pan, or listen to it solo. |
 | [Rhythm replication](docs/views/lab_study.png) | Analyze the score you edited. Exclude a track, shift the bass or inspect any bin of the exact distribution over 4,096 alignments. |
@@ -25,12 +41,12 @@ Choose a subject in **Explore**. Drag the slider between **Assemble** and **Expl
 | Subject | Pieces | Try this |
 | --- | ---: | --- |
 | [Turbofan jet engine](docs/views/jet_engine.png) | 10 | Start **Run** to see the rotors turn. In **Diagnose**, test the concentric shafts and repair the drive. |
-| [Language model](docs/views/language_model.png) | 6 | **Trace token** follows “The cat sat on the” through a simplified transformer. Inspect which previous words each position can see, then compare candidate next words. |
+| [Golden Gate Bridge](docs/views/golden_gate.png) | 9 | **Assemble** the span. Follow the [load path](docs/views/path.png) from the wheels through the deck, suspenders and main cables to the foundations and anchorages. |
 | [Desktop computer](docs/views/computer.png) | 9 | Separate the case, locate memory and graphics, and use **Run** to watch the cooling system. |
 | [Song](docs/views/song.png) | 4 | Play *Afterglow*. Choose **Tracks** and solo the bass, then return to **Full mix**. The moving line follows the playback position. |
 | [Research paper](docs/views/paper.png) | 6 | Open **Read study** and follow *The space between notes* from its question through its results. Compare the counts to the song grid. |
 
-*Afterglow* is an original four-bar loop at 96 BPM. Its four tracks have 19 note starts per bar, but some start together. Only 13 of 16 time slots have a new note. Sustained sound can still be audible in the other three. The paper is an original teaching example based on that score. The LLM uses illustrative scores and performs no live inference. The exhibits use built-in content and do not import external models, recordings or PDFs.
+*Afterglow* is an original four-bar loop at 96 BPM. Its four tracks have 19 note starts per bar, but some start together. Only 13 of 16 time slots have a new note. Sustained sound can still be audible in the other three. The paper is an original teaching example based on that score. The exhibits use built-in content and do not import external models, recordings or PDFs.
 
 **Tools → More models** opens the rest of the original mechanical collection. There are 24 models in total.
 
@@ -48,7 +64,7 @@ The first build downloads dependencies. No account or API key is needed to run t
 
 ## Verify the build
 
-With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last two commands use PICO CLI to exercise the app and capture spatial screenshots. Start each on **Explore** with the jet selected and the app freshly launched.
+With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last three commands use PICO CLI to exercise the app and capture spatial screenshots. Start each on **Explore** with the jet selected and the app freshly launched.
 
 ```sh
 scripts/check.sh
@@ -56,6 +72,7 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w com.lennie.exploded.test/androidx.test.runner.AndroidJUnitRunner
 scripts/workbench-smoke.sh
 scripts/lab-smoke.sh
+scripts/depth-smoke.sh
 ```
 
 See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope of the original prototype.
@@ -64,6 +81,7 @@ See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope o
 
 - [app](app/src/main/java/com/lennie/exploded) contains the spatial scene, Compose panels, state, Room persistence and audio playback.
 - [domain](domain/src/main/kotlin/com/lennie/exploded/domain) contains the mesh builders, score and synthesizer, fault scenarios and scene validation.
+- [Anatomy.kt](domain/src/main/kotlin/com/lennie/exploded/domain/Anatomy.kt), ComputerSections.kt and ScoreSections.kt define the five component trees. DetailMeshes.kt builds the selected diagram on demand.
 - [scripts/exhibits.py](scripts/exhibits.py) and [scripts/gen_curated.py](scripts/gen_curated.py) define the bundled content. Run `python3 scripts/gen_curated.py` to regenerate the curated directory after editing its sources.
 - [schema](schema) contains the shared scene format and validation fixtures.
 

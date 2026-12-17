@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,7 +99,7 @@ internal fun Key(
 /** A recessed registration grid keeps fine edges legible against different room backgrounds. */
 @Composable
 internal fun DrawingBoard(state: UiState, slot: Int) {
-    val spec = state.streamPreview ?: state.shownSpec
+    val spec = state.detail?.scene ?: state.streamPreview ?: state.shownSpec
     Box(
         Modifier.width(1220.dp).height(1010.dp).clip(RoundedCornerShape(48.dp))
             .background(Brush.radialGradient(listOf(Color(0xFF325565), Color(0xFF102633)))),
@@ -122,7 +124,9 @@ internal fun DrawingBoard(state: UiState, slot: Int) {
         }
         val subject = spec?.id
         val selected = spec?.parts?.find { it.id == state.selectedPartId }
-        val note = state.experiment?.let {
+        val note = state.detail?.let {
+            "${it.selected + 1} / ${it.node.children.size}     ${it.focus.title}"
+        } ?: state.experiment?.let {
             labNote(subject, it, songSlot = slot)
         } ?: if (selected != null && subject != "song") {
             selected.name
@@ -134,7 +138,7 @@ internal fun DrawingBoard(state: UiState, slot: Int) {
                     "96 BPM     /     $solo     /     $position"
                 }
                 "paper" -> "Study 01    /    Can four tracks leave gaps?"
-                "language_model" -> "The cat sat on the     →     mat"
+                "golden_gate" -> "Deck    →    Suspenders    →    Cables    →    Towers"
                 "computer" -> "Chassis    /    Compute    /    Power    /    Cooling"
                 "jet_engine" -> "Intake    →    Compression    →    Combustion    →    Exhaust"
                 else -> "Drag to rotate    /    Select a part to inspect"
@@ -154,13 +158,15 @@ internal fun DrawingBoard(state: UiState, slot: Int) {
                 state.challenge != null -> "REASSEMBLY"
                 else -> "EXPLODED VIEW"
             }
-            if (state.experiment != null) {
+            if (state.detail != null) {
+                Type("LEVEL ${state.trail.size}   /   $count ELEMENTS", 26, Signal, true)
+            } else if (state.experiment != null) {
                 Type("EXPERIMENT    /    ${labMetric(subject,state.bench)}", 26, Signal, true)
             } else {
                 Type("$status    /    $count PARTS", 26, Signal, true)
             }
             Type(
-                state.experiment?.let {
+                state.detail?.node?.title ?: state.experiment?.let {
                     labTitle(subject)
                 } ?: spec?.title ?: "Opening workbench…",
                 49,
@@ -256,7 +262,7 @@ internal fun LabTab(state: UiState, store: ExplodedStore) {
 
 internal val subjects = listOf(
     Triple("jet_engine", "Jet engine", "From intake to thrust"),
-    Triple("language_model", "LLM", "How a token is predicted"),
+    Triple("golden_gate", "Golden Gate Bridge", "Follow the load path"),
     Triple("computer", "Computer", "Inside a desktop PC"),
     Triple("song", "Song", "Hear four separate tracks"),
     Triple("paper", "Research paper", "Trace a claim to its data"),
@@ -269,7 +275,18 @@ internal fun PartsTab(state: UiState, store: ExplodedStore) {
         Type(spec.title, 33, bold = true)
         Body(spec.summary)
         spec.parts.forEachIndexed { i, p ->
-            Key("${i + 1}    ${p.name}", Modifier.fillMaxWidth()) { store.selectPart(p.id) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Key("${i + 1}    ${p.name}", Modifier.weight(1f)) { store.selectPart(p.id) }
+                if (state.canDrill) {
+                    Key(
+                        "Inside",
+                        primary = true,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Explore ${p.name}"
+                        },
+                    ) { store.openInside(p.id) }
+                }
+            }
         }
     }
 }

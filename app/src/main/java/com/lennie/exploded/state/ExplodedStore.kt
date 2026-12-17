@@ -10,8 +10,10 @@ import com.lennie.exploded.data.LoadedModel
 import com.lennie.exploded.data.ModelStore
 import com.lennie.exploded.data.TextStore
 import com.lennie.exploded.data.db.ModelSource
+import com.lennie.exploded.domain.Anatomy
 import com.lennie.exploded.domain.Bench
 import com.lennie.exploded.domain.ColorToken
+import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FaultLab
 import com.lennie.exploded.domain.GeometryLint
@@ -165,6 +167,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                trail = emptyList(),
                 diagnosis = fault?.let { case -> Diagnosis(case) },
                 panel = if (fault != null || it.panel in listOf(SidePanel.LEARN, SidePanel.EXPERIMENT)) {
                     SidePanel.LAB
@@ -300,12 +303,57 @@ class ExplodedStore(
 
     // ---- selection ----
 
+    fun openInside(partId: String) {
+        val s = _state.value
+        val model = s.model ?: return
+        if (!s.canDrill || s.detail != null) return
+        val part = model.spec.parts.find { it.id == partId } ?: return
+        val content = Anatomy.section(model.id, part) ?: return
+        _state.update { it.copy(trail = listOf(Detail("${model.id}_$partId", content))) }
+        host.sound(SoundKind.STEP)
+    }
+
+    fun focusInside(index: Int) = _state.update { s ->
+        val d = s.detail ?: return@update s
+        if (index !in d.node.children.indices) return@update s
+        s.copy(trail = s.trail.dropLast(1) + d.copy(selected = index))
+    }
+
+    fun descend() {
+        val d = _state.value.detail ?: return
+        if (d.focus.children.isEmpty()) return
+        val next = Detail("${d.key}_${d.selected}", d.focus)
+        _state.update { it.copy(trail = it.trail + next) }
+        host.sound(SoundKind.STEP)
+    }
+
+    fun toggleDetailFocus() = _state.update { s ->
+        val d = s.detail ?: return@update s
+        s.copy(trail = s.trail.dropLast(1) + d.copy(close = !d.close))
+    }
+
+    fun detailSpread(value: Float) = _state.update { s ->
+        val d = s.detail ?: return@update s
+        val f = PoseEngine.sanitizeFraction(value)
+        s.copy(trail = s.trail.dropLast(1) + if (d.close) d.copy(zoom = f) else d.copy(spread = f))
+    }
+
+    fun backInside(level: Int) = _state.update { s -> s.copy(trail = s.trail.take(level.coerceIn(0, s.trail.size))) }
+
     fun selectPart(partId: String?) {
         val s = _state.value
         val model = s.model ?: return
+        s.detail?.let { d ->
+            focusInside(d.scene.parts.indexOfFirst { it.id == partId })
+            return
+        }
         val part = partId?.let { id -> model.spec.parts.firstOrNull { it.id == id } }
         s.experiment?.let { b ->
-            val stations = if (model.id == "jet_engine") b.engine.stations else b.pc.stations
+            val stations = when (model.id) {
+                "golden_gate" -> b.bridge.stations
+                "jet_engine" -> b.engine.stations
+                else -> b.pc.stations
+            }
             stations.indexOfFirst { it.id == partId }.takeIf { it >= 0 }?.let { probe(it) }
             return
         }
@@ -498,7 +546,7 @@ class ExplodedStore(
         val model = current.model?.id
         // A spatial event can arrive after switching to a chart with fewer colliders.
         val count = when (model) {
-            "language_model" -> 30
+            "golden_gate" -> 9
             "song" -> 64
             "paper" -> if (current.bench.study.histogram) 17 else 16
             "jet_engine" -> 10
@@ -508,11 +556,6 @@ class ExplodedStore(
         if (index !in 0 until count) return
         adjust { b ->
             when (model) {
-                "language_model" -> if (index < 25) {
-                    b.copy(decoder = b.decoder.copy(query = index / 5, key = index % 5))
-                } else {
-                    b.copy(column = index - 25)
-                }
                 "song" -> b.copy(row = index / 16, column = index % 16, score = b.score.toggle(index / 16, index % 16))
                 "paper" -> b.copy(column = index)
                 else -> b.copy(station = index)
@@ -521,6 +564,7 @@ class ExplodedStore(
     }
 
     fun showPanel(panel: SidePanel) {
+        if (_state.value.detail != null) backInside(0)
         if (panel == SidePanel.EXPERIMENT) {
             val current = _state.value
             if (!current.freeExplore || current.model?.id !in Bench.subjects ||

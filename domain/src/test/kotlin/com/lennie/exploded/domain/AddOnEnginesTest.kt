@@ -97,7 +97,7 @@ class AddOnEnginesTest {
         .sortedBy { it.name }.map { f ->
             DynamicTest.dynamicTest(f.nameWithoutExtension) {
                 val spec = curated(f.nameWithoutExtension)
-                val conceptual = spec.id in setOf("language_model", "song", "paper")
+                val conceptual = spec.id in setOf("golden_gate", "song", "paper")
                 if (!conceptual) assertNotNull(spec.realSizeMeters)
                 if (!conceptual && spec.id != "spark_plug") assertNotNull(spec.motion)
                 listOf(0f, 0.37f, 1.9f, 12.5f).forEach { c ->

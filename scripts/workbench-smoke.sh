@@ -16,17 +16,18 @@ capture() {
     sleep 1.5
     test "$pid" = "$(adb shell pidof -s "$target")"
     adb logcat --pid="$pid" -d -s EXPLODED/render | grep -F "model $1 loaded: $2 parts, 0 failed"
-    pico-cli capture screenshot -d "$ANDROID_SERIAL" --spatial --size 1600x1000 --replace --out "$output/$1.png"
+    pico-cli capture screenshot -d "$ANDROID_SERIAL" --spatial --size 1600x1000 --replace --out "$output/${3:-$1}.png"
 }
 capture jet_engine 10
 act "Assemble"
 act "Explode"
-act "02 LLM How a token is predicted ›"
-act "Trace token"
+act "02 Golden Gate Bridge Follow the load path ›"
+act Assemble
+act "Load path"
 act "Next"
 act "Next"
 act "Next"
-capture language_model 6
+capture golden_gate 9 path
 act "Explore"
 act "03 Computer Inside a desktop PC ›"
 act "Run"

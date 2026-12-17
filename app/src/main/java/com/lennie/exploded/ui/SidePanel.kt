@@ -67,6 +67,10 @@ fun SidePanelContent(state: UiState, store: ExplodedStore) {
         modifier = Modifier.fillMaxSize().padding(Space.lg),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
+        if (state.detail != null) {
+            DetailPanel(state, store)
+            return@Column
+        }
         Navigation(state, store)
         state.modelError?.let { Banner(it, isError = true) }
         Column(modifier = Modifier.weight(1f).fillMaxWidth()) {

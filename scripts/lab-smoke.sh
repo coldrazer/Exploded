@@ -29,14 +29,13 @@ capture jet_engine 10 rotor
 act "Show all"
 capture jet_engine 10 engine
 act Explore
-act "02 LLM How a token is predicted ›"
+act "02 Golden Gate Bridge Follow the load path ›"
 act Lab
-act Dog
-act "Local head"
-act "Decrease Query row −"
-act "Increase Temperature +"
-act "Next bar"
-capture language_model 6 llm
+act Assemble
+act Right
+act "Increase Load +"
+act "Next station"
+capture golden_gate 9 bridge
 act Explore
 act "03 Computer Inside a desktop PC ›"
 act Lab

@@ -35,5 +35,9 @@
     "codes": [
       "no_separation"
     ]
+  },
+  {
+    "file": "geo_separated_plates.json",
+    "codes": []
   }
 ]

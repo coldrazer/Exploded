@@ -150,6 +150,12 @@ export function checkGeometry(spec: SceneSpec): QualityReport {
       const b = parts[j]!.id;
       const rMin = Math.min(r(a), r(b));
       if (rMin <= 0) continue;
+      // Mirror the domain check for disjoint axis-aligned boxes.
+      const left = parts[i]!, right = parts[j]!;
+      const w = left.params.size, h = right.params.size;
+      if (left.primitive === "box" && right.primitive === "box" && w && h &&
+          !(left.rotationDeg ?? []).some(Boolean) && !(right.rotationDeg ?? []).some(Boolean) &&
+          sub(ex(a), ex(b)).some((gap, k) => Math.abs(gap)*2 >= w[k]! + h[k]!)) continue;
       const overlapAssembled = r(a) + r(b) - len(sub(at(a), at(b)));
       const overlapExploded = r(a) + r(b) - len(sub(ex(a), ex(b)));
       const moved = len(sub(ex(a), at(a))) + len(sub(ex(b), at(b)));

@@ -276,6 +276,14 @@ def write_geometry():
         sp["parts"][2]["position"] = [-0.028, 0, 0]
         sp["parts"][2]["explodeDistance"] = 0.1
     case("geo_no_separation", no_sep, ["no_separation"])
+
+    def separated_plates(sp):
+        # Their bounding spheres overlap, but the two flat cells have a gap along X.
+        for part in sp["parts"][1:3]:
+            part.update(primitive="box", params={"size": [0.01, 0.06, 0.02]},
+                        rotationDeg=[0, 0, 0], explodeDistance=0.16)
+        sp["parts"][2]["position"] = [-0.01, 0, 0]
+    case("geo_separated_plates", separated_plates, [])
     with open(os.path.join(out, "manifest.json"), "w") as fh:
         json.dump(cases, fh, indent=2)
         fh.write("\n")

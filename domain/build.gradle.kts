@@ -27,5 +27,7 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     // Shared fixtures and curated models live outside this module.
+    inputs.dir(rootProject.file("schema/fixtures"))
+    inputs.dir(rootProject.file("app/src/main/assets/curated"))
     systemProperty("exploded.repoRoot", rootProject.projectDir.absolutePath)
 }

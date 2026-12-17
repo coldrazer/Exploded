@@ -37,7 +37,7 @@ internal class Instruments(private val bank: ResourceBank, private val scene: Sc
     private val orange get() = if (cb) "#FFE05C" else "#FF943D"
     private val graphite = "#54788B"
     private val ice = "#D5F3FF"
-    val plotting get() = active in setOf("song", "paper", "language_model")
+    val plotting get() = active in setOf("song", "paper")
 
     fun index(entity: Entity?) = if (plotting) entity?.let { targets[it.id] } else null
     fun rotate(delta: Float) {
@@ -105,7 +105,7 @@ internal class Instruments(private val bank: ResourceBank, private val scene: Sc
         plot.enabled = plotting
         scene.primary.root.enabled = !plotting
         if (active != "song") head?.enabled = false
-        val limit = id == "jet_engine" && b != null && b.engine.thrust == null
+        val limit = id == "golden_gate" || id == "jet_engine" && b != null && b.engine.thrust == null
         if (b == null || plotting || b.isolate || limit) particles.forEach { it.enabled = false }
         path = emptyList()
         if (b == null || b.isolate || limit) return
@@ -163,41 +163,6 @@ internal class Instruments(private val bank: ResourceBank, private val scene: Sc
                         if (hit) .115f else .068f,
                         depth,
                         color,
-                    )
-                }
-            }
-            "language_model" -> {
-                val d = b.decoder
-                repeat(25) { i ->
-                    val r = i / 5
-                    val c = i % 5
-                    val w = d.weights[r][c].toFloat()
-                    val color = when {
-                        d.query == r && d.key == c -> orange
-                        w == 0f -> "#344F61"
-                        d.query == r -> ice
-                        else -> cyan
-                    }
-                    block(
-                        i,
-                        (c - 2) * .265f,
-                        (2 - r) * (.125f + .055f * spread) + .08f,
-                        .225f,
-                        if (w == 0f) .035f else .082f + .04f * w,
-                        .033f + .46f * w,
-                        color,
-                    )
-                }
-                repeat(5) { i ->
-                    val p = d.probs[i].toFloat()
-                    block(
-                        25 + i,
-                        (i - 2) * .265f,
-                        -.43f,
-                        .045f + .19f * p,
-                        .08f,
-                        .05f + .42f * p,
-                        if (i == b.column) orange else "#C8A1FF",
                     )
                 }
             }
