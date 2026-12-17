@@ -1,2 +1,57 @@
 # Exploded
-Exploded app
+
+Take apart a jet engine, trace a token through a language model, inspect a running PC, solo a bass line, and check a paper's claim against the music you just heard. All five experiences run offline in a native PICO spatial app.
+
+![Exploded jet engine in the PICO emulator](docs/views/jet_engine.png)
+
+## Try the five views
+
+Choose a subject in **Explore**. Drag the slider between **Assemble** and **Explode**, then select a piece in space or open **Parts**. Click a subject below for a capture from the emulator.
+
+| Subject | Pieces | Try this |
+| --- | ---: | --- |
+| [Turbofan jet engine](docs/views/jet_engine.png) | 10 | Start **Run** to see the rotors turn. In **Diagnose**, test the concentric shafts and repair the drive. |
+| [Language model](docs/views/language_model.png) | 6 | **Trace token** follows “The cat sat on the” through a simplified transformer. Inspect which previous words each position can see, then compare candidate next words. |
+| [Desktop computer](docs/views/computer.png) | 9 | Separate the case, locate memory and graphics, and use **Run** to watch the cooling system. |
+| [Song](docs/views/song.png) | 4 | Play *Afterglow*. Choose **Tracks** and solo the bass, then return to **Full mix**. The moving line follows the playback position. |
+| [Research paper](docs/views/paper.png) | 6 | Open **Read study** and follow *The space between notes* from its question through its results. Compare the counts to the song grid. |
+
+*Afterglow* is an original four-bar loop at 96 BPM. Its four tracks have 19 note starts per bar, but some start together. Only 13 of 16 time slots have a new note. Sustained sound can still be audible in the other three. The paper is an original teaching example based on that score. The LLM uses illustrative scores and performs no live inference. The exhibits use built-in content and do not import external models, recordings or PDFs.
+
+**Tools → More models** opens the rest of the original mechanical collection. There are 24 models in total.
+
+## Build and launch
+
+Tested with JDK 21, Android SDK Platform 36, Build Tools 36.0.0, an arm64 PICO emulator on API 36 and the PICO Spatial SDK 6.2.8. Set `ANDROID_HOME` or put `sdk.dir=/path/to/Android/sdk` in a local `local.properties`. Put platform-tools on your PATH. Start the PICO emulator and select it with `ANDROID_SERIAL` if multiple devices are connected.
+
+```sh
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.lennie.exploded/.platform.LaunchActivity
+```
+
+The first build downloads dependencies. No account or API key is needed to run the exhibits. The optional generation service in [proxy](proxy) stays disconnected when the proxy URL is empty. See [.env.example](.env.example) for build settings. Keep provider keys on the server.
+
+## Verify the build
+
+With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last command uses PICO CLI to exercise the app and capture five spatial screenshots. Start it on **Explore** with the jet selected and the app freshly launched.
+
+```sh
+scripts/check.sh
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w com.lennie.exploded.test/androidx.test.runner.AndroidJUnitRunner
+scripts/workbench-smoke.sh
+```
+
+See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope of the original prototype.
+
+## Source guide
+
+- [app](app/src/main/java/com/lennie/exploded) contains the spatial scene, Compose panels, state, Room persistence and audio playback.
+- [domain](domain/src/main/kotlin/com/lennie/exploded/domain) contains the mesh builders, score and synthesizer, fault scenarios and scene validation.
+- [scripts/exhibits.py](scripts/exhibits.py) and [scripts/gen_curated.py](scripts/gen_curated.py) define the bundled content. Run `python3 scripts/gen_curated.py` to regenerate the curated directory after editing its sources.
+- [schema](schema) contains the shared scene format and validation fixtures.
+
+## Credits and licensing
+
+The original Exploded prototype by Lennie Guerrero credits Claude. OpenAI Codex (GPT-6) assisted with this rebuild, including implementation, test development and emulator verification. The original MIT notice is preserved in [LICENSE-MIT](LICENSE-MIT). The rebuild uses the repository's [Apache 2.0 license](LICENSE). Third-party dependencies retain their own licenses.

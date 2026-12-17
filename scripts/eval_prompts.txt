@@ -1,0 +1,26 @@
+# One prompt per line; blank lines and lines starting with # are ignored.
+# None of these are in the curated Library, so every run exercises generation.
+How does a toaster work?
+How does a pin tumbler door lock work?
+How does a bicycle derailleur work?
+How does a stapler work?
+How does a mechanical pencil work?
+How does a garden hose nozzle work?
+How does a can opener work?
+How does a pepper grinder work?
+How does a retractable tape measure work?
+How does a hand crank flashlight work?
+How does a car disc brake work?
+How does a kitchen faucet cartridge work?
+How does a computer cooling fan work?
+How does a cordless drill chuck work?
+How does an electric kettle work?
+How does a manual coffee grinder work?
+How does a hydraulic door closer work?
+How does a sewing machine bobbin work?
+How does a zipper work?
+How does a ratchet wrench work?
+How does a fishing reel work?
+How does a doorbell work?
+How does a piston air compressor work?
+How does a wind-up music box work?

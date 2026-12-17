@@ -1,0 +1,440 @@
+{
+ "schemaVersion": 1,
+ "id": "smartphone",
+ "title": "Smartphone",
+ "prompt": "What's inside a smartphone?",
+ "summary": "A thin stack: cover glass and display on top, a metal frame holding the battery and logic board in the middle, cameras and back glass behind. The logic board's processor runs everything on battery power.",
+ "parts": [
+  {
+   "id": "frame",
+   "name": "Frame",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.15,
+     0.31,
+     0.016
+    ],
+    "cornerRadius": 0.006
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "Aluminum or steel band that gives the phone its strength and doubles as antennas.",
+   "failureEffect": "The phone bends and antennas detune."
+  },
+  {
+   "id": "logic_board",
+   "name": "Logic board",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.12,
+     0.1,
+     0.003
+    ]
+   },
+   "position": [
+    0,
+    0.09,
+    0.002
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.2,
+   "function": "Holds the processor, memory, modem and power chips.",
+   "failureEffect": "The phone won't turn on."
+  },
+  {
+   "id": "battery",
+   "name": "Lithium-ion battery",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.12,
+     0.18,
+     0.01
+    ]
+   },
+   "position": [
+    0,
+    -0.05,
+    -0.001
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.14,
+   "function": "Stores energy chemically; a full charge runs the phone all day.",
+   "failureEffect": "Swelling or failure; the phone dies quickly."
+  },
+  {
+   "id": "rear_camera",
+   "name": "Rear camera",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.012,
+    "height": 0.008
+   },
+   "position": [
+    -0.044,
+    0.12,
+    -0.006
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.32,
+   "function": "Lens and sensor module for photos and video.",
+   "failureEffect": "No rear photos."
+  },
+  {
+   "id": "front_camera",
+   "name": "Front camera",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.004,
+    "height": 0.004
+   },
+   "position": [
+    0,
+    0.14,
+    0.0056
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.28,
+   "function": "Selfie camera and face sensors behind the display.",
+   "failureEffect": "No video calls or face unlock."
+  },
+  {
+   "id": "speaker",
+   "name": "Speaker",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.024,
+     0.012,
+     0.006
+    ]
+   },
+   "position": [
+    0.04,
+    -0.144,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Turns electrical signals into sound.",
+   "failureEffect": "Silent ringtones and media."
+  },
+  {
+   "id": "haptic_motor",
+   "name": "Haptic motor",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.03,
+     0.016,
+     0.006
+    ]
+   },
+   "position": [
+    -0.04,
+    -0.144,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "A tiny linear motor that taps out vibrations.",
+   "failureEffect": "No vibration alerts or tactile feedback."
+  },
+  {
+   "id": "sim_tray",
+   "name": "SIM tray",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.024,
+     0.06,
+     0.0024
+    ]
+   },
+   "position": [
+    0.075,
+    0.04,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Holds the SIM card that identifies you to the carrier.",
+   "failureEffect": "No cellular service."
+  },
+  {
+   "id": "display",
+   "name": "OLED display",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.144,
+     0.3,
+     0.0024
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.0068
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.36,
+   "function": "Millions of self-lit pixels plus the touch sensor layer.",
+   "failureEffect": "Black or unresponsive screen."
+  },
+  {
+   "id": "cover_glass",
+   "name": "Cover glass",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.148,
+     0.308,
+     0.002
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.0092
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.48,
+   "function": "Hardened glass that protects the display.",
+   "failureEffect": "Cracks spread and touch may fail."
+  },
+  {
+   "id": "back_glass",
+   "name": "Back glass",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.148,
+     0.308,
+     0.002
+    ]
+   },
+   "position": [
+    0,
+    0,
+    -0.0092
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.24,
+   "function": "Closes the back and lets wireless charging pass through.",
+   "failureEffect": "Exposed internals and no wireless charging."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "logic_board"
+   ],
+   "caption": "Mount the logic board in the frame."
+  },
+  {
+   "partIds": [
+    "battery"
+   ],
+   "caption": "Glue the battery beside it."
+  },
+  {
+   "partIds": [
+    "rear_camera",
+    "front_camera"
+   ],
+   "caption": "Fit both camera modules."
+  },
+  {
+   "partIds": [
+    "speaker",
+    "haptic_motor",
+    "sim_tray"
+   ],
+   "caption": "Add the speaker, haptic motor and SIM tray."
+  },
+  {
+   "partIds": [
+    "display",
+    "cover_glass"
+   ],
+   "caption": "Laminate the display and cover glass on the front."
+  },
+  {
+   "partIds": [
+    "back_glass"
+   ],
+   "caption": "Seal the back glass."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why is the back often glass rather than metal?",
+   "options": [
+    "It's lighter than air",
+    "Metal would block wireless charging",
+    "Glass is unbreakable",
+    "It improves the camera"
+   ],
+   "answerIndex": 1,
+   "explanation": "Wireless charging uses a magnetic field that metal would block or absorb."
+  },
+  {
+   "question": "What does the frame often double as?",
+   "options": [
+    "A heat pump",
+    "Antennas",
+    "A speaker",
+    "A battery"
+   ],
+   "answerIndex": 1,
+   "explanation": "Segments of the metal band act as radio antennas."
+  },
+  {
+   "question": "What makes an OLED pixel light up?",
+   "options": [
+    "A backlight behind it",
+    "Organic material that emits light when current flows",
+    "Reflected room light",
+    "A laser"
+   ],
+   "answerIndex": 1,
+   "explanation": "Each OLED pixel makes its own light, so black pixels are simply off."
+  }
+ ],
+ "realSizeMeters": 0.15,
+ "motion": {
+  "label": "Vibrate",
+  "drivers": [
+   {
+    "partId": "haptic_motor",
+    "kind": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 6,
+    "amplitude": 0.004,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

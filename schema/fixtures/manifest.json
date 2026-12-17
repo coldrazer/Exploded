@@ -1,0 +1,345 @@
+[
+  {
+    "file": "valid_base.json",
+    "expect": "ok"
+  },
+  {
+    "file": "valid_no_rotation.json",
+    "expect": "ok"
+  },
+  {
+    "file": "valid_null_parent.json",
+    "expect": "ok"
+  },
+  {
+    "file": "valid_all_primitives.json",
+    "expect": "ok"
+  },
+  {
+    "file": "valid_at_limits.json",
+    "expect": "ok"
+  },
+  {
+    "file": "valid_unstepped_base_parts.json",
+    "expect": "ok"
+  },
+  {
+    "file": "bad_not_json.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_empty_object.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_array_root.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_nan_position.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_infinity_radius.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_missing_parts.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_missing_quiz.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_missing_part_name.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_unknown_primitive.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_unknown_color.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_unknown_field.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_position_string.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_teeth_float.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "bad_title_number.json",
+    "expect": "malformed"
+  },
+  {
+    "file": "inv_schema_version.json",
+    "expect": "invalid",
+    "path": "schemaVersion"
+  },
+  {
+    "file": "inv_id_hyphen.json",
+    "expect": "invalid",
+    "path": "id"
+  },
+  {
+    "file": "inv_part_id_upper.json",
+    "expect": "invalid",
+    "path": "parts[1].id"
+  },
+  {
+    "file": "inv_duplicate_part_id.json",
+    "expect": "invalid",
+    "path": "parts[2].id"
+  },
+  {
+    "file": "inv_too_few_parts.json",
+    "expect": "invalid",
+    "path": "parts"
+  },
+  {
+    "file": "inv_too_many_parts.json",
+    "expect": "invalid",
+    "path": "parts"
+  },
+  {
+    "file": "inv_one_step.json",
+    "expect": "invalid",
+    "path": "steps"
+  },
+  {
+    "file": "inv_thirteen_steps.json",
+    "expect": "invalid",
+    "path": "steps"
+  },
+  {
+    "file": "inv_step_unknown_part.json",
+    "expect": "invalid",
+    "path": "steps[0].partIds[2]"
+  },
+  {
+    "file": "inv_step_duplicate_part.json",
+    "expect": "invalid",
+    "path": "steps[1].partIds[2]"
+  },
+  {
+    "file": "inv_step_empty.json",
+    "expect": "invalid",
+    "path": "steps[0].partIds"
+  },
+  {
+    "file": "inv_parent_unknown.json",
+    "expect": "invalid",
+    "path": "parts[4].parentId"
+  },
+  {
+    "file": "inv_parent_self.json",
+    "expect": "invalid",
+    "path": "parts[1].parentId"
+  },
+  {
+    "file": "inv_parent_cycle.json",
+    "expect": "invalid",
+    "path": "parts[1].parentId"
+  },
+  {
+    "file": "inv_position_out_of_bounds.json",
+    "expect": "invalid",
+    "path": "parts[1].position[0]"
+  },
+  {
+    "file": "inv_position_two_values.json",
+    "expect": "invalid",
+    "path": "parts[1].position"
+  },
+  {
+    "file": "inv_rotation_huge.json",
+    "expect": "invalid",
+    "path": "parts[1].rotationDeg[1]"
+  },
+  {
+    "file": "inv_explode_negative.json",
+    "expect": "invalid",
+    "path": "parts[1].explodeDistance"
+  },
+  {
+    "file": "inv_explode_too_far.json",
+    "expect": "invalid",
+    "path": "parts[1].explodeDistance"
+  },
+  {
+    "file": "inv_zero_axis.json",
+    "expect": "invalid",
+    "path": "parts[1].explodeAxis"
+  },
+  {
+    "file": "inv_box_missing_size.json",
+    "expect": "invalid",
+    "path": "parts[1].params.size"
+  },
+  {
+    "file": "inv_box_huge.json",
+    "expect": "invalid",
+    "path": "parts[1].params.size[0]"
+  },
+  {
+    "file": "inv_box_corner_too_big.json",
+    "expect": "invalid",
+    "path": "parts[1].params.cornerRadius"
+  },
+  {
+    "file": "inv_cylinder_missing_height.json",
+    "expect": "invalid",
+    "path": "parts[1].params.height"
+  },
+  {
+    "file": "inv_sphere_zero_radius.json",
+    "expect": "invalid",
+    "path": "parts[4].params.radius"
+  },
+  {
+    "file": "inv_torus_inverted.json",
+    "expect": "invalid",
+    "path": "parts[1].params.innerRadius"
+  },
+  {
+    "file": "inv_capsule_too_short.json",
+    "expect": "invalid",
+    "path": "parts[1].params.height"
+  },
+  {
+    "file": "inv_gear_few_teeth.json",
+    "expect": "invalid",
+    "path": "parts[1].params.teeth"
+  },
+  {
+    "file": "inv_gear_deep_teeth.json",
+    "expect": "invalid",
+    "path": "parts[1].params.toothDepth"
+  },
+  {
+    "file": "inv_gear_missing_teeth.json",
+    "expect": "invalid",
+    "path": "parts[1].params.teeth"
+  },
+  {
+    "file": "inv_blank_name.json",
+    "expect": "invalid",
+    "path": "parts[1].name"
+  },
+  {
+    "file": "inv_long_function.json",
+    "expect": "invalid",
+    "path": "parts[1].function"
+  },
+  {
+    "file": "inv_long_title.json",
+    "expect": "invalid",
+    "path": "title"
+  },
+  {
+    "file": "inv_long_caption.json",
+    "expect": "invalid",
+    "path": "steps[0].caption"
+  },
+  {
+    "file": "inv_quiz_two_items.json",
+    "expect": "invalid",
+    "path": "quiz"
+  },
+  {
+    "file": "inv_quiz_three_options.json",
+    "expect": "invalid",
+    "path": "quiz[0].options"
+  },
+  {
+    "file": "inv_quiz_answer_range.json",
+    "expect": "invalid",
+    "path": "quiz[1].answerIndex"
+  },
+  {
+    "file": "inv_quiz_blank_option.json",
+    "expect": "invalid",
+    "path": "quiz[2].options[1]"
+  },
+  {
+    "file": "valid_v11_motion_tour.json",
+    "expect": "ok"
+  },
+  {
+    "file": "inv_motion_unknown_part.json",
+    "expect": "invalid",
+    "path": "motion.drivers[0].partId"
+  },
+  {
+    "file": "inv_motion_zero_axis.json",
+    "expect": "invalid",
+    "path": "motion.drivers[0].axis"
+  },
+  {
+    "file": "inv_motion_ratio_huge.json",
+    "expect": "invalid",
+    "path": "motion.drivers[0].ratio"
+  },
+  {
+    "file": "inv_motion_ratio_zero.json",
+    "expect": "invalid",
+    "path": "motion.drivers[0].ratio"
+  },
+  {
+    "file": "inv_motion_orbit_no_pivot.json",
+    "expect": "invalid",
+    "path": "motion.drivers[1].pivot"
+  },
+  {
+    "file": "inv_motion_swing_no_angle.json",
+    "expect": "invalid",
+    "path": "motion.drivers[2].amplitudeDeg"
+  },
+  {
+    "file": "inv_motion_slide_too_far.json",
+    "expect": "invalid",
+    "path": "motion.drivers[3].amplitude"
+  },
+  {
+    "file": "inv_motion_three_on_one.json",
+    "expect": "invalid",
+    "path": "motion.drivers[5].partId"
+  },
+  {
+    "file": "inv_motion_blank_label.json",
+    "expect": "invalid",
+    "path": "motion.label"
+  },
+  {
+    "file": "inv_tour_two_stops.json",
+    "expect": "invalid",
+    "path": "tour"
+  },
+  {
+    "file": "inv_tour_bad_step.json",
+    "expect": "invalid",
+    "path": "tour[1].stepIndex"
+  },
+  {
+    "file": "inv_tour_unknown_part.json",
+    "expect": "invalid",
+    "path": "tour[1].partIds[2]"
+  },
+  {
+    "file": "inv_real_size_zero.json",
+    "expect": "invalid",
+    "path": "realSizeMeters"
+  },
+  {
+    "file": "bad_motion_unknown_kind.json",
+    "expect": "malformed"
+  }
+]

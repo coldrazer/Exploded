@@ -1,0 +1,434 @@
+{
+ "schemaVersion": 1,
+ "id": "flashlight",
+ "title": "LED flashlight",
+ "prompt": "How does a flashlight work?",
+ "summary": "Batteries in series push current through the tail switch, along the metal body to a driver board that regulates it for the LED. A reflector and lens shape the light into a beam.",
+ "parts": [
+  {
+   "id": "body_tube",
+   "name": "Body tube",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.018,
+    "height": 0.14
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Holds the batteries and carries the return current.",
+   "failureEffect": "Open circuit: no light."
+  },
+  {
+   "id": "battery_1",
+   "name": "Battery 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0085,
+    "height": 0.05
+   },
+   "position": [
+    -0.035,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "1.5 V cell; in series with the second it gives about 3 V.",
+   "failureEffect": "Not enough voltage to light the LED."
+  },
+  {
+   "id": "battery_2",
+   "name": "Battery 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0085,
+    "height": 0.05
+   },
+   "position": [
+    0.018,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.13,
+   "function": "Second cell, adding its voltage to the first.",
+   "failureEffect": "Not enough voltage to light the LED."
+  },
+  {
+   "id": "tail_cap",
+   "name": "Tail cap",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.019,
+    "height": 0.02
+   },
+   "position": [
+    -0.08,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Closes the tube and houses the switch.",
+   "failureEffect": "Batteries fall out."
+  },
+  {
+   "id": "tail_spring",
+   "name": "Spring",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.012
+   },
+   "position": [
+    -0.067,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Presses the cells together and completes the contact.",
+   "failureEffect": "Flickering from loose contact.",
+   "parentId": "tail_cap"
+  },
+  {
+   "id": "tail_switch",
+   "name": "Switch",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.006
+   },
+   "position": [
+    -0.093,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "rubber",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Opens or closes the circuit.",
+   "failureEffect": "Light won't turn on or off.",
+   "parentId": "tail_cap"
+  },
+  {
+   "id": "driver_board",
+   "name": "Driver board",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.012,
+    "height": 0.003
+   },
+   "position": [
+    0.072,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Regulates current so the LED stays bright as the batteries drain.",
+   "failureEffect": "The LED dims fast or burns out."
+  },
+  {
+   "id": "led",
+   "name": "LED",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.003
+   },
+   "position": [
+    0.08,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Semiconductor chip that emits light when current flows.",
+   "failureEffect": "No light."
+  },
+  {
+   "id": "head",
+   "name": "Head",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.025,
+    "height": 0.04
+   },
+   "position": [
+    0.095,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Holds the reflector and lens and sinks LED heat.",
+   "failureEffect": "LED overheats."
+  },
+  {
+   "id": "reflector",
+   "name": "Reflector",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.022,
+    "height": 0.025
+   },
+   "position": [
+    0.095,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Polished cup that redirects sideways light into a beam.",
+   "failureEffect": "Wide, weak spill instead of a beam.",
+   "parentId": "head"
+  },
+  {
+   "id": "lens",
+   "name": "Lens",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.003
+   },
+   "position": [
+    0.114,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Clear window that seals the head.",
+   "failureEffect": "Water and dust reach the reflector.",
+   "parentId": "head"
+  },
+  {
+   "id": "o_ring",
+   "name": "O-ring",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.019,
+    "innerRadius": 0.016
+   },
+   "position": [
+    0.066,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "rubber",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.05,
+   "function": "Rubber seal at the threads that keeps water out.",
+   "failureEffect": "Water gets in and corrodes contacts."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "battery_1",
+    "battery_2"
+   ],
+   "caption": "Insert both batteries, positive end toward the head."
+  },
+  {
+   "partIds": [
+    "tail_cap",
+    "tail_spring",
+    "tail_switch"
+   ],
+   "caption": "Screw on the tail cap with its spring and switch."
+  },
+  {
+   "partIds": [
+    "driver_board",
+    "led"
+   ],
+   "caption": "Seat the driver board and LED at the front of the tube."
+  },
+  {
+   "partIds": [
+    "head",
+    "reflector",
+    "lens",
+    "o_ring"
+   ],
+   "caption": "Thread on the head with its reflector, lens and O-ring."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why are the two batteries in series?",
+   "options": [
+    "To add their voltages",
+    "To make them last longer",
+    "For balance",
+    "To cool them"
+   ],
+   "answerIndex": 0,
+   "explanation": "Series cells add voltage."
+  },
+  {
+   "question": "What does the driver board do?",
+   "options": [
+    "Stores charge",
+    "Regulates the current to the LED",
+    "Focuses the beam",
+    "Seals the head"
+   ],
+   "answerIndex": 1,
+   "explanation": "LEDs need controlled current; the driver keeps it steady."
+  },
+  {
+   "question": "What turns the scattered LED light into a beam?",
+   "options": [
+    "The switch",
+    "The reflector",
+    "The spring",
+    "The O-ring"
+   ],
+   "answerIndex": 1,
+   "explanation": "Its curved, polished surface aims light forward."
+  }
+ ],
+ "realSizeMeters": 0.17,
+ "motion": {
+  "label": "Click on",
+  "drivers": [
+   {
+    "partId": "tail_switch",
+    "kind": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.002,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

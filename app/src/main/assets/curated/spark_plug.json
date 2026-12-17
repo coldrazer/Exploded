@@ -1,0 +1,276 @@
+{
+ "schemaVersion": 1,
+ "id": "spark_plug",
+ "title": "Spark plug",
+ "prompt": "How does a spark plug work?",
+ "summary": "Thousands of volts reach the center electrode and jump the small gap to the ground electrode as a spark, igniting the fuel-air mixture. A ceramic insulator keeps that voltage from shorting to the metal shell.",
+ "parts": [
+  {
+   "id": "insulator",
+   "name": "Ceramic insulator",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0165,
+    "height": 0.15
+   },
+   "position": [
+    0,
+    0.06,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "Alumina ceramic that keeps high voltage inside and sheds heat to the shell.",
+   "failureEffect": "A cracked insulator leaks the spark to ground: a misfire."
+  },
+  {
+   "id": "center_electrode",
+   "name": "Center electrode",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0036,
+    "height": 0.21
+   },
+   "position": [
+    0,
+    0.0,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.09,
+   "function": "Copper-cored rod that carries voltage to the tip.",
+   "failureEffect": "No spark at the gap."
+  },
+  {
+   "id": "terminal",
+   "name": "Terminal",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.009,
+    "height": 0.036
+   },
+   "position": [
+    0,
+    0.153,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.18,
+   "function": "Where the ignition coil's lead clips on.",
+   "failureEffect": "A loose lead gives intermittent misfires."
+  },
+  {
+   "id": "shell_hex",
+   "name": "Shell hex",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.0315,
+    "thickness": 0.024,
+    "teeth": 6,
+    "toothDepth": 0.006
+   },
+   "position": [
+    0,
+    -0.006,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.15,
+   "function": "Steel shell you turn with a socket; it grounds the plug to the engine.",
+   "failureEffect": "Without a ground path there's no spark."
+  },
+  {
+   "id": "threads",
+   "name": "Threaded body",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.021,
+    "height": 0.057
+   },
+   "position": [
+    0,
+    -0.0465,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "Screws into the cylinder head and seals combustion pressure.",
+   "failureEffect": "Stripped threads leak compression.",
+   "parentId": "shell_hex"
+  },
+  {
+   "id": "ground_electrode",
+   "name": "Ground electrode",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.0045,
+     0.018,
+     0.009
+    ]
+   },
+   "position": [
+    0.009,
+    -0.084,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Bent strap the spark jumps to; the gap width sets spark strength.",
+   "failureEffect": "Gap too wide and the spark may not jump.",
+   "parentId": "threads"
+  },
+  {
+   "id": "gasket",
+   "name": "Sealing gasket",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.027,
+    "innerRadius": 0.0195
+   },
+   "position": [
+    0,
+    -0.0165,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.12,
+   "function": "Crushes to seal the plug and carry heat into the cylinder head.",
+   "failureEffect": "Overheating and compression leaks."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "center_electrode"
+   ],
+   "caption": "The center electrode runs down through the insulator."
+  },
+  {
+   "partIds": [
+    "terminal"
+   ],
+   "caption": "The terminal caps the top for the ignition lead."
+  },
+  {
+   "partIds": [
+    "shell_hex",
+    "threads",
+    "ground_electrode"
+   ],
+   "caption": "The steel shell crimps around the insulator; its strap is the ground."
+  },
+  {
+   "partIds": [
+    "gasket"
+   ],
+   "caption": "The gasket seals it into the engine."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What crosses the gap between the electrodes?",
+   "options": [
+    "Fuel",
+    "An electric spark",
+    "Oil",
+    "Exhaust"
+   ],
+   "answerIndex": 1,
+   "explanation": "High voltage ionizes the gap and a spark jumps across."
+  },
+  {
+   "question": "Why is the insulator ceramic?",
+   "options": [
+    "It is cheap",
+    "It resists very high voltage and heat",
+    "It conducts electricity well",
+    "It is magnetic"
+   ],
+   "answerIndex": 1,
+   "explanation": "Alumina ceramic insulates tens of kilovolts at combustion temperatures."
+  },
+  {
+   "question": "What happens if the gap is too wide?",
+   "options": [
+    "More power always",
+    "The coil may not supply enough voltage to jump it, causing misfires",
+    "The plug cools",
+    "Nothing"
+   ],
+   "answerIndex": 1,
+   "explanation": "A wider gap needs more voltage; past a point the spark fails."
+  }
+ ],
+ "realSizeMeters": 0.085
+}

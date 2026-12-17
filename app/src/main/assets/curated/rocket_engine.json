@@ -1,0 +1,383 @@
+{
+ "schemaVersion": 1,
+ "id": "rocket_engine",
+ "title": "Liquid rocket engine",
+ "prompt": "How does a rocket engine work?",
+ "summary": "Turbopumps force fuel and oxidizer into the combustion chamber at high pressure. They burn, and the bell nozzle expands the hot gas to very high speed; pushing that mass backward pushes the rocket forward.",
+ "parts": [
+  {
+   "id": "combustion_chamber",
+   "name": "Combustion chamber",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.04,
+    "height": 0.08
+   },
+   "position": [
+    0.0,
+    0.035,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Where propellants burn at high pressure; fuel flowing through its walls keeps it from melting.",
+   "failureEffect": "A burn-through destroys the engine."
+  },
+  {
+   "id": "injector_plate",
+   "name": "Injector plate",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.04,
+    "height": 0.008
+   },
+   "position": [
+    0.0,
+    0.08,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "Hundreds of holes spray and mix fuel and oxidizer for stable burning.",
+   "failureEffect": "Poor mixing causes instability or burn-through."
+  },
+  {
+   "id": "igniter",
+   "name": "Igniter",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.004,
+    "height": 0.03
+   },
+   "position": [
+    0.0,
+    0.1,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Lights the propellants at startup.",
+   "failureEffect": "The engine fails to start.",
+   "parentId": "injector_plate"
+  },
+  {
+   "id": "nozzle",
+   "name": "Bell nozzle",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.09,
+    "height": 0.2
+   },
+   "position": [
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.15,
+   "function": "Narrows to a throat then flares, accelerating exhaust to supersonic speed.",
+   "failureEffect": "A damaged nozzle wastes thrust and can steer the rocket off course."
+  },
+  {
+   "id": "turbopump",
+   "name": "Turbopump",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.028,
+    "thickness": 0.04,
+    "teeth": 12,
+    "toothDepth": 0.006
+   },
+   "position": [
+    0.09,
+    0.06,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "A turbine spinning tens of thousands of RPM drives the fuel and oxidizer pumps.",
+   "failureEffect": "Chamber pressure collapses and thrust is lost."
+  },
+  {
+   "id": "gas_generator",
+   "name": "Gas generator",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.012,
+    "height": 0.04
+   },
+   "position": [
+    0.09,
+    0.0,
+    0.03
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.12,
+   "function": "Burns a little propellant to make hot gas that spins the turbopump's turbine.",
+   "failureEffect": "The turbopump has no power."
+  },
+  {
+   "id": "fuel_line",
+   "name": "Fuel line",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.08
+   },
+   "position": [
+    0.05,
+    0.085,
+    0.02
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.08,
+   "function": "Carries fuel from the pump to the injector, via the chamber walls for cooling.",
+   "failureEffect": "Fuel starvation; engine shutdown."
+  },
+  {
+   "id": "oxidizer_line",
+   "name": "Oxidizer line",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.08
+   },
+   "position": [
+    0.05,
+    0.085,
+    -0.02
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.08,
+   "function": "Carries liquid oxygen to the injector.",
+   "failureEffect": "No oxidizer, no combustion."
+  },
+  {
+   "id": "turbine_exhaust",
+   "name": "Turbine exhaust",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.008,
+    "height": 0.08
+   },
+   "position": [
+    0.12,
+    -0.05,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.2,
+   "function": "Dumps the spent turbine gas overboard.",
+   "failureEffect": "Back pressure slows the turbopump."
+  },
+  {
+   "id": "gimbal_mount",
+   "name": "Gimbal mount",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.05,
+     0.015,
+     0.05
+    ]
+   },
+   "position": [
+    0.0,
+    0.115,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Pivot that lets actuators swivel the engine to steer.",
+   "failureEffect": "The rocket can't steer."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "injector_plate",
+    "igniter"
+   ],
+   "caption": "Bolt the injector and igniter onto the chamber."
+  },
+  {
+   "partIds": [
+    "nozzle"
+   ],
+   "caption": "Attach the bell nozzle below the throat."
+  },
+  {
+   "partIds": [
+    "turbopump",
+    "gas_generator"
+   ],
+   "caption": "Mount the turbopump and the gas generator that drives it."
+  },
+  {
+   "partIds": [
+    "fuel_line",
+    "oxidizer_line",
+    "turbine_exhaust"
+   ],
+   "caption": "Plumb the propellant lines and turbine exhaust."
+  },
+  {
+   "partIds": [
+    "gimbal_mount"
+   ],
+   "caption": "Top it with the gimbal mount."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why does a rocket need an oxidizer tank?",
+   "options": [
+    "To cool the fuel",
+    "There's no air in space, so it must carry its own oxygen",
+    "To increase weight",
+    "To steer"
+   ],
+   "answerIndex": 1,
+   "explanation": "Combustion needs an oxidizer; rockets carry it as liquid oxygen or similar."
+  },
+  {
+   "question": "What does the bell nozzle do?",
+   "options": [
+    "Mixes propellants",
+    "Expands the gas so its pressure turns into very high exhaust speed",
+    "Stores fuel",
+    "Ignites the engine"
+   ],
+   "answerIndex": 1,
+   "explanation": "A converging-diverging nozzle accelerates the exhaust to supersonic speed."
+  },
+  {
+   "question": "What powers the turbopump in a gas-generator engine?",
+   "options": [
+    "A battery",
+    "Hot gas from burning a little propellant",
+    "Air from the atmosphere",
+    "The nozzle"
+   ],
+   "answerIndex": 1,
+   "explanation": "A small gas generator burns propellant to drive the pump turbine."
+  }
+ ],
+ "realSizeMeters": 3.0,
+ "motion": {
+  "label": "Spin turbopump",
+  "drivers": [
+   {
+    "partId": "turbopump",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 6,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

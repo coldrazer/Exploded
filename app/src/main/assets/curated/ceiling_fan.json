@@ -1,0 +1,483 @@
+{
+ "schemaVersion": 1,
+ "id": "ceiling_fan",
+ "title": "Ceiling fan",
+ "prompt": "How does a ceiling fan work?",
+ "summary": "An induction motor in the housing spins pitched blades. Their tilt pushes air down in summer for a cooling breeze; reversed in winter, they gently pull air up to mix warm air down from the ceiling.",
+ "parts": [
+  {
+   "id": "motor_housing",
+   "name": "Motor housing",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.07,
+    "height": 0.05
+   },
+   "position": [
+    0.0,
+    0.03,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Decorative shell around the motor that the blades attach to.",
+   "failureEffect": "Blades have no mount."
+  },
+  {
+   "id": "stator",
+   "name": "Stator",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.045,
+    "height": 0.03
+   },
+   "position": [
+    0.0,
+    0.03,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.18,
+   "function": "Fixed coils that make a rotating magnetic field.",
+   "failureEffect": "No field, no rotation."
+  },
+  {
+   "id": "rotor",
+   "name": "Rotor",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.068,
+    "innerRadius": 0.05
+   },
+   "position": [
+    0.0,
+    0.03,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.18,
+   "function": "Outer ring dragged around by the stator's rotating field; the blades bolt to it.",
+   "failureEffect": "The fan hums but doesn't spin."
+  },
+  {
+   "id": "downrod",
+   "name": "Downrod",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.008,
+    "height": 0.16
+   },
+   "position": [
+    0.0,
+    0.13,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Hangs the fan at a safe, effective height.",
+   "failureEffect": "The fan hangs too close to the ceiling."
+  },
+  {
+   "id": "canopy",
+   "name": "Canopy",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.05,
+    "height": 0.025
+   },
+   "position": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Covers the ceiling mount and wiring.",
+   "failureEffect": "Exposed wiring at the ceiling."
+  },
+  {
+   "id": "blade_1",
+   "name": "Blade 1",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.3,
+     0.004,
+     0.07
+    ]
+   },
+   "position": [
+    0.22,
+    0.02,
+    -0.0
+   ],
+   "rotationDeg": [
+    12,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    1.0,
+    0,
+    -0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Tilted about 12 degrees so its spin pushes air down, or up when reversed.",
+   "failureEffect": "A warped blade wobbles the whole fan."
+  },
+  {
+   "id": "blade_2",
+   "name": "Blade 2",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.3,
+     0.004,
+     0.07
+    ]
+   },
+   "position": [
+    0.0,
+    0.02,
+    -0.22
+   ],
+   "rotationDeg": [
+    12,
+    90,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0.0,
+    0,
+    -1.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Tilted about 12 degrees so its spin pushes air down, or up when reversed.",
+   "failureEffect": "A warped blade wobbles the whole fan."
+  },
+  {
+   "id": "blade_3",
+   "name": "Blade 3",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.3,
+     0.004,
+     0.07
+    ]
+   },
+   "position": [
+    -0.22,
+    0.02,
+    -0.0
+   ],
+   "rotationDeg": [
+    12,
+    180,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    -1.0,
+    0,
+    -0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Tilted about 12 degrees so its spin pushes air down, or up when reversed.",
+   "failureEffect": "A warped blade wobbles the whole fan."
+  },
+  {
+   "id": "blade_4",
+   "name": "Blade 4",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.3,
+     0.004,
+     0.07
+    ]
+   },
+   "position": [
+    -0.0,
+    0.02,
+    0.22
+   ],
+   "rotationDeg": [
+    12,
+    270,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    -0.0,
+    0,
+    1.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Tilted about 12 degrees so its spin pushes air down, or up when reversed.",
+   "failureEffect": "A warped blade wobbles the whole fan."
+  },
+  {
+   "id": "switch_housing",
+   "name": "Switch housing",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.04,
+    "height": 0.02
+   },
+   "position": [
+    0.0,
+    -0.005,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "Holds the speed switch, reversing switch and capacitor.",
+   "failureEffect": "Speed and direction can't change."
+  },
+  {
+   "id": "light_kit",
+   "name": "Light kit",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.035
+   },
+   "position": [
+    0.0,
+    -0.04,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Glass globe with the light underneath.",
+   "failureEffect": "No light."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "stator",
+    "rotor"
+   ],
+   "caption": "Assemble the motor: stator inside, rotor around it."
+  },
+  {
+   "partIds": [
+    "downrod",
+    "canopy"
+   ],
+   "caption": "Thread on the downrod and hang it from the canopy."
+  },
+  {
+   "partIds": [
+    "blade_1",
+    "blade_2",
+    "blade_3",
+    "blade_4"
+   ],
+   "caption": "Bolt the four blades to the rotor."
+  },
+  {
+   "partIds": [
+    "switch_housing",
+    "light_kit"
+   ],
+   "caption": "Fit the switch housing and light kit underneath."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why are the blades tilted?",
+   "options": [
+    "For looks",
+    "So spinning pushes air along the axis instead of just stirring it",
+    "To balance the fan",
+    "To reduce noise only"
+   ],
+   "answerIndex": 1,
+   "explanation": "The pitch turns rotation into airflow, like a propeller."
+  },
+  {
+   "question": "Which way should a ceiling fan push air in summer?",
+   "options": [
+    "Down onto people",
+    "Up toward the ceiling",
+    "Sideways",
+    "It doesn't matter"
+   ],
+   "answerIndex": 0,
+   "explanation": "Moving air over skin speeds evaporation, which feels cooler."
+  },
+  {
+   "question": "Does a ceiling fan cool the room's air temperature?",
+   "options": [
+    "Yes, by several degrees",
+    "No, it cools people by moving air; the motor adds a little heat",
+    "Only at night",
+    "Only with the light on"
+   ],
+   "answerIndex": 1,
+   "explanation": "It creates wind chill on skin but doesn't lower the air temperature."
+  }
+ ],
+ "realSizeMeters": 1.3,
+ "motion": {
+  "label": "Turn on",
+  "drivers": [
+   {
+    "partId": "motor_housing",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "rotor",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "blade_1",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "partId": "blade_2",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "partId": "blade_3",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "partId": "blade_4",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ }
+}

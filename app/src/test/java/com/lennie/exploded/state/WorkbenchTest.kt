@@ -1,0 +1,139 @@
+package com.lennie.exploded.state
+
+import com.lennie.exploded.domain.Afterglow
+import com.lennie.exploded.domain.Exhibits
+import com.lennie.exploded.domain.FaultLab
+import com.lennie.exploded.domain.MotionEngine
+import com.lennie.exploded.domain.PartMesh
+import com.lennie.exploded.domain.PoseEngine
+import com.lennie.exploded.domain.Primitive
+import com.lennie.exploded.domain.RepairPhase
+import com.lennie.exploded.domain.ViewMode
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class WorkbenchTest {
+    private val subjects = listOf("jet_engine", "language_model", "computer", "song", "paper")
+
+    @Test
+    fun fiveOfflineSubjectsRoundTrip() = runTest {
+        val store = harness(configured = false, extra = subjects.drop(1)).store
+        for (id in subjects + subjects.reversed()) {
+            store.openModel(id)
+            runCurrent()
+            val spec = requireNotNull(store.state.value.model).spec
+            assertEquals(id, spec.id)
+            assertNull(store.state.value.selectedPartId)
+            store.snap(0f)
+            assertEquals(ViewMode.Free(0f), store.state.value.mode)
+            store.snap(1f)
+            assertEquals(ViewMode.Free(1f), store.state.value.mode)
+            for (part in spec.parts) {
+                store.selectPart(part.id)
+                assertEquals(part.id, store.state.value.selectedPartId)
+            }
+            store.enterSteps()
+            repeat(spec.steps.lastIndex) { store.nextStep() }
+            assertEquals(spec.steps.lastIndex, store.state.value.stepIndex)
+            store.exitSteps()
+            if (id == "song") {
+                store.view.toggleMotion()
+                assertTrue(store.state.value.view.motionOn)
+                store.pauseSong()
+                assertFalse(store.state.value.view.motionOn)
+            }
+        }
+    }
+
+    @Test
+    fun aSlowPreviousOpenDoesNotReplaceANewerChoice() = runTest {
+        val h = harness(extra = subjects.drop(1))
+        h.models.loadDelay["computer"] = 1500
+        h.store.openModel("computer")
+        runCurrent()
+        h.store.openModel("paper")
+        advanceTimeBy(2000)
+        assertEquals("paper", h.store.state.value.model?.id)
+    }
+
+    @Test
+    fun eachCaseCanBeDiagnosedOnceAndRepairRestoresTheDrive() = runTest {
+        val h = harness(configured = false, extra = FaultLab.cases.drop(1).map { it.modelId })
+        val store = h.store
+        for (case in FaultLab.cases) {
+            store.startCase(case.modelId)
+            runCurrent()
+            val s = store.state.value
+            val spec = requireNotNull(s.model).spec
+            val lab = requireNotNull(s.diagnosis)
+            assertTrue(MotionEngine.drivenPartIds(spec).containsAll(lab.stopped))
+            val poses = PoseEngine.poses(spec, s.mode)
+            val stalled = MotionEngine.apply(spec, poses, .29f, lab.stopped)
+            assertTrue(stalled.filter { it.partId in lab.stopped }.all { it in poses })
+            assertTrue(stalled != MotionEngine.apply(spec, poses, .29f))
+            store.selectPart(spec.parts.first { it.id != case.culprit }.id)
+            repeat(2) { store.testPart() }
+            store.repair()
+            assertEquals(1, store.state.value.diagnosis?.ruledOut?.size)
+            assertEquals(RepairPhase.INSPECT, store.state.value.diagnosis?.phase)
+            store.revealClue()
+            store.selectPart(case.culprit)
+            store.testPart()
+            assertEquals(RepairPhase.LOCATED, store.state.value.diagnosis?.phase)
+            store.repair()
+            val fixed = requireNotNull(store.state.value.diagnosis)
+            assertTrue(fixed.stopped.isEmpty())
+            assertEquals(RepairPhase.RESTORED, fixed.phase)
+            assertTrue(case.modelId in h.prefs.solved)
+            store.exitCase()
+            assertNull(store.state.value.diagnosis)
+        }
+    }
+
+    @Test
+    fun paperCountsAreReproducibleFromTheAudibleScore() {
+        val starts = Afterglow.pattern.values.flatten()
+        assertEquals(19, starts.size)
+        assertEquals(13, starts.distinct().size)
+        assertEquals(listOf(2, 8, 14), (1..16).filter { it - 1 !in starts })
+        assertEquals(Afterglow.pattern.keys.toList(), TestSpecs.load("song").parts.map { it.id })
+        val rate = 44100
+        val stems = Afterglow.pattern.keys.map { Afterglow.render(it, rate) }
+        stems.forEach { stem ->
+            assertEquals(rate * 10, stem.size)
+            assertTrue(stem.any { abs(it.toInt()) > 1000 })
+        }
+        assertTrue(stems.first().indices.all { i -> abs(stems.sumOf { it[i].toInt() }) < 32768 })
+    }
+
+    @Test
+    fun uploadedGeometryHasFiniteNormalsAndValidTriangleIndices() {
+        subjects.map(TestSpecs::load).forEach { spec ->
+            spec.parts.forEach parts@{ p ->
+                val shapes = when (p.primitive) {
+                    Primitive.BOX -> Exhibits.layers(spec.id, p).values
+                    Primitive.CYLINDER, Primitive.GEAR, Primitive.CONE -> listOf(PartMesh.build(spec.id, p))
+                    else -> return@parts
+                }
+                assertTrue(shapes.isNotEmpty())
+                shapes.forEach {
+                    assertTrue(it.vertices.isNotEmpty())
+                    assertEquals(it.vertices.size, it.normals.size)
+                    assertEquals(0, it.indices.size % 3)
+                    assertTrue(it.indices.all { index -> index in it.vertices.indices })
+                    assertTrue(it.normals.all { n -> abs(n.length() - 1f) < .001f })
+                    assertTrue(it.vertices.all { v -> v.length().isFinite() })
+                }
+            }
+        }
+    }
+}

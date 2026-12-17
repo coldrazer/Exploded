@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "test_flashlight",
+  "title": "Flashlight",
+  "prompt": "How does a flashlight work?",
+  "summary": "Batteries push current through a switch to an LED; a reflector shapes the light into a beam.",
+  "steps": [
+    {
+      "partIds": [
+        "battery_a",
+        "battery_b"
+      ],
+      "caption": "Drop both cells into the tube, positive end forward."
+    },
+    {
+      "partIds": [
+        "reflector",
+        "led"
+      ],
+      "caption": "Seat the LED in the reflector and screw on the head."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why are the two batteries placed in series?",
+      "options": [
+        "To add their voltages",
+        "To last twice as long",
+        "To keep the tube balanced",
+        "To cool the LED"
+      ],
+      "answerIndex": 0,
+      "explanation": "Series cells add voltage: two 1.5 V cells give about 3 V."
+    },
+    {
+      "question": "What does the reflector do?",
+      "options": [
+        "Stores charge",
+        "Shapes light into a beam",
+        "Switches the circuit",
+        "Holds the batteries"
+      ],
+      "answerIndex": 1,
+      "explanation": "Its curved surface redirects stray light forward."
+    },
+    {
+      "question": "What completes the circuit back to the battery?",
+      "options": [
+        "The lens",
+        "The reflector",
+        "The metal body tube",
+        "The LED"
+      ],
+      "answerIndex": 2,
+      "explanation": "The metal tube carries the return current."
+    }
+  ]
+}

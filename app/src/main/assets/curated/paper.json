@@ -1,0 +1,268 @@
+{
+ "schemaVersion": 1,
+ "id": "paper",
+ "title": "The space between notes",
+ "prompt": "How do you read a research paper?",
+ "summary": "A miniature original study of Afterglow. Pull apart its argument and check the numbers against the song. This is a teaching example.",
+ "parts": [
+  {
+   "id": "question",
+   "name": "Research question",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.25,
+     0.326,
+     0.008
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.035
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    12.5
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.93471,
+    -0.32131,
+    -0.15189
+   ],
+   "explodeDistance": 0.42794,
+   "function": "Does layering the four instruments of Afterglow leave any sixteenth-note slots without a new sound?",
+   "failureEffect": "A vague question gives the study no clear test."
+  },
+  {
+   "id": "hypothesis",
+   "name": "Hypothesis",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.25,
+     0.326,
+     0.008
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.021
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    7.5
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    -0.93471,
+    -0.32131,
+    -0.15189
+   ],
+   "explodeDistance": 0.25676,
+   "function": "We predict that at least one slot will have no new note, even when all four tracks play.",
+   "failureEffect": "Without a prediction, it is easy to explain a pattern only after seeing it."
+  },
+  {
+   "id": "method",
+   "name": "Method",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.25,
+     0.326,
+     0.008
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.007
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    2.5
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.93471,
+    -0.32131,
+    -0.15189
+   ],
+   "explodeDistance": 0.08559,
+   "function": "Divide one bar into 16 slots numbered 1 to 16. Count a slot once if any instrument starts a note there.",
+   "failureEffect": "Adding counts across tracks would double-count simultaneous hits."
+  },
+  {
+   "id": "data",
+   "name": "Observations",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.25,
+     0.326,
+     0.008
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.007
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -2.5
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0.93471,
+    0.32131,
+    0.15189
+   ],
+   "explodeDistance": 0.08559,
+   "function": "Kick starts at 1, 5, 9, 13. Hat starts at 3, 7, 11, 15. Bass adds 4 and 12. The lead fills 6, 10 and 16.",
+   "failureEffect": "Omitting a track changes the count. Compare these positions with the song."
+  },
+  {
+   "id": "results",
+   "name": "Results",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.25,
+     0.326,
+     0.008
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.021
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -7.5
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.93471,
+    0.32131,
+    0.15189
+   ],
+   "explodeDistance": 0.25676,
+   "function": "The mix has 19 starts across 13 distinct slots. Only slots 2, 8 and 14 lack a new hit. That leaves 3 of 16, or 18.75%.",
+   "failureEffect": "The total of 19 alone hides collisions between instruments."
+  },
+  {
+   "id": "limits",
+   "name": "Conclusion and limits",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.25,
+     0.326,
+     0.008
+    ]
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.035
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -12.5
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0.93471,
+    0.32131,
+    0.15189
+   ],
+   "explodeDistance": 0.42794,
+   "function": "The prediction holds for this pattern. Notes ring out, so a gap in note starts does not imply silence. One loop cannot represent every song.",
+   "failureEffect": "Calling these gaps silent would confuse a note start with its duration."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "question"
+   ],
+   "caption": "Does layering the four instruments of Afterglow leave any sixteenth-note slots without a new sound?"
+  },
+  {
+   "partIds": [
+    "hypothesis"
+   ],
+   "caption": "We predict that at least one slot will have no new note, even when all four tracks play."
+  },
+  {
+   "partIds": [
+    "method"
+   ],
+   "caption": "Divide one bar into 16 slots numbered 1 to 16. Count a slot once if any instrument starts a note there."
+  },
+  {
+   "partIds": [
+    "data"
+   ],
+   "caption": "Kick starts at 1, 5, 9, 13. Hat starts at 3, 7, 11, 15. Bass adds 4 and 12. The lead fills 6, 10 and 16."
+  },
+  {
+   "partIds": [
+    "results"
+   ],
+   "caption": "The mix has 19 starts across 13 distinct slots. Only slots 2, 8 and 14 lack a new hit. That leaves 3 of 16, or 18.75%."
+  },
+  {
+   "partIds": [
+    "limits"
+   ],
+   "caption": "The prediction holds for this pattern. Notes ring out, so a gap in note starts does not imply silence. One loop cannot represent every song."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What was counted?",
+   "options": [
+    "Decibels",
+    "Lyrics",
+    "Slots with a note start",
+    "Seconds"
+   ],
+   "answerIndex": 2,
+   "explanation": "Each occupied slot counts once."
+  },
+  {
+   "question": "How many slots had no start?",
+   "options": [
+    "Three",
+    "Six",
+    "Thirteen",
+    "Nineteen"
+   ],
+   "answerIndex": 0,
+   "explanation": "Sixteen minus thirteen leaves three."
+  },
+  {
+   "question": "Does an empty slot mean silence?",
+   "options": [
+    "Always",
+    "No, earlier notes may sustain",
+    "Only in the bass",
+    "Only at 96 BPM"
+   ],
+   "answerIndex": 1,
+   "explanation": "The study measured onsets, not loudness."
+  }
+ ]
+}

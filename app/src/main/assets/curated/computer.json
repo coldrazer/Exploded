@@ -1,0 +1,383 @@
+{
+ "schemaVersion": 1,
+ "id": "computer",
+ "title": "Desktop computer",
+ "prompt": "What is inside a desktop computer?",
+ "summary": "Follow a game frame from storage to memory, through the CPU and graphics card. Power and cooling keep the system running.",
+ "parts": [
+  {
+   "id": "tray",
+   "name": "Chassis",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.38,
+     0.44,
+     0.025
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.105
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -0.98387,
+    0.0,
+    -0.17889
+   ],
+   "explodeDistance": 0.44721,
+   "function": "Holds the components in alignment and supports the main board.",
+   "failureEffect": "Loose parts may move and stress connectors."
+  },
+  {
+   "id": "board",
+   "name": "Motherboard",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.31,
+     0.3,
+     0.014
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    0.0,
+    0.04,
+    -0.077
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    -0.94868,
+    0.0,
+    -0.31623
+   ],
+   "explodeDistance": 0.15811,
+   "function": "Carries signals and power between the processor, memory, storage and expansion slots.",
+   "failureEffect": "A broken trace can isolate an entire device."
+  },
+  {
+   "id": "cpu",
+   "name": "Processor",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.085,
+     0.085,
+     0.014
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    -0.04,
+    0.11,
+    -0.063
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.2421,
+    0.67249,
+    0.69939
+   ],
+   "explodeDistance": 0.18588,
+   "function": "The CPU runs program instructions, updates the game world and submits drawing commands.",
+   "failureEffect": "No instructions execute."
+  },
+  {
+   "id": "memory",
+   "name": "Memory",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.044,
+     0.15,
+     0.035
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    0.085,
+    0.096,
+    -0.05
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0.74381,
+    0.62384,
+    0.23994
+   ],
+   "explodeDistance": 0.20839,
+   "function": "RAM holds the active program and data the processor needs quickly.",
+   "failureEffect": "With too little RAM, frequent transfers from storage cause pauses."
+  },
+  {
+   "id": "ssd",
+   "name": "Solid-state drive",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.095,
+     0.028,
+     0.01
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    -0.045,
+    0.028,
+    -0.063
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0.70601,
+    0.05574,
+    0.70601
+   ],
+   "explodeDistance": 0.26912,
+   "function": "Flash memory keeps files when power is off. The game loads assets into working memory.",
+   "failureEffect": "If the drive fails, saved files may be unreadable."
+  },
+  {
+   "id": "gpu",
+   "name": "Graphics card",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.266,
+     0.077,
+     0.13
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    0.0,
+    -0.047,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0.83925,
+    -0.46625,
+    0.27975
+   ],
+   "explodeDistance": 0.21448,
+   "function": "The GPU processes many vertices and pixels in parallel to produce the next frame.",
+   "failureEffect": "The display may go blank or rendering may fall back to another GPU."
+  },
+  {
+   "id": "psu",
+   "name": "Power supply",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.22,
+     0.083,
+     0.15
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    0.0,
+    -0.156,
+    -0.005
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.16584,
+    -0.9287,
+    0.33168
+   ],
+   "explodeDistance": 0.15075,
+   "function": "Converts incoming power to the DC voltages used inside the computer.",
+   "failureEffect": "Unstable power can reset the system."
+  },
+  {
+   "id": "fan",
+   "name": "Cooling fan",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.064,
+    "thickness": 0.02,
+    "teeth": 9,
+    "toothDepth": 0.035
+   },
+   "position": [
+    -0.04,
+    0.11,
+    0.012
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    1,
+    0,
+    1
+   ],
+   "explodeDistance": 0.29,
+   "function": "Moves air across the processor heat sink to carry heat away.",
+   "failureEffect": "The processor may slow down to limit its temperature."
+  },
+  {
+   "id": "cover",
+   "name": "Side panel",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.38,
+     0.44,
+     0.012
+    ],
+    "cornerRadius": 0.003
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.093
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0.96078,
+    0.03922,
+    0.27451
+   ],
+   "explodeDistance": 0.51,
+   "function": "Protects the internals and helps guide the airflow.",
+   "failureEffect": "Dust and accidental contact become more likely."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "tray",
+    "board"
+   ],
+   "caption": "The chassis supports the motherboard and its connections."
+  },
+  {
+   "partIds": [
+    "psu"
+   ],
+   "caption": "The power supply feeds the board and graphics card."
+  },
+  {
+   "partIds": [
+    "cpu",
+    "memory",
+    "ssd"
+   ],
+   "caption": "The SSD supplies files, RAM holds them and the CPU executes instructions."
+  },
+  {
+   "partIds": [
+    "gpu"
+   ],
+   "caption": "The graphics card turns scene data into pixels."
+  },
+  {
+   "partIds": [
+    "fan",
+    "cover"
+   ],
+   "caption": "The fan and cover guide cooling air through the case."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What retains files without power?",
+   "options": [
+    "Fan",
+    "RAM",
+    "SSD",
+    "Processor"
+   ],
+   "answerIndex": 2,
+   "explanation": "Flash storage is nonvolatile."
+  },
+  {
+   "question": "What draws the frame?",
+   "options": [
+    "GPU",
+    "Power supply",
+    "Case",
+    "SSD"
+   ],
+   "answerIndex": 0,
+   "explanation": "The GPU handles the rendering work."
+  },
+  {
+   "question": "Why might a hot CPU slow down?",
+   "options": [
+    "To charge RAM",
+    "To reduce heat",
+    "To expand storage",
+    "To turn on the screen"
+   ],
+   "answerIndex": 1,
+   "explanation": "Thermal throttling lowers heat output."
+  }
+ ],
+ "realSizeMeters": 0.44,
+ "motion": {
+  "label": "Fan",
+  "drivers": [
+   {
+    "partId": "fan",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

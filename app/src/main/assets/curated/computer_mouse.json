@@ -1,0 +1,423 @@
+{
+ "schemaVersion": 1,
+ "id": "computer_mouse",
+ "title": "Optical mouse",
+ "prompt": "How does a computer mouse work?",
+ "summary": "An LED lights the desk at a low angle and a tiny camera sensor takes thousands of pictures a second. By comparing how surface texture shifts between frames, it works out direction and distance moved.",
+ "parts": [
+  {
+   "id": "base_plate",
+   "name": "Base plate",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.12,
+     0.012,
+     0.22
+    ],
+    "cornerRadius": 0.004
+   },
+   "position": [
+    0,
+    -0.024,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "Bottom shell with the sensor window and glide feet.",
+   "failureEffect": "Scratched feet make the mouse drag."
+  },
+  {
+   "id": "pcb",
+   "name": "Circuit board",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.1,
+     0.0032,
+     0.18
+    ]
+   },
+   "position": [
+    0,
+    -0.012,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "Connects the sensor, buttons, wheel and radio.",
+   "failureEffect": "Nothing reports to the computer."
+  },
+  {
+   "id": "sensor",
+   "name": "Optical sensor",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.024,
+     0.008,
+     0.024
+    ]
+   },
+   "position": [
+    0,
+    -0.006,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "A tiny camera and processor that compare surface images to measure motion.",
+   "failureEffect": "The cursor stops or jitters."
+  },
+  {
+   "id": "led",
+   "name": "Illumination LED",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.004
+   },
+   "position": [
+    0,
+    -0.016,
+    0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.08,
+   "function": "Lights the surface at a shallow angle so its texture casts tiny shadows.",
+   "failureEffect": "The sensor sees nothing to track."
+  },
+  {
+   "id": "lens",
+   "name": "Lens",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.028,
+     0.006,
+     0.04
+    ]
+   },
+   "position": [
+    0,
+    -0.022,
+    0.004
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Focuses the lit patch of desk onto the sensor.",
+   "failureEffect": "Blurry images and poor tracking."
+  },
+  {
+   "id": "scroll_wheel",
+   "name": "Scroll wheel",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.018,
+    "height": 0.014
+   },
+   "position": [
+    0,
+    0.02,
+    -0.06
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "rubber",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.24,
+   "function": "Turns an encoder that counts notches as scroll steps.",
+   "failureEffect": "Scrolling skips or stops."
+  },
+  {
+   "id": "switch_left",
+   "name": "Left button switch",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.012,
+     0.008,
+     0.012
+    ]
+   },
+   "position": [
+    -0.024,
+    0.0,
+    -0.07
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -1,
+    1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "A micro switch that clicks closed when you press the button.",
+   "failureEffect": "Worn switches double-click or miss clicks."
+  },
+  {
+   "id": "switch_right",
+   "name": "Right button switch",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.012,
+     0.008,
+     0.012
+    ]
+   },
+   "position": [
+    0.024,
+    0.0,
+    -0.07
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "A micro switch that clicks closed when you press the button.",
+   "failureEffect": "Worn switches double-click or miss clicks."
+  },
+  {
+   "id": "battery",
+   "name": "AA battery",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.014,
+    "height": 0.1
+   },
+   "position": [
+    0,
+    -0.002,
+    0.06
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Powers the sensor, LED and radio.",
+   "failureEffect": "Flat battery: the mouse goes to sleep."
+  },
+  {
+   "id": "top_shell",
+   "name": "Top shell",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.124,
+     0.06,
+     0.224
+    ],
+    "cornerRadius": 0.024
+   },
+   "position": [
+    0,
+    0.024,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.44,
+   "function": "Shaped shell with the button paddles.",
+   "failureEffect": "Buttons can't reach the switches."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "pcb"
+   ],
+   "caption": "Screw the circuit board onto the base."
+  },
+  {
+   "partIds": [
+    "sensor",
+    "led",
+    "lens"
+   ],
+   "caption": "The sensor, LED and lens line up over the window."
+  },
+  {
+   "partIds": [
+    "switch_left",
+    "switch_right",
+    "scroll_wheel"
+   ],
+   "caption": "Button switches and the wheel sit at the front."
+  },
+  {
+   "partIds": [
+    "battery"
+   ],
+   "caption": "Drop in the battery."
+  },
+  {
+   "partIds": [
+    "top_shell"
+   ],
+   "caption": "Snap on the top shell."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "How does an optical mouse detect movement?",
+   "options": [
+    "A rolling ball",
+    "Comparing rapid images of the surface",
+    "GPS",
+    "Measuring air flow"
+   ],
+   "answerIndex": 1,
+   "explanation": "It takes thousands of frames per second and tracks how the texture shifts."
+  },
+  {
+   "question": "Why does the LED shine at a shallow angle?",
+   "options": [
+    "To save power",
+    "So surface bumps cast shadows the sensor can track",
+    "To look cool",
+    "To warm the desk"
+   ],
+   "answerIndex": 1,
+   "explanation": "Grazing light exaggerates texture, giving the sensor features to follow."
+  },
+  {
+   "question": "Why do optical mice struggle on glass?",
+   "options": [
+    "Glass is cold",
+    "A clear, smooth surface has almost no texture to track",
+    "Glass blocks radio",
+    "Glass is magnetic"
+   ],
+   "answerIndex": 1,
+   "explanation": "With no visible texture, successive images look the same."
+  }
+ ],
+ "realSizeMeters": 0.12,
+ "motion": {
+  "label": "Click and scroll",
+  "drivers": [
+   {
+    "partId": "scroll_wheel",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "switch_left",
+    "kind": "slide",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.003,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "switch_right",
+    "kind": "slide",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.003,
+    "phaseDeg": 180
+   }
+  ]
+ }
+}

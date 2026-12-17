@@ -1,0 +1,464 @@
+{
+ "schemaVersion": 1,
+ "id": "wind_turbine",
+ "title": "Wind turbine",
+ "prompt": "How does a wind turbine make electricity?",
+ "summary": "Wind flowing over the shaped blades creates lift that turns the rotor. The slow main shaft drives a gearbox that speeds rotation up for the generator, and a yaw drive keeps the rotor facing into the wind.",
+ "parts": [
+  {
+   "id": "tower",
+   "name": "Tower",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.02,
+    "height": 0.5
+   },
+   "position": [
+    0.0,
+    -0.25,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Lifts the rotor into stronger, steadier wind.",
+   "failureEffect": "Lower wind speeds mean far less power."
+  },
+  {
+   "id": "yaw_drive",
+   "name": "Yaw bearing",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.022,
+    "thickness": 0.008,
+    "teeth": 30,
+    "toothDepth": 0.003
+   },
+   "position": [
+    0.02,
+    -0.006,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Geared ring that turns the nacelle to face the wind.",
+   "failureEffect": "The rotor can't track the wind and output drops."
+  },
+  {
+   "id": "main_shaft",
+   "name": "Main shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.06
+   },
+   "position": [
+    -0.025,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Carries the rotor's slow, powerful rotation.",
+   "failureEffect": "The rotor turns but nothing is driven."
+  },
+  {
+   "id": "gearbox",
+   "name": "Gearbox",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.04,
+     0.03,
+     0.03
+    ]
+   },
+   "position": [
+    0.01,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.1,
+   "function": "Raises the shaft speed by around 100 times for the generator.",
+   "failureEffect": "A failed gearbox stops generation."
+  },
+  {
+   "id": "generator",
+   "name": "Generator",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.015,
+    "height": 0.04
+   },
+   "position": [
+    0.055,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.1,
+   "function": "Turns rotation into electricity using magnets and coils.",
+   "failureEffect": "The rotor spins but makes no power."
+  },
+  {
+   "id": "nacelle",
+   "name": "Nacelle",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.12,
+     0.05,
+     0.05
+    ],
+    "cornerRadius": 0.01
+   },
+   "position": [
+    0.02,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.15,
+   "function": "Weatherproof housing for the drivetrain.",
+   "failureEffect": "Rain and ice damage the machinery."
+  },
+  {
+   "id": "hub",
+   "name": "Hub",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.025
+   },
+   "position": [
+    -0.06,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Holds the blades and their pitch motors.",
+   "failureEffect": "Blades can't be held or pitched."
+  },
+  {
+   "id": "blade_1",
+   "name": "Blade 1",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.012,
+     0.28,
+     0.004
+    ]
+   },
+   "position": [
+    -0.06,
+    0.18,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1.0,
+    0.0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Airfoil shape makes lift that turns the rotor.",
+   "failureEffect": "A damaged blade unbalances the rotor and it must stop.",
+   "parentId": "hub"
+  },
+  {
+   "id": "blade_2",
+   "name": "Blade 2",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.012,
+     0.28,
+     0.004
+    ]
+   },
+   "position": [
+    -0.06,
+    -0.06,
+    0.13856
+   ],
+   "rotationDeg": [
+    120,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    -0.5,
+    0.866
+   ],
+   "explodeDistance": 0.1,
+   "function": "Airfoil shape makes lift that turns the rotor.",
+   "failureEffect": "A damaged blade unbalances the rotor and it must stop.",
+   "parentId": "hub"
+  },
+  {
+   "id": "blade_3",
+   "name": "Blade 3",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.012,
+     0.28,
+     0.004
+    ]
+   },
+   "position": [
+    -0.06,
+    -0.06,
+    -0.13856
+   ],
+   "rotationDeg": [
+    240,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    -0.5,
+    -0.866
+   ],
+   "explodeDistance": 0.1,
+   "function": "Airfoil shape makes lift that turns the rotor.",
+   "failureEffect": "A damaged blade unbalances the rotor and it must stop.",
+   "parentId": "hub"
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "yaw_drive"
+   ],
+   "caption": "Set the yaw bearing on top of the tower."
+  },
+  {
+   "partIds": [
+    "main_shaft",
+    "gearbox",
+    "generator"
+   ],
+   "caption": "Install the drivetrain: shaft, gearbox, generator."
+  },
+  {
+   "partIds": [
+    "nacelle"
+   ],
+   "caption": "Close the nacelle over it."
+  },
+  {
+   "partIds": [
+    "hub"
+   ],
+   "caption": "Lift the hub onto the main shaft."
+  },
+  {
+   "partIds": [
+    "blade_1",
+    "blade_2",
+    "blade_3"
+   ],
+   "caption": "Bolt on the three blades."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What makes the blades turn?",
+   "options": [
+    "Wind pushing flat on them",
+    "Lift from the airfoil shape, like a wing",
+    "The generator",
+    "The yaw drive"
+   ],
+   "answerIndex": 1,
+   "explanation": "Air flowing over the curved blade creates lift, which turns the rotor."
+  },
+  {
+   "question": "Why does a large turbine need a gearbox?",
+   "options": [
+    "To slow the generator",
+    "The rotor turns slowly; the generator needs much faster rotation",
+    "To turn into the wind",
+    "To brake"
+   ],
+   "answerIndex": 1,
+   "explanation": "Big rotors turn at around 10 to 20 RPM; generators want far more."
+  },
+  {
+   "question": "What is the theoretical maximum share of wind energy a turbine can capture?",
+   "options": [
+    "About 25%",
+    "About 59% (the Betz limit)",
+    "100%",
+    "About 90%"
+   ],
+   "answerIndex": 1,
+   "explanation": "Some air must keep flowing past, so no turbine can capture more than about 59%."
+  }
+ ],
+ "realSizeMeters": 160,
+ "motion": {
+  "label": "Catch the wind",
+  "drivers": [
+   {
+    "partId": "hub",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "main_shaft",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "generator",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 8,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "blade_1",
+    "kind": "orbit",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     -0.06,
+     0.02,
+     0.0
+    ]
+   },
+   {
+    "partId": "blade_2",
+    "kind": "orbit",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     -0.06,
+     0.02,
+     0.0
+    ]
+   },
+   {
+    "partId": "blade_3",
+    "kind": "orbit",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "pivot": [
+     -0.06,
+     0.02,
+     0.0
+    ]
+   }
+  ]
+ }
+}

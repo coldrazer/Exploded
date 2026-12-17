@@ -1,0 +1,581 @@
+{
+ "schemaVersion": 1,
+ "id": "mechanical_watch",
+ "title": "Mechanical watch",
+ "prompt": "How does a mechanical watch keep time?",
+ "summary": "A wound mainspring slowly turns a gear train. The escapement lets the train advance one tooth per swing of the balance wheel, whose steady oscillation sets the pace the hands move at.",
+ "parts": [
+  {
+   "id": "case",
+   "name": "Case",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.06,
+    "height": 0.024
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0,
+   "function": "Protects the movement from dust and knocks.",
+   "failureEffect": "Dust and moisture get in and stop the movement."
+  },
+  {
+   "id": "mainspring_barrel",
+   "name": "Mainspring barrel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.018,
+    "thickness": 0.0036,
+    "teeth": 30,
+    "toothDepth": 0.0024
+   },
+   "position": [
+    -0.024,
+    0.018,
+    0.0135
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.09,
+   "function": "A coiled spring inside stores the energy from winding and turns the barrel's teeth.",
+   "failureEffect": "No stored energy; the watch stops."
+  },
+  {
+   "id": "center_wheel",
+   "name": "Center wheel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.015,
+    "thickness": 0.0036,
+    "teeth": 20,
+    "toothDepth": 0.0024
+   },
+   "position": [
+    0,
+    0,
+    0.0135
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.12,
+   "function": "Turns once an hour and carries the minute hand.",
+   "failureEffect": "The hands stop moving."
+  },
+  {
+   "id": "third_wheel",
+   "name": "Third wheel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.012,
+    "thickness": 0.0036,
+    "teeth": 18,
+    "toothDepth": 0.0024
+   },
+   "position": [
+    0.018,
+    0.012,
+    0.0135
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.15,
+   "function": "Steps the speed up between the center and fourth wheels.",
+   "failureEffect": "The train jams."
+  },
+  {
+   "id": "fourth_wheel",
+   "name": "Fourth wheel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.0105,
+    "thickness": 0.0036,
+    "teeth": 16,
+    "toothDepth": 0.0024
+   },
+   "position": [
+    0.024,
+    -0.009,
+    0.0135
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.18,
+   "function": "Turns once a minute and often carries the seconds hand.",
+   "failureEffect": "Seconds stop and the train jams."
+  },
+  {
+   "id": "escape_wheel",
+   "name": "Escape wheel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.009,
+    "thickness": 0.0036,
+    "teeth": 15,
+    "toothDepth": 0.0024
+   },
+   "position": [
+    0.012,
+    -0.024,
+    0.0135
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.21,
+   "function": "Its pointed teeth give the pallet fork a push each tick.",
+   "failureEffect": "Without impulses the balance stops swinging."
+  },
+  {
+   "id": "pallet_fork",
+   "name": "Pallet fork",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.018,
+     0.0036,
+     0.0036
+    ]
+   },
+   "position": [
+    0,
+    -0.027,
+    0.015
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.24,
+   "function": "Rocks with the balance and releases the escape wheel one tooth at a time.",
+   "failureEffect": "The train runs freely and unwinds in seconds."
+  },
+  {
+   "id": "balance_wheel",
+   "name": "Balance wheel",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.015,
+    "innerRadius": 0.0126
+   },
+   "position": [
+    -0.018,
+    -0.027,
+    0.0165
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.27,
+   "function": "Swings back and forth at a steady rate on its hairspring; this is the timekeeper.",
+   "failureEffect": "The watch gains or loses time, or stops."
+  },
+  {
+   "id": "dial",
+   "name": "Dial",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.054,
+    "height": 0.003
+   },
+   "position": [
+    0,
+    0,
+    0.021
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.33,
+   "function": "Marked face you read the time from.",
+   "failureEffect": "Hard to read, but the movement keeps going."
+  },
+  {
+   "id": "hour_hand",
+   "name": "Hour hand",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.0036,
+     0.024,
+     0.003
+    ]
+   },
+   "position": [
+    0,
+    0.012,
+    0.0246
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.36,
+   "function": "Geared down 12 to 1 from the minute hand.",
+   "failureEffect": "You lose the hour."
+  },
+  {
+   "id": "minute_hand",
+   "name": "Minute hand",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.003,
+     0.039,
+     0.003
+    ]
+   },
+   "position": [
+    0,
+    0.0195,
+    0.0282
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.39,
+   "function": "Turns with the center wheel, once per hour.",
+   "failureEffect": "You lose the minutes."
+  },
+  {
+   "id": "crystal",
+   "name": "Crystal",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.057,
+    "height": 0.0045
+   },
+   "position": [
+    0,
+    0,
+    0.0324
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.45,
+   "function": "Clear cover that seals the front.",
+   "failureEffect": "Hands get bent and dust gets in."
+  },
+  {
+   "id": "crown",
+   "name": "Crown",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.012
+   },
+   "position": [
+    0.066,
+    0,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.09,
+   "function": "Turn it to wind the mainspring or pull it out to set the hands.",
+   "failureEffect": "No way to wind or set the watch."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "mainspring_barrel"
+   ],
+   "caption": "Seat the mainspring barrel: the power source."
+  },
+  {
+   "partIds": [
+    "center_wheel",
+    "third_wheel",
+    "fourth_wheel"
+   ],
+   "caption": "Add the gear train that carries power toward the escapement."
+  },
+  {
+   "partIds": [
+    "escape_wheel",
+    "pallet_fork",
+    "balance_wheel"
+   ],
+   "caption": "Install the escapement and balance: the regulator."
+  },
+  {
+   "partIds": [
+    "dial",
+    "hour_hand",
+    "minute_hand"
+   ],
+   "caption": "Fit the dial and press on the hands."
+  },
+  {
+   "partIds": [
+    "crystal",
+    "crown"
+   ],
+   "caption": "Close it with the crystal and add the crown."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Which part actually sets the rate a mechanical watch keeps time at?",
+   "options": [
+    "The mainspring",
+    "The balance wheel and hairspring",
+    "The crown",
+    "The dial"
+   ],
+   "answerIndex": 1,
+   "explanation": "The balance swings at a steady frequency; everything else just counts those swings."
+  },
+  {
+   "question": "What does the escapement do?",
+   "options": [
+    "Stores energy",
+    "Lets the gear train advance one step per swing and kicks the balance",
+    "Sets the hands",
+    "Seals the case"
+   ],
+   "answerIndex": 1,
+   "explanation": "It releases the train in steps and gives the balance a small push each time."
+  },
+  {
+   "question": "Where does the watch's energy come from?",
+   "options": [
+    "A battery",
+    "Sunlight",
+    "A wound mainspring",
+    "The balance wheel"
+   ],
+   "answerIndex": 2,
+   "explanation": "Winding coils the mainspring, which slowly unwinds through the gear train."
+  }
+ ],
+ "realSizeMeters": 0.04,
+ "motion": {
+  "label": "Wind and run",
+  "drivers": [
+   {
+    "partId": "mainspring_barrel",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.01,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "center_wheel",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": -0.12,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "third_wheel",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.4,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "fourth_wheel",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": -1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "escape_wheel",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 7.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "pallet_fork",
+    "kind": "swing",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 7.5,
+    "amplitudeDeg": 12,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "balance_wheel",
+    "kind": "swing",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 7.5,
+    "amplitudeDeg": 160,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "minute_hand",
+    "kind": "orbit",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "ratio": 0.12,
+    "pivot": [
+     0,
+     0,
+     0.027
+    ]
+   },
+   {
+    "partId": "hour_hand",
+    "kind": "orbit",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "ratio": 0.01,
+    "pivot": [
+     0,
+     0,
+     0.027
+    ]
+   }
+  ]
+ }
+}

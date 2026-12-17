@@ -1,0 +1,427 @@
+{
+ "schemaVersion": 1,
+ "id": "gearbox",
+ "title": "Two-stage gearbox",
+ "prompt": "How does a gearbox work?",
+ "summary": "A small pinion drives a larger gear, trading speed for torque. Two stages in a row multiply: 30/12 times 36/12 gives a 7.5 to 1 reduction, so the output turns 7.5 times slower with about 7.5 times the torque.",
+ "parts": [
+  {
+   "id": "housing_bottom",
+   "name": "Lower housing",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.2,
+     0.06,
+     0.1
+    ]
+   },
+   "position": [
+    0.0,
+    -0.04,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Holds the shaft bearings exactly the right distance apart and contains the oil.",
+   "failureEffect": "Misaligned shafts make gears wear and whine."
+  },
+  {
+   "id": "input_shaft",
+   "name": "Input shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.14
+   },
+   "position": [
+    -0.06,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Connects to the motor and turns fast with low torque.",
+   "failureEffect": "Nothing drives the gear train."
+  },
+  {
+   "id": "input_pinion",
+   "name": "Input pinion (12T)",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.015,
+    "thickness": 0.02,
+    "teeth": 12,
+    "toothDepth": 0.003
+   },
+   "position": [
+    -0.06,
+    0.02,
+    0.02
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Small driving gear of the first stage.",
+   "failureEffect": "First stage stops.",
+   "parentId": "input_shaft"
+  },
+  {
+   "id": "intermediate_shaft",
+   "name": "Intermediate shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.14
+   },
+   "position": [
+    -0.01,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Links the two stages.",
+   "failureEffect": "Power stops between stages."
+  },
+  {
+   "id": "intermediate_gear",
+   "name": "First-stage gear (30T)",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.035,
+    "thickness": 0.02,
+    "teeth": 30,
+    "toothDepth": 0.004
+   },
+   "position": [
+    -0.01,
+    0.02,
+    0.02
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Driven by the pinion: 30/12 = 2.5x slower.",
+   "failureEffect": "First stage stops.",
+   "parentId": "intermediate_shaft"
+  },
+  {
+   "id": "intermediate_pinion",
+   "name": "Second-stage pinion (12T)",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.015,
+    "thickness": 0.02,
+    "teeth": 12,
+    "toothDepth": 0.003
+   },
+   "position": [
+    -0.01,
+    0.02,
+    -0.02
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Drives the output gear on the same shaft as the first-stage gear.",
+   "failureEffect": "Second stage stops.",
+   "parentId": "intermediate_shaft"
+  },
+  {
+   "id": "output_shaft",
+   "name": "Output shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.008,
+    "height": 0.14
+   },
+   "position": [
+    0.045,
+    0.02,
+    0.0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Delivers slow, high-torque rotation to the load.",
+   "failureEffect": "The load isn't driven."
+  },
+  {
+   "id": "output_gear",
+   "name": "Output gear (36T)",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.04,
+    "thickness": 0.02,
+    "teeth": 36,
+    "toothDepth": 0.004
+   },
+   "position": [
+    0.045,
+    0.02,
+    -0.02
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Driven by the second pinion: 36/12 = 3x slower.",
+   "failureEffect": "Output stops.",
+   "parentId": "output_shaft"
+  },
+  {
+   "id": "housing_top",
+   "name": "Cover",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.2,
+     0.02,
+     0.1
+    ]
+   },
+   "position": [
+    0.0,
+    0.075,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.32,
+   "function": "Seals in the oil and keeps dirt out.",
+   "failureEffect": "Oil leaks out and the gears wear quickly."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "input_shaft",
+    "input_pinion"
+   ],
+   "caption": "Set the input shaft with its pinion into its bearings."
+  },
+  {
+   "partIds": [
+    "intermediate_shaft",
+    "intermediate_gear",
+    "intermediate_pinion"
+   ],
+   "caption": "Add the intermediate shaft: big gear meshes, small pinion behind."
+  },
+  {
+   "partIds": [
+    "output_shaft",
+    "output_gear"
+   ],
+   "caption": "Drop in the output shaft so its gear meshes with the second pinion."
+  },
+  {
+   "partIds": [
+    "housing_top"
+   ],
+   "caption": "Bolt on the cover and fill with oil."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What is the total ratio of this gearbox?",
+   "options": [
+    "2.5 : 1",
+    "3 : 1",
+    "5.5 : 1",
+    "7.5 : 1"
+   ],
+   "answerIndex": 3,
+   "explanation": "Stage ratios multiply: 2.5 x 3 = 7.5."
+  },
+  {
+   "question": "When a gearbox slows the output down, what happens to torque (ignoring losses)?",
+   "options": [
+    "It drops by the same ratio",
+    "It rises by about the same ratio",
+    "It stays the same",
+    "It becomes zero"
+   ],
+   "answerIndex": 1,
+   "explanation": "Power is speed times torque, so slowing down multiplies torque."
+  },
+  {
+   "question": "Why use two stages instead of one giant gear?",
+   "options": [
+    "It looks better",
+    "One 7.5:1 stage needs a huge gear; two stages stay compact",
+    "Two stages are always faster",
+    "It removes the need for oil"
+   ],
+   "answerIndex": 1,
+   "explanation": "Splitting the ratio keeps gears small and the box compact."
+  }
+ ],
+ "realSizeMeters": 0.3,
+ "motion": {
+  "label": "Turn input",
+  "drivers": [
+   {
+    "partId": "input_shaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "input_pinion",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "intermediate_shaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": -0.4,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "intermediate_gear",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": -0.4,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "intermediate_pinion",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": -0.4,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "output_shaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.1333,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "output_gear",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.1333,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

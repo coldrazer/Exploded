@@ -1,0 +1,356 @@
+{
+ "schemaVersion": 1,
+ "id": "centrifugal_pump",
+ "title": "Centrifugal pump",
+ "prompt": "How does a water pump work?",
+ "summary": "A motor spins the impeller; its vanes fling water outward, giving it speed. The spiral volute then slows that water down, turning the speed into pressure, while fresh water is drawn into the center eye.",
+ "parts": [
+  {
+   "id": "volute",
+   "name": "Volute casing",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.09,
+    "innerRadius": 0.045
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Spiral passage that widens around the impeller to turn water speed into pressure.",
+   "failureEffect": "A cracked volute leaks and loses pressure."
+  },
+  {
+   "id": "outlet",
+   "name": "Discharge outlet",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.02,
+    "height": 0.07
+   },
+   "position": [
+    0.06,
+    0.09,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Where pressurized water leaves the pump.",
+   "failureEffect": "Blocked outlet: no flow and the pump overheats."
+  },
+  {
+   "id": "motor",
+   "name": "Motor",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.05,
+    "height": 0.1
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.13
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.24,
+   "function": "Electric motor that spins the shaft.",
+   "failureEffect": "No rotation, no pumping."
+  },
+  {
+   "id": "shaft",
+   "name": "Shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.12
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.05
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.1,
+   "function": "Carries torque from the motor to the impeller.",
+   "failureEffect": "A sheared shaft stops the impeller."
+  },
+  {
+   "id": "seal",
+   "name": "Mechanical seal",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.015,
+    "innerRadius": 0.008
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.015
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.16,
+   "function": "Two polished faces rub together to stop water leaking along the shaft.",
+   "failureEffect": "Water drips along the shaft into the motor."
+  },
+  {
+   "id": "impeller",
+   "name": "Impeller",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.045,
+    "thickness": 0.015,
+    "teeth": 8,
+    "toothDepth": 0.015
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.14,
+   "function": "Curved vanes spin the water and throw it outward.",
+   "failureEffect": "Worn or clogged vanes cut flow and pressure."
+  },
+  {
+   "id": "wear_ring",
+   "name": "Wear ring",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.025,
+    "innerRadius": 0.02
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.02
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.2,
+   "function": "Tight replaceable gap that stops pressurized water leaking back to the eye.",
+   "failureEffect": "Internal leakage: the pump runs but delivers less."
+  },
+  {
+   "id": "inlet_cover",
+   "name": "Suction cover",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.05,
+    "height": 0.01
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.03
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.26,
+   "function": "Closes the front of the casing and guides water to the impeller eye.",
+   "failureEffect": "The pump can't hold suction."
+  },
+  {
+   "id": "inlet_pipe",
+   "name": "Suction inlet",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.06
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.065
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.0,
+   "function": "Feeds water into the center of the impeller.",
+   "failureEffect": "Starved inlet: cavitation and noise.",
+   "parentId": "inlet_cover"
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "motor",
+    "shaft",
+    "seal"
+   ],
+   "caption": "Mount the motor, shaft and seal behind the casing."
+  },
+  {
+   "partIds": [
+    "impeller"
+   ],
+   "caption": "Key the impeller onto the shaft."
+  },
+  {
+   "partIds": [
+    "wear_ring"
+   ],
+   "caption": "Press in the wear ring."
+  },
+  {
+   "partIds": [
+    "inlet_cover",
+    "inlet_pipe"
+   ],
+   "caption": "Close the front with the suction cover."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Where does the pressure increase mostly happen?",
+   "options": [
+    "In the inlet pipe",
+    "In the volute, as the fast water slows down",
+    "In the motor",
+    "In the seal"
+   ],
+   "answerIndex": 1,
+   "explanation": "The impeller adds speed; the widening volute converts that speed to pressure."
+  },
+  {
+   "question": "What is cavitation?",
+   "options": [
+    "Rust in the casing",
+    "Vapor bubbles forming at low pressure and collapsing violently",
+    "A worn seal",
+    "Too much flow"
+   ],
+   "answerIndex": 1,
+   "explanation": "When inlet pressure falls too low, water boils into bubbles that implode and erode the impeller."
+  },
+  {
+   "question": "Why must a centrifugal pump usually be primed (filled) before starting?",
+   "options": [
+    "To cool the motor only",
+    "Its impeller can't move air well enough to create suction",
+    "To lubricate the outlet",
+    "To test the seal"
+   ],
+   "answerIndex": 1,
+   "explanation": "Air is far less dense than water, so an empty impeller barely lowers the inlet pressure."
+  }
+ ],
+ "realSizeMeters": 0.6,
+ "motion": {
+  "label": "Run pump",
+  "drivers": [
+   {
+    "partId": "impeller",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 2,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "shaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 2,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "id": "test_flashlight",
+  "title": "Flashlight",
+  "prompt": "How does a flashlight work?",
+  "summary": "Batteries push current through a switch to an LED; a reflector shapes the light into a beam.",
+  "parts": [
+    {
+      "id": "body",
+      "name": "Body tube",
+      "primitive": "cylinder",
+      "params": {
+        "radius": 0.02,
+        "height": 0.14
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "darkMetal",
+      "explodeAxis": [
+        0,
+        -1,
+        0
+      ],
+      "explodeDistance": 0.0,
+      "function": "Holds the batteries and carries current along its wall.",
+      "failureEffect": "Without the tube there is no return path, so the circuit stays open."
+    },
+    {
+      "id": "battery_a",
+      "name": "Battery A",
+      "primitive": "gear",
+      "params": {
+        "radius": 0.03,
+        "thickness": 0.01,
+        "teeth": 3,
+        "toothDepth": 0.005
+      },
+      "position": [
+        -0.03,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "copper",
+      "explodeAxis": [
+        0,
+        1,
+        0
+      ],
+      "explodeDistance": 0.1,
+      "function": "Stores chemical energy and supplies 1.5 volts.",
+      "failureEffect": "A flat cell drops the voltage and the LED dims or goes out."
+    },
+    {
+      "id": "battery_b",
+      "name": "Battery B",
+      "primitive": "cylinder",
+      "params": {
+        "radius": 0.009,
+        "height": 0.05
+      },
+      "position": [
+        0.025,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "copper",
+      "explodeAxis": [
+        0,
+        1,
+        0
+      ],
+      "explodeDistance": 0.16,
+      "function": "Adds a second 1.5 volts in series.",
+      "failureEffect": "With one cell missing the LED gets too little voltage to light."
+    },
+    {
+      "id": "reflector",
+      "name": "Reflector",
+      "primitive": "cone",
+      "params": {
+        "radius": 0.03,
+        "height": 0.03
+      },
+      "position": [
+        0.085,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 0.1,
+      "function": "Bounces stray light forward into a beam.",
+      "failureEffect": "Light spills sideways and the beam loses reach."
+    },
+    {
+      "id": "led",
+      "name": "LED",
+      "primitive": "sphere",
+      "params": {
+        "radius": 0.006
+      },
+      "position": [
+        0.08,
+        0,
+        0
+      ],
+      "parentId": "reflector",
+      "colorToken": "accent",
+      "explodeAxis": [
+        0,
+        0,
+        1
+      ],
+      "explodeDistance": 0.05,
+      "function": "Turns current into light.",
+      "failureEffect": "No light at all."
+    }
+  ],
+  "steps": [
+    {
+      "partIds": [
+        "battery_a",
+        "battery_b"
+      ],
+      "caption": "Drop both cells into the tube, positive end forward."
+    },
+    {
+      "partIds": [
+        "reflector",
+        "led"
+      ],
+      "caption": "Seat the LED in the reflector and screw on the head."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why are the two batteries placed in series?",
+      "options": [
+        "To add their voltages",
+        "To last twice as long",
+        "To keep the tube balanced",
+        "To cool the LED"
+      ],
+      "answerIndex": 0,
+      "explanation": "Series cells add voltage: two 1.5 V cells give about 3 V."
+    },
+    {
+      "question": "What does the reflector do?",
+      "options": [
+        "Stores charge",
+        "Shapes light into a beam",
+        "Switches the circuit",
+        "Holds the batteries"
+      ],
+      "answerIndex": 1,
+      "explanation": "Its curved surface redirects stray light forward."
+    },
+    {
+      "question": "What completes the circuit back to the battery?",
+      "options": [
+        "The lens",
+        "The reflector",
+        "The metal body tube",
+        "The LED"
+      ],
+      "answerIndex": 2,
+      "explanation": "The metal tube carries the return current."
+    }
+  ]
+}

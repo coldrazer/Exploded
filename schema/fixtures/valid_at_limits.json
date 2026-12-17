@@ -1,0 +1,1165 @@
+{
+  "schemaVersion": 1,
+  "id": "test_flashlight",
+  "title": "Flashlight",
+  "prompt": "How does a flashlight work?",
+  "summary": "Batteries push current through a switch to an LED; a reflector shapes the light into a beam.",
+  "parts": [
+    {
+      "id": "body",
+      "name": "Body tube",
+      "primitive": "cylinder",
+      "params": {
+        "radius": 0.02,
+        "height": 0.14
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "darkMetal",
+      "explodeAxis": [
+        0,
+        -1,
+        0
+      ],
+      "explodeDistance": 0.0,
+      "function": "Holds the batteries and carries current along its wall.",
+      "failureEffect": "Without the tube there is no return path, so the circuit stays open."
+    },
+    {
+      "id": "battery_a",
+      "name": "Battery A",
+      "primitive": "cylinder",
+      "params": {
+        "radius": 0.009,
+        "height": 0.05
+      },
+      "position": [
+        -0.03,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "copper",
+      "explodeAxis": [
+        0,
+        1,
+        0
+      ],
+      "explodeDistance": 0.1,
+      "function": "Stores chemical energy and supplies 1.5 volts.",
+      "failureEffect": "A flat cell drops the voltage and the LED dims or goes out."
+    },
+    {
+      "id": "battery_b",
+      "name": "Battery B",
+      "primitive": "cylinder",
+      "params": {
+        "radius": 0.009,
+        "height": 0.05
+      },
+      "position": [
+        0.025,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "copper",
+      "explodeAxis": [
+        0,
+        1,
+        0
+      ],
+      "explodeDistance": 0.16,
+      "function": "Adds a second 1.5 volts in series.",
+      "failureEffect": "With one cell missing the LED gets too little voltage to light."
+    },
+    {
+      "id": "reflector",
+      "name": "Reflector",
+      "primitive": "cone",
+      "params": {
+        "radius": 0.03,
+        "height": 0.03
+      },
+      "position": [
+        0.085,
+        0,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        90
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 0.1,
+      "function": "Bounces stray light forward into a beam.",
+      "failureEffect": "Light spills sideways and the beam loses reach."
+    },
+    {
+      "id": "led",
+      "name": "LED",
+      "primitive": "sphere",
+      "params": {
+        "radius": 0.006
+      },
+      "position": [
+        0.08,
+        0,
+        0
+      ],
+      "parentId": "reflector",
+      "colorToken": "accent",
+      "explodeAxis": [
+        0,
+        0,
+        1
+      ],
+      "explodeDistance": 0.05,
+      "function": "Turns current into light.",
+      "failureEffect": "No light at all."
+    },
+    {
+      "id": "filler_0",
+      "name": "Filler 0",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_1",
+      "name": "Filler 1",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_2",
+      "name": "Filler 2",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_3",
+      "name": "Filler 3",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_4",
+      "name": "Filler 4",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_5",
+      "name": "Filler 5",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_6",
+      "name": "Filler 6",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_7",
+      "name": "Filler 7",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_8",
+      "name": "Filler 8",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_9",
+      "name": "Filler 9",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_10",
+      "name": "Filler 10",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_11",
+      "name": "Filler 11",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_12",
+      "name": "Filler 12",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_13",
+      "name": "Filler 13",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_14",
+      "name": "Filler 14",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_15",
+      "name": "Filler 15",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_16",
+      "name": "Filler 16",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_17",
+      "name": "Filler 17",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_18",
+      "name": "Filler 18",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_19",
+      "name": "Filler 19",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_20",
+      "name": "Filler 20",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_21",
+      "name": "Filler 21",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_22",
+      "name": "Filler 22",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_23",
+      "name": "Filler 23",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_24",
+      "name": "Filler 24",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_25",
+      "name": "Filler 25",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_26",
+      "name": "Filler 26",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_27",
+      "name": "Filler 27",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_28",
+      "name": "Filler 28",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_29",
+      "name": "Filler 29",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_30",
+      "name": "Filler 30",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_31",
+      "name": "Filler 31",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_32",
+      "name": "Filler 32",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_33",
+      "name": "Filler 33",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "filler_34",
+      "name": "Filler 34",
+      "primitive": "box",
+      "params": {
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "position": [
+        -1,
+        1,
+        -1
+      ],
+      "colorToken": "metal",
+      "explodeAxis": [
+        1,
+        0,
+        0
+      ],
+      "explodeDistance": 1.0,
+      "function": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureEffect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  ],
+  "steps": [
+    {
+      "partIds": [
+        "battery_a",
+        "battery_b"
+      ],
+      "caption": "Drop both cells into the tube, positive end forward."
+    },
+    {
+      "partIds": [
+        "reflector",
+        "led"
+      ],
+      "caption": "Seat the LED in the reflector and screw on the head."
+    },
+    {
+      "partIds": [
+        "filler_2"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_3"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_4"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_5"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_6"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_7"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_8"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_9"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_10"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "partIds": [
+        "filler_11"
+      ],
+      "caption": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why are the two batteries placed in series?",
+      "options": [
+        "To add their voltages",
+        "To last twice as long",
+        "To keep the tube balanced",
+        "To cool the LED"
+      ],
+      "answerIndex": 0,
+      "explanation": "Series cells add voltage: two 1.5 V cells give about 3 V."
+    },
+    {
+      "question": "What does the reflector do?",
+      "options": [
+        "Stores charge",
+        "Shapes light into a beam",
+        "Switches the circuit",
+        "Holds the batteries"
+      ],
+      "answerIndex": 1,
+      "explanation": "Its curved surface redirects stray light forward."
+    },
+    {
+      "question": "What completes the circuit back to the battery?",
+      "options": [
+        "The lens",
+        "The reflector",
+        "The metal body tube",
+        "The LED"
+      ],
+      "answerIndex": 2,
+      "explanation": "The metal tube carries the return current."
+    }
+  ]
+}

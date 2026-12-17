@@ -1,0 +1,430 @@
+{
+ "schemaVersion": 1,
+ "id": "planetary_gearset",
+ "title": "Planetary gearset",
+ "prompt": "How does a planetary gear work?",
+ "summary": "A central sun gear drives three planet gears that also mesh with an outer ring. With the ring held still, the planets walk around it and turn their carrier slower than the sun, giving a compact, strong reduction.",
+ "parts": [
+  {
+   "id": "ring_gear",
+   "name": "Ring gear",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.1,
+    "innerRadius": 0.085
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Outer gear with internal teeth; holding it still makes the carrier the output.",
+   "failureEffect": "If it slips, the set freewheels and transmits nothing."
+  },
+  {
+   "id": "carrier",
+   "name": "Planet carrier",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.065,
+    "height": 0.006
+   },
+   "position": [
+    0.0,
+    -0.016,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Plate holding the planet pins; it is the slow output.",
+   "failureEffect": "The planets have nothing to push."
+  },
+  {
+   "id": "output_shaft",
+   "name": "Output shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.01,
+    "height": 0.08
+   },
+   "position": [
+    0.0,
+    -0.06,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Delivers the reduced speed and multiplied torque.",
+   "failureEffect": "No output.",
+   "parentId": "carrier"
+  },
+  {
+   "id": "planet_1",
+   "name": "Planet gear 1",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.0275,
+    "thickness": 0.02,
+    "teeth": 16,
+    "toothDepth": 0.004
+   },
+   "position": [
+    0.0575,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Meshes with both sun and ring, sharing the load with the other planets.",
+   "failureEffect": "Load shifts to the other planets and they wear quickly."
+  },
+  {
+   "id": "planet_2",
+   "name": "Planet gear 2",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.0275,
+    "thickness": 0.02,
+    "teeth": 16,
+    "toothDepth": 0.004
+   },
+   "position": [
+    -0.0287,
+    0.0,
+    0.0498
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Meshes with both sun and ring, sharing the load with the other planets.",
+   "failureEffect": "Load shifts to the other planets and they wear quickly."
+  },
+  {
+   "id": "planet_3",
+   "name": "Planet gear 3",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.0275,
+    "thickness": 0.02,
+    "teeth": 16,
+    "toothDepth": 0.004
+   },
+   "position": [
+    -0.0288,
+    0.0,
+    -0.0498
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Meshes with both sun and ring, sharing the load with the other planets.",
+   "failureEffect": "Load shifts to the other planets and they wear quickly."
+  },
+  {
+   "id": "sun_gear",
+   "name": "Sun gear",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.03,
+    "thickness": 0.02,
+    "teeth": 18,
+    "toothDepth": 0.005
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.2,
+   "function": "Central input gear that drives all three planets.",
+   "failureEffect": "No input power reaches the planets."
+  },
+  {
+   "id": "input_shaft",
+   "name": "Input shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.008,
+    "height": 0.08
+   },
+   "position": [
+    0.0,
+    0.05,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Turns the sun gear.",
+   "failureEffect": "No drive.",
+   "parentId": "sun_gear"
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "carrier",
+    "output_shaft"
+   ],
+   "caption": "Set the carrier and output shaft inside the ring."
+  },
+  {
+   "partIds": [
+    "planet_1",
+    "planet_2",
+    "planet_3"
+   ],
+   "caption": "Place the three planets on the carrier pins."
+  },
+  {
+   "partIds": [
+    "sun_gear",
+    "input_shaft"
+   ],
+   "caption": "Slide the sun gear into the middle."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "With the ring held still and the sun driving, what does the carrier do?",
+   "options": [
+    "Stops",
+    "Turns slower than the sun, in the same direction",
+    "Turns faster in reverse",
+    "Wobbles"
+   ],
+   "answerIndex": 1,
+   "explanation": "The planets roll around the fixed ring, dragging the carrier along at reduced speed."
+  },
+  {
+   "question": "Why are planetary gearsets so compact for their strength?",
+   "options": [
+    "They use plastic",
+    "Several planets share the load at once",
+    "They have no teeth",
+    "They spin slowly"
+   ],
+   "answerIndex": 1,
+   "explanation": "Three planets carry the torque together, so each gear can be smaller."
+  },
+  {
+   "question": "Where are planetary gearsets common?",
+   "options": [
+    "Automatic transmissions and power tools",
+    "Only in clocks",
+    "Only in bicycles",
+    "Nowhere"
+   ],
+   "answerIndex": 0,
+   "explanation": "Their compactness and multiple ratios suit transmissions, drills and robot joints."
+  }
+ ],
+ "realSizeMeters": 0.25,
+ "motion": {
+  "label": "Drive the sun",
+  "drivers": [
+   {
+    "partId": "sun_gear",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "input_shaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "carrier",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.2647,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "output_shaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.2647,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "planet_1",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": -0.827,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "planet_1",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.2647,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "partId": "planet_2",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": -0.827,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "planet_2",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.2647,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "partId": "planet_3",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": -0.827,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "planet_3",
+    "kind": "orbit",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.2647,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ }
+}

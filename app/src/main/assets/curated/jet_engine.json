@@ -1,0 +1,450 @@
+{
+ "schemaVersion": 1,
+ "id": "jet_engine",
+ "title": "Turbofan jet engine",
+ "prompt": "How does a jet engine work?",
+ "summary": "The fan pushes air around the core for thrust. Hot gas spins the turbines that drive the fan and compressors.",
+ "parts": [
+  {
+   "id": "shaft",
+   "name": "Concentric shafts",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.012,
+    "height": 0.4
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Two shafts, one inside the other, link each turbine to the compressor or fan it drives.",
+   "failureEffect": "A broken shaft disconnects turbine from compressor; the engine loses power immediately."
+  },
+  {
+   "id": "fan",
+   "name": "Fan",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.1,
+    "thickness": 0.02,
+    "teeth": 24,
+    "toothDepth": 0.02
+   },
+   "position": [
+    -0.17,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Accelerates a huge mass of air; in a high-bypass engine most thrust comes from this bypass air.",
+   "failureEffect": "A damaged fan blade unbalances the rotor and the engine must be shut down."
+  },
+  {
+   "id": "spinner",
+   "name": "Spinner",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.035,
+    "height": 0.06
+   },
+   "position": [
+    -0.21,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Smooths airflow into the fan hub and sheds ice.",
+   "failureEffect": "Turbulent air at the hub lowers fan efficiency.",
+   "parentId": "fan"
+  },
+  {
+   "id": "lp_compressor",
+   "name": "Low-pressure compressor",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.07,
+    "height": 0.06
+   },
+   "position": [
+    -0.11,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "First stages of squeezing the core air, turned by the low-pressure shaft.",
+   "failureEffect": "Less pressure reaches the core and the engine burns more fuel for the same thrust."
+  },
+  {
+   "id": "hp_compressor",
+   "name": "High-pressure compressor",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.055,
+    "height": 0.08
+   },
+   "position": [
+    -0.04,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Many small blade rows raise core pressure 30 to 50 times before combustion.",
+   "failureEffect": "A stall here can reverse airflow, a compressor surge."
+  },
+  {
+   "id": "combustor",
+   "name": "Combustor",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.07,
+    "innerRadius": 0.045
+   },
+   "position": [
+    0.04,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "A ring-shaped chamber where fuel sprays into the compressed air and burns continuously.",
+   "failureEffect": "If the flame goes out the turbines stop getting energy: a flameout."
+  },
+  {
+   "id": "hp_turbine",
+   "name": "High-pressure turbine",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.06,
+    "thickness": 0.02,
+    "teeth": 30,
+    "toothDepth": 0.01
+   },
+   "position": [
+    0.1,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "Takes energy from the hottest gas to spin the high-pressure compressor.",
+   "failureEffect": "Overheated blades can creep, crack and shed, so turbine temperature is closely limited."
+  },
+  {
+   "id": "lp_turbine",
+   "name": "Low-pressure turbine",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.07,
+    "thickness": 0.03,
+    "teeth": 36,
+    "toothDepth": 0.012
+   },
+   "position": [
+    0.145,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.15,
+   "function": "Extracts the remaining energy to drive the fan and LP compressor.",
+   "failureEffect": "The fan slows down and most of the engine's thrust disappears."
+  },
+  {
+   "id": "exhaust_cone",
+   "name": "Exhaust cone",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.06,
+    "height": 0.08
+   },
+   "position": [
+    0.21,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Shapes the hot core flow as it leaves the engine.",
+   "failureEffect": "Rough exhaust flow adds drag and noise."
+  },
+  {
+   "id": "nacelle",
+   "name": "Nacelle",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.11,
+    "height": 0.42
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.228,
+   "function": "The streamlined casing that guides bypass air and holds the engine together.",
+   "failureEffect": "Without it bypass air spills out and thrust drops sharply."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "hp_compressor",
+    "hp_turbine"
+   ],
+   "caption": "The high-pressure compressor and turbine share the inner spool."
+  },
+  {
+   "partIds": [
+    "combustor"
+   ],
+   "caption": "The combustor sits between them, where fuel burns."
+  },
+  {
+   "partIds": [
+    "lp_compressor",
+    "lp_turbine"
+   ],
+   "caption": "The low-pressure compressor and turbine ride the outer spool."
+  },
+  {
+   "partIds": [
+    "fan",
+    "spinner"
+   ],
+   "caption": "The fan and spinner bolt onto the front of the low-pressure spool."
+  },
+  {
+   "partIds": [
+    "nacelle",
+    "exhaust_cone"
+   ],
+   "caption": "The nacelle closes it in and the exhaust cone finishes the tail."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "In a modern high-bypass turbofan, where does most of the thrust come from?",
+   "options": [
+    "The hot exhaust jet",
+    "Air pushed by the fan around the core",
+    "The combustor walls",
+    "The spinner"
+   ],
+   "answerIndex": 1,
+   "explanation": "Most air bypasses the core; the fan accelerates it and that gives most of the thrust."
+  },
+  {
+   "question": "What drives the big fan at the front?",
+   "options": [
+    "An electric motor",
+    "The high-pressure turbine",
+    "The low-pressure turbine, through a shaft",
+    "The bypass air itself"
+   ],
+   "answerIndex": 2,
+   "explanation": "The low-pressure turbine at the back turns the fan through the outer shaft."
+  },
+  {
+   "question": "Why compress the air before burning fuel in it?",
+   "options": [
+    "It cools the fuel",
+    "Burning at high pressure extracts more work from the fuel",
+    "It slows the engine down",
+    "It stops the turbines from spinning"
+   ],
+   "answerIndex": 1,
+   "explanation": "Higher pressure before combustion raises thermal efficiency, so more fuel energy becomes useful work."
+  }
+ ],
+ "realSizeMeters": 3.5,
+ "motion": {
+  "label": "Run engine",
+  "drivers": [
+   {
+    "partId": "fan",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "spinner",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "lp_compressor",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "lp_turbine",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "shaft",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "hp_compressor",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 2.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "hp_turbine",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 2.5,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

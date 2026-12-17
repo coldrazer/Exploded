@@ -1,0 +1,652 @@
+{
+ "schemaVersion": 1,
+ "id": "v8_engine",
+ "title": "V8 engine",
+ "prompt": "How does a V8 engine work?",
+ "summary": "Eight pistons in two banks at 90 degrees run the four-stroke cycle. Their up-and-down push turns one crankshaft, and firing is spread so the engine delivers a power stroke every 90 degrees of rotation.",
+ "parts": [
+  {
+   "id": "block",
+   "name": "Engine block",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.16,
+     0.1,
+     0.26
+    ],
+    "cornerRadius": 0.01
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Cast housing with the eight cylinder bores and coolant passages.",
+   "failureEffect": "A cracked block leaks coolant and loses compression."
+  },
+  {
+   "id": "crankshaft",
+   "name": "Crankshaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.015,
+    "height": 0.3
+   },
+   "position": [
+    0.0,
+    -0.04,
+    0.0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Offset throws turn the pistons' straight push into rotation.",
+   "failureEffect": "A broken crank ends all output."
+  },
+  {
+   "id": "piston_l1",
+   "name": "Left piston 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    -0.06,
+    0.06,
+    -0.105
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_l2",
+   "name": "Left piston 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    -0.06,
+    0.06,
+    -0.045
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_l3",
+   "name": "Left piston 3",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    -0.06,
+    0.06,
+    0.015
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_l4",
+   "name": "Left piston 4",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    -0.06,
+    0.06,
+    0.075
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_r1",
+   "name": "Right piston 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    0.06,
+    0.06,
+    -0.075
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_r2",
+   "name": "Right piston 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    0.06,
+    0.06,
+    -0.015
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_r3",
+   "name": "Right piston 3",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    0.06,
+    0.06,
+    0.045
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "piston_r4",
+   "name": "Right piston 4",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.03
+   },
+   "position": [
+    0.06,
+    0.06,
+    0.105
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Rides in its bore; burning fuel above it pushes it down on the power stroke.",
+   "failureEffect": "Worn rings let gas blow past and the cylinder loses power."
+  },
+  {
+   "id": "head_left",
+   "name": "Left cylinder head",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.05,
+     0.03,
+     0.26
+    ]
+   },
+   "position": [
+    -0.1,
+    0.1,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.2,
+   "function": "Seals the left bank and holds the valves that let air in and exhaust out.",
+   "failureEffect": "A blown head gasket mixes coolant and combustion gas."
+  },
+  {
+   "id": "head_right",
+   "name": "Right cylinder head",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.05,
+     0.03,
+     0.26
+    ]
+   },
+   "position": [
+    0.1,
+    0.1,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -45
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0.7071,
+    0.7071,
+    0.0
+   ],
+   "explodeDistance": 0.2,
+   "function": "Seals the right bank and holds its valves.",
+   "failureEffect": "Burnt valves leak compression in that cylinder."
+  },
+  {
+   "id": "intake_manifold",
+   "name": "Intake manifold",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.08,
+     0.03,
+     0.22
+    ]
+   },
+   "position": [
+    0.0,
+    0.13,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Sits in the V and splits incoming air evenly among the eight cylinders.",
+   "failureEffect": "A leak lets in unmetered air and the engine idles rough."
+  },
+  {
+   "id": "oil_pan",
+   "name": "Oil pan",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.16,
+     0.04,
+     0.26
+    ]
+   },
+   "position": [
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.2,
+   "function": "Holds the oil the pump circulates to bearings and cylinder walls.",
+   "failureEffect": "Lose the oil and the bearings seize."
+  },
+  {
+   "id": "flywheel",
+   "name": "Flywheel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.08,
+    "thickness": 0.015,
+    "teeth": 40,
+    "toothDepth": 0.006
+   },
+   "position": [
+    0.0,
+    -0.04,
+    -0.17
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.15,
+   "function": "Heavy disc that smooths the pulses between power strokes; its teeth mesh with the starter.",
+   "failureEffect": "Rough running and no way for the starter to crank the engine."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "crankshaft"
+   ],
+   "caption": "Lay the crankshaft into the main bearings under the block."
+  },
+  {
+   "partIds": [
+    "piston_l1",
+    "piston_l2",
+    "piston_l3",
+    "piston_l4"
+   ],
+   "caption": "Fit the four left-bank pistons."
+  },
+  {
+   "partIds": [
+    "piston_r1",
+    "piston_r2",
+    "piston_r3",
+    "piston_r4"
+   ],
+   "caption": "Fit the four right-bank pistons."
+  },
+  {
+   "partIds": [
+    "head_left",
+    "head_right"
+   ],
+   "caption": "Bolt on both cylinder heads."
+  },
+  {
+   "partIds": [
+    "intake_manifold"
+   ],
+   "caption": "Drop the intake manifold into the V."
+  },
+  {
+   "partIds": [
+    "oil_pan",
+    "flywheel"
+   ],
+   "caption": "Seal the oil pan underneath and bolt the flywheel to the crank."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What is the correct order of the four strokes?",
+   "options": [
+    "Power, intake, exhaust, compression",
+    "Intake, compression, power, exhaust",
+    "Compression, intake, power, exhaust",
+    "Intake, power, compression, exhaust"
+   ],
+   "answerIndex": 1,
+   "explanation": "Draw air and fuel in, squeeze it, burn it to push the piston, push exhaust out."
+  },
+  {
+   "question": "What turns the pistons' up-and-down motion into rotation?",
+   "options": [
+    "The flywheel",
+    "The intake manifold",
+    "The crankshaft",
+    "The cylinder heads"
+   ],
+   "answerIndex": 2,
+   "explanation": "Connecting rods push on offset crank throws, like legs on bicycle pedals."
+  },
+  {
+   "question": "Why arrange eight cylinders in a V?",
+   "options": [
+    "It is cheaper than any other layout",
+    "It keeps the engine short and spreads power strokes evenly",
+    "It makes the engine air-cooled",
+    "It removes the need for a crankshaft"
+   ],
+   "answerIndex": 1,
+   "explanation": "Two banks share one short crankshaft, and eight cylinders fire every 90 degrees."
+  }
+ ],
+ "realSizeMeters": 0.75,
+ "motion": {
+  "label": "Run engine",
+  "drivers": [
+   {
+    "partId": "crankshaft",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "flywheel",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "piston_l1",
+    "kind": "slide",
+    "axis": [
+     -0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "piston_l2",
+    "kind": "slide",
+    "axis": [
+     -0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 270
+   },
+   {
+    "partId": "piston_l3",
+    "kind": "slide",
+    "axis": [
+     -0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 90
+   },
+   {
+    "partId": "piston_l4",
+    "kind": "slide",
+    "axis": [
+     -0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 180
+   },
+   {
+    "partId": "piston_r1",
+    "kind": "slide",
+    "axis": [
+     0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 90
+   },
+   {
+    "partId": "piston_r2",
+    "kind": "slide",
+    "axis": [
+     0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "piston_r3",
+    "kind": "slide",
+    "axis": [
+     0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 180
+   },
+   {
+    "partId": "piston_r4",
+    "kind": "slide",
+    "axis": [
+     0.7071,
+     0.7071,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.015,
+    "phaseDeg": 270
+   }
+  ]
+ }
+}

@@ -1,0 +1,476 @@
+{
+ "schemaVersion": 1,
+ "id": "bottle_jack",
+ "title": "Hydraulic bottle jack",
+ "prompt": "How does a hydraulic jack work?",
+ "summary": "Each pump stroke pushes a little oil through one-way valves into the big cylinder. Because pressure is the same everywhere in the oil, the large ram feels a force many times bigger than your push.",
+ "parts": [
+  {
+   "id": "base",
+   "name": "Base",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.1,
+     0.015,
+     0.08
+    ]
+   },
+   "position": [
+    0.0,
+    -0.12,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Steel base with the oil passages and valves.",
+   "failureEffect": "The jack tips or leaks."
+  },
+  {
+   "id": "main_cylinder",
+   "name": "Main cylinder",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.022,
+    "height": 0.15
+   },
+   "position": [
+    0.0,
+    -0.035,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Large bore that the ram slides in.",
+   "failureEffect": "Scored walls leak and the load drifts down."
+  },
+  {
+   "id": "ram",
+   "name": "Ram",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.018,
+    "height": 0.16
+   },
+   "position": [
+    0.0,
+    0.04,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.18,
+   "function": "Large piston pushed up by oil pressure: big area, big force.",
+   "failureEffect": "Nothing lifts."
+  },
+  {
+   "id": "saddle",
+   "name": "Saddle",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.02,
+    "height": 0.01
+   },
+   "position": [
+    0.0,
+    0.125,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.04,
+   "function": "Grooved cap that contacts the load.",
+   "failureEffect": "The load can slip off.",
+   "parentId": "ram"
+  },
+  {
+   "id": "pump_cylinder",
+   "name": "Pump cylinder",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.009,
+    "height": 0.07
+   },
+   "position": [
+    -0.055,
+    -0.075,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Small bore the pump piston works in.",
+   "failureEffect": "Pumping does nothing."
+  },
+  {
+   "id": "pump_piston",
+   "name": "Pump piston",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.08
+   },
+   "position": [
+    -0.055,
+    -0.035,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Small piston driven by the handle: small area, high pressure.",
+   "failureEffect": "No pressure builds."
+  },
+  {
+   "id": "check_valve_in",
+   "name": "Inlet check valve",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.004
+   },
+   "position": [
+    -0.04,
+    -0.105,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.05,
+   "function": "Lets oil from the reservoir into the pump, never back.",
+   "failureEffect": "Oil flows backward; the jack won't rise."
+  },
+  {
+   "id": "check_valve_out",
+   "name": "Outlet check valve",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.004
+   },
+   "position": [
+    -0.022,
+    -0.105,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.08,
+   "function": "Lets oil into the main cylinder and holds it there.",
+   "failureEffect": "The ram sinks between strokes."
+  },
+  {
+   "id": "release_valve",
+   "name": "Release valve",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.004,
+    "height": 0.03
+   },
+   "position": [
+    0.06,
+    -0.105,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "Opened to let oil return to the reservoir and lower the load.",
+   "failureEffect": "The jack can't be lowered, or won't hold."
+  },
+  {
+   "id": "reservoir",
+   "name": "Reservoir",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.035,
+    "height": 0.16
+   },
+   "position": [
+    0.0,
+    -0.035,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.15,
+   "function": "Outer shell holding spare oil.",
+   "failureEffect": "Low oil: the ram stops short."
+  },
+  {
+   "id": "handle_socket",
+   "name": "Handle socket",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.03,
+     0.012,
+     0.012
+    ]
+   },
+   "position": [
+    -0.075,
+    -0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "Lever pivot that multiplies your hand force onto the pump piston.",
+   "failureEffect": "No leverage on the pump."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "ram",
+    "saddle"
+   ],
+   "caption": "Slide the ram into the main cylinder and cap it with the saddle."
+  },
+  {
+   "partIds": [
+    "pump_cylinder",
+    "pump_piston"
+   ],
+   "caption": "Fit the pump piston in its small cylinder."
+  },
+  {
+   "partIds": [
+    "check_valve_in",
+    "check_valve_out"
+   ],
+   "caption": "Drop in both check valve balls."
+  },
+  {
+   "partIds": [
+    "release_valve"
+   ],
+   "caption": "Thread in the release valve."
+  },
+  {
+   "partIds": [
+    "reservoir",
+    "handle_socket"
+   ],
+   "caption": "Close it with the reservoir shell and add the handle socket."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why does the ram push much harder than the pump piston?",
+   "options": [
+    "The oil is heavier there",
+    "Same pressure acts on a much larger area",
+    "A spring helps",
+    "The handle is long"
+   ],
+   "answerIndex": 1,
+   "explanation": "Force equals pressure times area (Pascal's principle)."
+  },
+  {
+   "question": "What stops the load from sinking between pump strokes?",
+   "options": [
+    "The saddle",
+    "The outlet check valve",
+    "The reservoir",
+    "Friction"
+   ],
+   "answerIndex": 1,
+   "explanation": "It only lets oil flow into the cylinder, never back."
+  },
+  {
+   "question": "How do you lower the jack?",
+   "options": [
+    "Pump faster",
+    "Open the release valve so oil returns to the reservoir",
+    "Remove the saddle",
+    "Heat the oil"
+   ],
+   "answerIndex": 1,
+   "explanation": "Opening it lets oil escape the main cylinder and the load comes down."
+  }
+ ],
+ "realSizeMeters": 0.25,
+ "motion": {
+  "label": "Pump handle",
+  "drivers": [
+   {
+    "partId": "handle_socket",
+    "kind": "swing",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 1,
+    "amplitudeDeg": 20,
+    "phaseDeg": 0,
+    "pivot": [
+     -0.06,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "partId": "pump_piston",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.02,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "check_valve_in",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.002,
+    "phaseDeg": 180
+   },
+   {
+    "partId": "check_valve_out",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.002,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "ram",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.25,
+    "amplitude": 0.012,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "saddle",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.25,
+    "amplitude": 0.012,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

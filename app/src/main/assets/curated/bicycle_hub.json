@@ -1,0 +1,457 @@
+{
+ "schemaVersion": 1,
+ "id": "bicycle_hub",
+ "title": "Bicycle rear hub",
+ "prompt": "How does a bicycle hub work?",
+ "summary": "The axle stays still while the hub shell spins on two rings of ball bearings. Cones and locknuts set the bearing preload, and the freewheel lets the wheel coast while the pedals stop.",
+ "parts": [
+  {
+   "id": "axle",
+   "name": "Axle",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.006,
+    "height": 0.2
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Fixed to the frame; everything else turns around it.",
+   "failureEffect": "A bent axle makes the wheel wobble and grind."
+  },
+  {
+   "id": "hub_shell",
+   "name": "Hub shell",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.025,
+    "height": 0.1
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Spins with the wheel and holds the bearing cups.",
+   "failureEffect": "A cracked shell lets the bearings fall out of line."
+  },
+  {
+   "id": "flange_left",
+   "name": "Left flange",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.045,
+    "height": 0.006
+   },
+   "position": [
+    -0.045,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Anchors the left-side spokes.",
+   "failureEffect": "A torn flange releases spokes and the wheel goes out of true.",
+   "parentId": "hub_shell"
+  },
+  {
+   "id": "flange_right",
+   "name": "Right flange",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.045,
+    "height": 0.006
+   },
+   "position": [
+    0.045,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Anchors the drive-side spokes.",
+   "failureEffect": "Drive-side spokes lose tension and break.",
+   "parentId": "hub_shell"
+  },
+  {
+   "id": "bearing_left",
+   "name": "Left ball bearings",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.016,
+    "innerRadius": 0.008
+   },
+   "position": [
+    -0.05,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Steel balls roll between cup and cone, so the shell turns with rolling, not sliding, friction.",
+   "failureEffect": "Dry or pitted balls make the hub rough and slow."
+  },
+  {
+   "id": "cone_left",
+   "name": "Left cone",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.014,
+    "height": 0.015
+   },
+   "position": [
+    -0.062,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    -90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Threads onto the axle and forms the inner bearing race.",
+   "failureEffect": "Too tight and the hub drags; too loose and the wheel knocks side to side."
+  },
+  {
+   "id": "locknut_left",
+   "name": "Left locknut",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.011,
+    "height": 0.006
+   },
+   "position": [
+    -0.075,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Jams against the cone so the bearing adjustment can't drift.",
+   "failureEffect": "The cone backs off and the bearings loosen while riding."
+  },
+  {
+   "id": "bearing_right",
+   "name": "Right ball bearings",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.016,
+    "innerRadius": 0.008
+   },
+   "position": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Steel balls roll between cup and cone, so the shell turns with rolling, not sliding, friction.",
+   "failureEffect": "Dry or pitted balls make the hub rough and slow."
+  },
+  {
+   "id": "cone_right",
+   "name": "Right cone",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.014,
+    "height": 0.015
+   },
+   "position": [
+    0.062,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Threads onto the axle and forms the inner bearing race.",
+   "failureEffect": "Too tight and the hub drags; too loose and the wheel knocks side to side."
+  },
+  {
+   "id": "locknut_right",
+   "name": "Right locknut",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.011,
+    "height": 0.006
+   },
+   "position": [
+    0.075,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.22,
+   "function": "Jams against the cone so the bearing adjustment can't drift.",
+   "failureEffect": "The cone backs off and the bearings loosen while riding."
+  },
+  {
+   "id": "freewheel",
+   "name": "Freewheel",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.035,
+    "thickness": 0.02,
+    "teeth": 18,
+    "toothDepth": 0.006
+   },
+   "position": [
+    0.085,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.14,
+   "function": "Spring-loaded pawls engage a ratchet when you pedal and click past it when you coast.",
+   "failureEffect": "Slipping pawls let the pedals spin without driving the wheel."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "bearing_left",
+    "bearing_right"
+   ],
+   "caption": "Grease the cups and lay in both rings of balls."
+  },
+  {
+   "partIds": [
+    "cone_left",
+    "cone_right"
+   ],
+   "caption": "Thread the cones on until the bearings turn smoothly with no play."
+  },
+  {
+   "partIds": [
+    "locknut_left",
+    "locknut_right"
+   ],
+   "caption": "Lock each cone with its locknut."
+  },
+  {
+   "partIds": [
+    "freewheel"
+   ],
+   "caption": "Thread the freewheel onto the drive side."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why do hubs use balls between the cup and the cone?",
+   "options": [
+    "To add weight",
+    "Rolling friction is far lower than sliding friction",
+    "To hold the spokes",
+    "To make the clicking sound"
+   ],
+   "answerIndex": 1,
+   "explanation": "Balls roll instead of sliding, so very little energy is lost to friction."
+  },
+  {
+   "question": "What lets the wheel keep spinning when you stop pedaling?",
+   "options": [
+    "The locknuts",
+    "The flanges",
+    "Pawls and a ratchet in the freewheel",
+    "The axle"
+   ],
+   "answerIndex": 2,
+   "explanation": "The pawls only grip in the driving direction and slip past the ratchet when you coast."
+  },
+  {
+   "question": "What happens if the cones are adjusted too tight?",
+   "options": [
+    "The wheel wobbles",
+    "The hub drags and the bearings wear fast",
+    "Spokes loosen",
+    "The freewheel stops clicking"
+   ],
+   "answerIndex": 1,
+   "explanation": "Too much preload crushes the balls into the races, adding drag and wear."
+  }
+ ],
+ "realSizeMeters": 0.15,
+ "motion": {
+  "label": "Spin wheel",
+  "drivers": [
+   {
+    "partId": "hub_shell",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "flange_left",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "flange_right",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "freewheel",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "bearing_left",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "bearing_right",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

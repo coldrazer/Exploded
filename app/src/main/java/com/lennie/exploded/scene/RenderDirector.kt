@@ -1,0 +1,137 @@
+package com.lennie.exploded.scene
+
+import com.lennie.exploded.domain.Cutaway
+import com.lennie.exploded.domain.Emphasis
+import com.lennie.exploded.domain.MotionEngine
+import com.lennie.exploded.domain.PartPose
+import com.lennie.exploded.domain.PoseEngine
+import com.lennie.exploded.domain.SceneSpec
+import com.lennie.exploded.domain.StreamPreview
+import com.lennie.exploded.domain.Vec3
+import com.lennie.exploded.domain.ViewMode
+
+/**
+ * Composes everything that moves into one pose per part per frame: the explode/step/challenge
+ * target, hand pulls, the transition toward it, and the living mechanism on top. Also decides
+ * each part's look (selected, failed, cut away, highlighted, ghosted). One instance per scene.
+ *
+ * The UI calls [update] when inputs change and then [frame] on each frame until it returns false,
+ * so an idle model costs nothing.
+ */
+class RenderDirector(private val scene: SceneController, private val durationNs: Long = TRANSITION_NS) {
+
+    data class Inputs(
+        val spec: SceneSpec?,
+        val mode: ViewMode,
+        val pulls: Map<String, Float> = emptyMap(),
+        val selected: String? = null,
+        val highlight: Set<String> = emptySet(),
+        val failed: List<String> = emptyList(),
+        val cutaway: Float? = null,
+        val stopped: Set<String> = emptySet(),
+        val motionOn: Boolean = false,
+        val motionSpeed: Float = 1f,
+        val animate: Boolean = true,
+        val reducedMotion: Boolean = false,
+        val colorblind: Boolean = false,
+        val compareSpec: SceneSpec? = null,
+        val lifeScale: Float? = null,
+    )
+
+    private var inputs: Inputs? = null
+    private var targets: List<PartPose> = emptyList()
+    private var from: Map<String, Vec3> = emptyMap()
+    private var pendingTransition = false
+    private var transitionStartNs: Long? = null
+    private var motionStartNs: Long? = null
+
+    /** Applies new inputs. Returns true when at least one frame is needed. */
+    suspend fun update(next: Inputs): Boolean {
+        val prev = inputs
+        val spec = next.spec ?: return false
+        if (scene.primary.spec != spec || prev?.spec != spec || !scene.primary.ready) {
+            targets = emptyList()
+            motionStartNs = null
+            // New models start assembled and open up; a streaming model shows parts where they land.
+            val start = if (spec.id == StreamPreview.PREVIEW_ID) next.mode else ViewMode.Free(0f)
+            scene.showPrimary(spec, PoseEngine.poses(spec, start))
+        }
+        scene.primary.scaleOverride = next.lifeScale
+        val compare = next.compareSpec
+        scene.showSecondary(compare, compare?.let { PoseEngine.poses(it, ViewMode.Free(COMPARE_EXPLODE)) }.orEmpty())
+        if (compare != null && next.colorblind) {
+            scene.secondaryColorblind(PoseEngine.poses(compare, ViewMode.Free(COMPARE_EXPLODE)), next.colorblind)
+        }
+
+        inputs = next
+        val newTargets = PoseEngine.poses(spec, next.mode, next.pulls)
+        if (newTargets != targets) {
+            val current = scene.primary.snapshot()
+            val moves = newTargets.any { t -> current[t.partId]?.let { (it - t.position).length() > 1e-5f } ?: false }
+            targets = newTargets
+            if (moves && next.animate && !next.reducedMotion) {
+                from = current
+                pendingTransition = true
+            } else {
+                transitionStartNs = null
+                pendingTransition = false
+            }
+        }
+        if (!next.motionOn) motionStartNs = null
+        return true
+    }
+
+    /** Draws one frame. Returns true while something is still moving. */
+    fun frame(nowNs: Long): Boolean {
+        val i = inputs ?: return false
+        val spec = i.spec ?: return false
+        if (pendingTransition) {
+            transitionStartNs = nowNs
+            pendingTransition = false
+        }
+        var poses = targets
+        var transitioning = false
+        transitionStartNs?.let { start ->
+            val t = ((nowNs - start).toFloat() / durationNs).coerceIn(0f, 1f)
+            val e = PoseEngine.easeInOut(t)
+            poses = targets.map { pose ->
+                val a = from[pose.partId] ?: pose.position
+                pose.copy(position = Vec3.lerp(a, pose.position, e))
+            }
+            if (t >= 1f) transitionStartNs = null else transitioning = true
+        }
+        val moving = i.motionOn && spec.motion != null
+        if (moving) {
+            val start = motionStartNs ?: nowNs.also { motionStartNs = it }
+            val speed = if (i.reducedMotion) i.motionSpeed * REDUCED_SPEED else i.motionSpeed
+            poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt((nowNs - start) / 1e9f, speed), i.stopped)
+        }
+        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind)
+        return transitioning || moving
+    }
+
+    /** Looks are decided on the target poses so a spinning part doesn't flicker in and out of the cut. */
+    fun looks(i: Inputs, poses: List<PartPose>): Map<String, Look> {
+        val failed = i.failed.toSet()
+        val cut = i.cutaway?.let { Cutaway.cutParts(poses, scene.primaryFit(), scene.primary.yawRadians, it) }.orEmpty()
+        return poses.associate { p ->
+            p.partId to when {
+                p.partId == i.selected -> Look.SELECTED
+                p.partId in failed -> Look.FAILED
+                p.partId in cut -> Look.CUT
+                p.partId in i.highlight -> Look.CURRENT
+                p.emphasis == Emphasis.CURRENT -> Look.CURRENT
+                p.emphasis == Emphasis.GHOST -> Look.GHOST
+                else -> Look.NORMAL
+            }
+        }
+    }
+
+    companion object {
+        const val TRANSITION_NS = 550_000_000L
+        const val COMPARE_EXPLODE = 0.35f
+
+        /** Reduce-motion keeps the mechanism visible but slow. */
+        const val REDUCED_SPEED = 0.35f
+    }
+}

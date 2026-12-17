@@ -1,0 +1,28 @@
+# Deploy: see README "Deploy the proxy". Secrets are never set here:
+#   wrangler secret put ANTHROPIC_API_KEY
+#   wrangler secret put TOKEN_SIGNING_KEY
+#   wrangler secret put EVAL_KEY          (optional; 24+ characters; lets scripts/eval.py skip the cache)
+name = "exploded-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+# Create with: wrangler kv namespace create EXPLODED_KV  (scripts/deploy_proxy.sh does this)
+[[kv_namespaces]]
+binding = "EXPLODED_KV"
+id = "set-by-scripts-deploy_proxy-sh"
+
+[vars]
+MODEL = "claude-sonnet-5-5"
+# Approximate daily threshold (KV is eventually consistent) in USD. Above it, /generate returns 503 generation_paused; cache hits still work.
+DAILY_USD_CAP = "5"
+# Set these to the published per-million-token prices of MODEL; used only for the spend estimate.
+INPUT_USD_PER_MTOK = "3"
+OUTPUT_USD_PER_MTOK = "15"
+GENERATIONS_PER_TOKEN_PER_DAY = "20"
+GENERATIONS_PER_IP_PER_DAY = "60"
+REQUESTS_PER_IP_PER_DAY = "300"
+REGISTRATIONS_PER_IP_PER_HOUR = "5"
+# Ask the part, what-if, rewrite and compare share one daily budget per install.
+AI_CALLS_PER_TOKEN_PER_DAY = "60"
+SHARES_PER_TOKEN_PER_DAY = "10"

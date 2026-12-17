@@ -1,0 +1,455 @@
+{
+ "schemaVersion": 1,
+ "id": "hard_drive",
+ "title": "Hard disk drive",
+ "prompt": "How does a hard drive store data?",
+ "summary": "Magnetic platters spin at thousands of RPM while a head flies nanometers above them on a cushion of air. A voice-coil motor swings the arm to the right track, and the head reads or flips tiny magnetic regions.",
+ "parts": [
+  {
+   "id": "base_casting",
+   "name": "Base casting",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.1,
+     0.012,
+     0.146
+    ]
+   },
+   "position": [
+    0.0,
+    -0.01,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Rigid aluminum frame that keeps every part aligned.",
+   "failureEffect": "Flex here throws the heads off track."
+  },
+  {
+   "id": "spindle_motor",
+   "name": "Spindle motor",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.012,
+    "height": 0.012
+   },
+   "position": [
+    0.0,
+    0.0,
+    -0.025
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.07,
+   "function": "Spins the platters at a constant speed, often 5,400 or 7,200 RPM.",
+   "failureEffect": "The platters can't spin; the drive is dead."
+  },
+  {
+   "id": "platter_1",
+   "name": "Platter 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0475,
+    "height": 0.0013
+   },
+   "position": [
+    0.0,
+    0.002,
+    -0.025
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.11,
+   "function": "Glass or aluminum disc coated with a magnetic layer that holds the bits.",
+   "failureEffect": "A scratch from a head crash destroys the data in that area."
+  },
+  {
+   "id": "platter_2",
+   "name": "Platter 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0475,
+    "height": 0.0013
+   },
+   "position": [
+    0.0,
+    0.008,
+    -0.025
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Glass or aluminum disc coated with a magnetic layer that holds the bits.",
+   "failureEffect": "A scratch from a head crash destroys the data in that area."
+  },
+  {
+   "id": "actuator_arm",
+   "name": "Actuator arm",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.008,
+     0.002,
+     0.06
+    ]
+   },
+   "position": [
+    0.035,
+    0.005,
+    0.03
+   ],
+   "rotationDeg": [
+    0,
+    -30,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.09,
+   "function": "Swings the heads across the platters to reach any track.",
+   "failureEffect": "Heads can't move: data is unreachable."
+  },
+  {
+   "id": "head",
+   "name": "Read/write head",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.003,
+     0.0012,
+     0.004
+    ]
+   },
+   "position": [
+    0.02,
+    0.0045,
+    0.004
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.03,
+   "function": "Flies on an air cushion and senses or flips the magnetic direction of each bit.",
+   "failureEffect": "If it touches the platter: a head crash.",
+   "parentId": "actuator_arm"
+  },
+  {
+   "id": "voice_coil",
+   "name": "Voice coil",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.02,
+     0.004,
+     0.015
+    ]
+   },
+   "position": [
+    0.05,
+    0.004,
+    0.06
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "A coil between strong magnets; current through it swings the arm precisely.",
+   "failureEffect": "The arm can't seek tracks."
+  },
+  {
+   "id": "magnet",
+   "name": "Voice coil magnet",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.025,
+     0.004,
+     0.02
+    ]
+   },
+   "position": [
+    0.05,
+    0.01,
+    0.062
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "Neodymium magnet that the voice coil pushes against.",
+   "failureEffect": "No force to move the arm."
+  },
+  {
+   "id": "pcb",
+   "name": "Controller board",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.095,
+     0.002,
+     0.1
+    ]
+   },
+   "position": [
+    0.0,
+    -0.02,
+    0.02
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.14,
+   "function": "Electronics that control the motors and turn magnetic signals into data.",
+   "failureEffect": "The drive doesn't respond."
+  },
+  {
+   "id": "lid",
+   "name": "Lid",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.1,
+     0.002,
+     0.146
+    ]
+   },
+   "position": [
+    0.0,
+    0.018,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.24,
+   "function": "Seals the drive so no dust gets between head and platter.",
+   "failureEffect": "A single dust speck can crash the head."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "spindle_motor"
+   ],
+   "caption": "Mount the spindle motor in the base."
+  },
+  {
+   "partIds": [
+    "platter_1",
+    "platter_2"
+   ],
+   "caption": "Stack the platters on the spindle."
+  },
+  {
+   "partIds": [
+    "actuator_arm",
+    "head"
+   ],
+   "caption": "Install the actuator arm with its heads parked."
+  },
+  {
+   "partIds": [
+    "voice_coil",
+    "magnet"
+   ],
+   "caption": "Add the voice coil and its magnet."
+  },
+  {
+   "partIds": [
+    "pcb",
+    "lid"
+   ],
+   "caption": "Seal the lid and attach the controller board."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What keeps the head from touching the spinning platter?",
+   "options": [
+    "A spring",
+    "A thin cushion of air dragged along by the platter",
+    "Magnets",
+    "Oil"
+   ],
+   "answerIndex": 1,
+   "explanation": "The head is shaped like a wing and flies on the air moving with the disc."
+  },
+  {
+   "question": "How are bits stored on a platter?",
+   "options": [
+    "As tiny holes",
+    "As the direction of magnetization of small regions",
+    "As charges in transistors",
+    "As light patterns"
+   ],
+   "answerIndex": 1,
+   "explanation": "The head reads and sets magnetic direction, which encodes ones and zeros."
+  },
+  {
+   "question": "What moves the actuator arm?",
+   "options": [
+    "A stepper motor",
+    "A voice coil between magnets",
+    "Air pressure",
+    "The spindle motor"
+   ],
+   "answerIndex": 1,
+   "explanation": "Like a loudspeaker, current in the coil makes a force that swings the arm."
+  }
+ ],
+ "realSizeMeters": 0.147,
+ "motion": {
+  "label": "Spin up",
+  "drivers": [
+   {
+    "partId": "platter_1",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 3,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "platter_2",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 3,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "spindle_motor",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 3,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "actuator_arm",
+    "kind": "swing",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.8,
+    "amplitudeDeg": 12,
+    "phaseDeg": 0,
+    "pivot": [
+     0.045,
+     0.005,
+     0.055
+    ]
+   },
+   {
+    "partId": "head",
+    "kind": "swing",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.8,
+    "amplitudeDeg": 12,
+    "phaseDeg": 0,
+    "pivot": [
+     0.045,
+     0.005,
+     0.055
+    ]
+   }
+  ]
+ }
+}

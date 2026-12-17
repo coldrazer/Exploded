@@ -1,0 +1,268 @@
+{
+ "schemaVersion": 1,
+ "id": "language_model",
+ "title": "Inside a language model",
+ "prompt": "How does an LLM predict a token?",
+ "summary": "Follow a toy example from words to scores. Each slice represents a stage of a decoder transformer. The numbers are illustrative.",
+ "parts": [
+  {
+   "id": "tokens",
+   "name": "Tokenization",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.042,
+     0.24,
+     0.22
+    ]
+   },
+   "position": [
+    -0.1175,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    -0.91532,
+    -0.40274,
+    0.0
+   ],
+   "explodeDistance": 0.34141,
+   "function": "The prompt \u201cThe cat sat on the\u201d becomes a sequence of token IDs. A token can be a word or just part of one.",
+   "failureEffect": "Using a different vocabulary changes the meaning of each ID."
+  },
+  {
+   "id": "embedding",
+   "name": "Embedding",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.042,
+     0.24,
+     0.22
+    ]
+   },
+   "position": [
+    -0.0705,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    -0.91532,
+    -0.40274,
+    0.0
+   ],
+   "explodeDistance": 0.20485,
+   "function": "Each ID looks up a row of learned numbers. This vector is the starting representation of a token.",
+   "failureEffect": "Without a learned mapping the ID alone carries little useful structure."
+  },
+  {
+   "id": "position",
+   "name": "Position",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.042,
+     0.24,
+     0.22
+    ]
+   },
+   "position": [
+    -0.0235,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.91532,
+    -0.40274,
+    0.0
+   ],
+   "explodeDistance": 0.06828,
+   "function": "Order matters. A position signal helps distinguish \u201ccat sat\u201d from \u201csat cat\u201d. Some models rotate attention queries and keys.",
+   "failureEffect": "The model loses an important cue about word order."
+  },
+  {
+   "id": "attention",
+   "name": "Causal attention",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.042,
+     0.24,
+     0.22
+    ]
+   },
+   "position": [
+    0.0235,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0.91532,
+    0.40274,
+    0.0
+   ],
+   "explodeDistance": 0.06828,
+   "function": "Each position weighs earlier tokens and itself. The last \u201cthe\u201d can draw on \u201ccat\u201d and \u201csat\u201d but cannot see the next token.",
+   "failureEffect": "Removing the causal mask leaks future answers during training."
+  },
+  {
+   "id": "network",
+   "name": "Feed-forward network",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.042,
+     0.24,
+     0.22
+    ]
+   },
+   "position": [
+    0.0705,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0.91532,
+    0.40274,
+    0.0
+   ],
+   "explodeDistance": 0.20485,
+   "function": "A small network transforms each position. Attention and feed-forward blocks repeat, with residual paths carrying information forward.",
+   "failureEffect": "The block loses a nonlinear way to combine features."
+  },
+  {
+   "id": "output",
+   "name": "Next-token scores",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.042,
+     0.24,
+     0.22
+    ]
+   },
+   "position": [
+    0.1175,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0.91532,
+    0.40274,
+    0.0
+   ],
+   "explodeDistance": 0.34141,
+   "function": "A projection scores the vocabulary. Softmax turns scores into probabilities. A decoder might pick \u201cmat\u201d, append it and repeat.",
+   "failureEffect": "With no output projection the hidden vector has no score for each candidate."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "tokens"
+   ],
+   "caption": "The prompt \u201cThe cat sat on the\u201d becomes a sequence of token IDs. A token can be a word or just part of one."
+  },
+  {
+   "partIds": [
+    "embedding"
+   ],
+   "caption": "Each ID looks up a row of learned numbers. This vector is the starting representation of a token."
+  },
+  {
+   "partIds": [
+    "position"
+   ],
+   "caption": "Order matters. A position signal helps distinguish \u201ccat sat\u201d from \u201csat cat\u201d. Some models rotate attention queries and keys."
+  },
+  {
+   "partIds": [
+    "attention"
+   ],
+   "caption": "Each position weighs earlier tokens and itself. The last \u201cthe\u201d can draw on \u201ccat\u201d and \u201csat\u201d but cannot see the next token."
+  },
+  {
+   "partIds": [
+    "network"
+   ],
+   "caption": "A small network transforms each position. Attention and feed-forward blocks repeat, with residual paths carrying information forward."
+  },
+  {
+   "partIds": [
+    "output"
+   ],
+   "caption": "A projection scores the vocabulary. Softmax turns scores into probabilities. A decoder might pick \u201cmat\u201d, append it and repeat."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What does tokenization produce?",
+   "options": [
+    "A picture",
+    "A list of IDs",
+    "New weights",
+    "A citation"
+   ],
+   "answerIndex": 1,
+   "explanation": "A tokenizer maps text pieces to vocabulary IDs."
+  },
+  {
+   "question": "Which tokens can causal attention read?",
+   "options": [
+    "Only the future",
+    "All future tokens",
+    "Earlier tokens and itself",
+    "None"
+   ],
+   "answerIndex": 2,
+   "explanation": "The mask blocks later positions."
+  },
+  {
+   "question": "What follows choosing \u201cmat\u201d?",
+   "options": [
+    "Append it and predict again",
+    "Erase the prompt",
+    "Retrain the model",
+    "Discard the vocabulary"
+   ],
+   "answerIndex": 0,
+   "explanation": "Generation reuses the expanded context."
+  }
+ ]
+}

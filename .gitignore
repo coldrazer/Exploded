@@ -1,0 +1,49 @@
+# Gradle
+.gradle/
+build/
+.kotlin/
+
+# Local configuration (SDK path, secrets)
+local.properties
+.env
+.env.*
+!.env.example
+proxy/.dev.vars
+proxy/.wrangler/
+
+# Node
+node_modules/
+
+# Eval reports (scripts/eval.py)
+eval_out/
+
+# OS / IDE
+*.log
+.DS_Store
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+output.json
+
+# Build outputs (release APKs are attached to GitHub Releases, never committed)
+*.apk
+*.aab
+
+# Signing material
+*.jks
+*.keystore
+keystore.properties
+
+# Databases and profiling
+*.db
+*.sqlite
+*.hprof
+google-services.json
+
+# Demo recordings
+recordings/
+
+__pycache__/
+*.pyc

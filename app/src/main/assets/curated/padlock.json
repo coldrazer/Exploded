@@ -1,0 +1,548 @@
+{
+ "schemaVersion": 1,
+ "id": "padlock",
+ "title": "Pin tumbler padlock",
+ "prompt": "How does a lock and key work?",
+ "summary": "Spring-loaded pin stacks cross the gap between the plug and the body. The right key lifts every split to the shear line so the plug can turn and the cam releases the shackle.",
+ "parts": [
+  {
+   "id": "body",
+   "name": "Lock body",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.18,
+     0.15,
+     0.075
+    ],
+    "cornerRadius": 0.012
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "Houses the pin chambers and the shackle locking bolt.",
+   "failureEffect": "An open body exposes the pins to picking."
+  },
+  {
+   "id": "shackle",
+   "name": "Shackle",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.075,
+    "innerRadius": 0.057
+   },
+   "position": [
+    0,
+    0.105,
+    0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.24,
+   "function": "Hardened loop held in the body by the locking bolt.",
+   "failureEffect": "A cut shackle defeats the lock regardless of the pins."
+  },
+  {
+   "id": "plug",
+   "name": "Plug",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.024,
+    "height": 0.075
+   },
+   "position": [
+    0,
+    -0.03,
+    0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.3,
+   "function": "The cylinder the key goes into; it can only turn when no pin crosses its edge.",
+   "failureEffect": "A worn plug lets pins bind and the key sticks."
+  },
+  {
+   "id": "key_pin_1",
+   "name": "Key pin 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0045,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    -0.018,
+    -0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.09,
+   "function": "Rides on the key; its length is matched to one cut of the right key.",
+   "failureEffect": "Wrong length and the matching key no longer opens the lock.",
+   "parentId": "plug"
+  },
+  {
+   "id": "driver_pin_1",
+   "name": "Driver pin 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0045,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    0.009,
+    -0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.18,
+   "function": "Sits above the key pin and blocks the shear line when the wrong key is in.",
+   "failureEffect": "A missing driver lets the plug turn with almost any key."
+  },
+  {
+   "id": "spring_1",
+   "name": "Pin spring 1",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0036,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    0.033,
+    -0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.27,
+   "function": "Pushes the pin stack down against the key.",
+   "failureEffect": "A weak spring leaves the pins loose and pickable."
+  },
+  {
+   "id": "key_pin_2",
+   "name": "Key pin 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0045,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    -0.018,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.09,
+   "function": "Rides on the key; its length is matched to one cut of the right key.",
+   "failureEffect": "Wrong length and the matching key no longer opens the lock.",
+   "parentId": "plug"
+  },
+  {
+   "id": "driver_pin_2",
+   "name": "Driver pin 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0045,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    0.009,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.18,
+   "function": "Sits above the key pin and blocks the shear line when the wrong key is in.",
+   "failureEffect": "A missing driver lets the plug turn with almost any key."
+  },
+  {
+   "id": "spring_2",
+   "name": "Pin spring 2",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0036,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    0.033,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.27,
+   "function": "Pushes the pin stack down against the key.",
+   "failureEffect": "A weak spring leaves the pins loose and pickable."
+  },
+  {
+   "id": "key_pin_3",
+   "name": "Key pin 3",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0045,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    -0.018,
+    0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.09,
+   "function": "Rides on the key; its length is matched to one cut of the right key.",
+   "failureEffect": "Wrong length and the matching key no longer opens the lock.",
+   "parentId": "plug"
+  },
+  {
+   "id": "driver_pin_3",
+   "name": "Driver pin 3",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0045,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    0.009,
+    0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.18,
+   "function": "Sits above the key pin and blocks the shear line when the wrong key is in.",
+   "failureEffect": "A missing driver lets the plug turn with almost any key."
+  },
+  {
+   "id": "spring_3",
+   "name": "Pin spring 3",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.0036,
+    "height": 0.018
+   },
+   "position": [
+    0,
+    0.033,
+    0.024
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.27,
+   "function": "Pushes the pin stack down against the key.",
+   "failureEffect": "A weak spring leaves the pins loose and pickable."
+  },
+  {
+   "id": "cam",
+   "name": "Cam",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.036,
+     0.012,
+     0.012
+    ]
+   },
+   "position": [
+    0,
+    -0.03,
+    -0.048
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.15,
+   "function": "Turns with the plug and pulls the locking bolt out of the shackle notch.",
+   "failureEffect": "The plug turns but the shackle stays locked.",
+   "parentId": "plug"
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "plug",
+    "cam"
+   ],
+   "caption": "Slide the plug into the body and fix the cam to its back."
+  },
+  {
+   "partIds": [
+    "key_pin_1",
+    "key_pin_2",
+    "key_pin_3"
+   ],
+   "caption": "Drop the key pins into the plug's holes."
+  },
+  {
+   "partIds": [
+    "driver_pin_1",
+    "driver_pin_2",
+    "driver_pin_3"
+   ],
+   "caption": "Driver pins go on top, crossing the shear line."
+  },
+  {
+   "partIds": [
+    "spring_1",
+    "spring_2",
+    "spring_3"
+   ],
+   "caption": "Springs press each stack down."
+  },
+  {
+   "partIds": [
+    "shackle"
+   ],
+   "caption": "Insert the shackle; the bolt catches its notch."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What is the shear line?",
+   "options": [
+    "The edge of the key",
+    "The gap between the plug and the body",
+    "The top of the springs",
+    "Where the shackle bends"
+   ],
+   "answerIndex": 1,
+   "explanation": "The plug can only rotate when every pin split lines up with this gap."
+  },
+  {
+   "question": "What does the correct key actually do?",
+   "options": [
+    "Pushes the springs out",
+    "Lifts each pin stack so its split sits exactly at the shear line",
+    "Unscrews the plug",
+    "Magnetizes the pins"
+   ],
+   "answerIndex": 1,
+   "explanation": "Each cut height matches one key pin length."
+  },
+  {
+   "question": "Why are there springs above the pins?",
+   "options": [
+    "To push pins back down so the wrong key leaves them blocking",
+    "To make noise",
+    "To hold the shackle",
+    "To turn the cam"
+   ],
+   "answerIndex": 0,
+   "explanation": "Springs reset the stacks so a driver pin always blocks the shear line without the right key."
+  }
+ ],
+ "realSizeMeters": 0.07,
+ "motion": {
+  "label": "Work the pins",
+  "drivers": [
+   {
+    "partId": "key_pin_1",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.0045,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "key_pin_2",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.0045,
+    "phaseDeg": 120
+   },
+   {
+    "partId": "key_pin_3",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.0045,
+    "phaseDeg": 240
+   },
+   {
+    "partId": "driver_pin_1",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.0045,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "driver_pin_2",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.0045,
+    "phaseDeg": 120
+   },
+   {
+    "partId": "driver_pin_3",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.0045,
+    "phaseDeg": 240
+   },
+   {
+    "partId": "shackle",
+    "kind": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.5,
+    "amplitude": 0.024,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

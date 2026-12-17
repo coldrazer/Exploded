@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
+ANTHROPIC_API_KEY=
+TOKEN_SIGNING_KEY=
+# Optional: lets scripts/eval.py skip the cache and per-install limits (24+ characters).
+EVAL_KEY=

@@ -1,0 +1,351 @@
+{
+ "schemaVersion": 1,
+ "id": "camera_lens",
+ "title": "Camera lens",
+ "prompt": "How does a camera lens work?",
+ "summary": "Groups of glass elements bend light to form a sharp image on the sensor. An iris of blades sets how much light gets through, and a motor shifts the focusing group to bring near or far subjects into focus.",
+ "parts": [
+  {
+   "id": "barrel",
+   "name": "Barrel",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.07,
+    "height": 0.16
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "Holds every element in exact alignment.",
+   "failureEffect": "Knocked out of line, elements give a soft or tilted image."
+  },
+  {
+   "id": "mount",
+   "name": "Bayonet mount",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.066,
+    "innerRadius": 0.05
+   },
+   "position": [
+    0,
+    0,
+    -0.09
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.12,
+   "function": "Locks the lens to the camera and carries its electrical contacts.",
+   "failureEffect": "A loose mount loses communication and focus."
+  },
+  {
+   "id": "rear_element",
+   "name": "Rear group",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.036,
+    "height": 0.012
+   },
+   "position": [
+    0,
+    0,
+    -0.06
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.26,
+   "function": "Final elements that project the image to fill the sensor.",
+   "failureEffect": "Smudges here soften the whole picture."
+  },
+  {
+   "id": "aperture",
+   "name": "Aperture blades",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.04,
+    "thickness": 0.004,
+    "teeth": 9,
+    "toothDepth": 0.008
+   },
+   "position": [
+    0,
+    0,
+    -0.01
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.2,
+   "function": "Overlapping blades open or close to control light and depth of field.",
+   "failureEffect": "Sticky blades give wrong exposures."
+  },
+  {
+   "id": "af_motor",
+   "name": "Focus motor",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.076,
+    "innerRadius": 0.066
+   },
+   "position": [
+    0,
+    0,
+    -0.04
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.2,
+   "function": "A ring-shaped motor that moves the focusing group quickly and quietly.",
+   "failureEffect": "Autofocus hunts or stops; you must focus by hand."
+  },
+  {
+   "id": "middle_group",
+   "name": "Focusing group",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.044,
+    "height": 0.02
+   },
+   "position": [
+    0,
+    0,
+    0.02
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.18,
+   "function": "Slides along the axis to change the focus distance.",
+   "failureEffect": "The lens can't focus at some distances."
+  },
+  {
+   "id": "focus_ring",
+   "name": "Focus ring",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.08,
+    "innerRadius": 0.068
+   },
+   "position": [
+    0,
+    0,
+    0.03
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "rubber",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.36,
+   "function": "Lets you move the focusing group by hand.",
+   "failureEffect": "Manual focus is lost."
+  },
+  {
+   "id": "front_element",
+   "name": "Front element",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.06,
+    "height": 0.016
+   },
+   "position": [
+    0,
+    0,
+    0.072
+   ],
+   "rotationDeg": [
+    90,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0,
+    0,
+    1
+   ],
+   "explodeDistance": 0.32,
+   "function": "Large first element that gathers light from the scene.",
+   "failureEffect": "A scratch causes flare and lost contrast."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "rear_element",
+    "mount"
+   ],
+   "caption": "Seat the rear group and screw on the mount."
+  },
+  {
+   "partIds": [
+    "aperture"
+   ],
+   "caption": "Install the iris in the middle of the barrel."
+  },
+  {
+   "partIds": [
+    "middle_group",
+    "af_motor"
+   ],
+   "caption": "Add the focusing group and its ring motor."
+  },
+  {
+   "partIds": [
+    "focus_ring",
+    "front_element"
+   ],
+   "caption": "Fit the focus ring and the front element."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What does closing the aperture do?",
+   "options": [
+    "Zooms in",
+    "Lets in less light and deepens the zone of sharp focus",
+    "Changes the color",
+    "Moves the sensor"
+   ],
+   "answerIndex": 1,
+   "explanation": "A smaller opening reduces light and increases depth of field."
+  },
+  {
+   "question": "Why do lenses use many glass elements instead of one?",
+   "options": [
+    "To weigh more",
+    "To cancel color fringing and distortions a single lens would cause",
+    "To block dust",
+    "To make zooming possible"
+   ],
+   "answerIndex": 1,
+   "explanation": "Combining elements of different shapes and glasses corrects optical errors."
+  },
+  {
+   "question": "What changes when the lens focuses?",
+   "options": [
+    "The aperture size",
+    "A group of elements moves along the axis",
+    "The mount rotates",
+    "The glass changes shape"
+   ],
+   "answerIndex": 1,
+   "explanation": "Moving the focusing group changes where the image comes to a point."
+  }
+ ],
+ "realSizeMeters": 0.09,
+ "motion": {
+  "label": "Focus",
+  "drivers": [
+   {
+    "partId": "middle_group",
+    "kind": "slide",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.5,
+    "amplitude": 0.012,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "af_motor",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "focus_ring",
+    "kind": "spin",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.5,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "aperture",
+    "kind": "swing",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "ratio": 0.5,
+    "amplitudeDeg": 40,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

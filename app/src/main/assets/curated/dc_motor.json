@@ -1,0 +1,412 @@
+{
+ "schemaVersion": 1,
+ "id": "dc_motor",
+ "title": "Brushed DC motor",
+ "prompt": "How does an electric motor work?",
+ "summary": "Current flows through coils on the spinning armature inside a magnetic field, which pushes the coils sideways. The commutator flips the current every half turn so the push always keeps the rotor turning.",
+ "parts": [
+  {
+   "id": "shaft",
+   "name": "Shaft",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.004,
+    "height": 0.16
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Carries the armature and delivers the turning force.",
+   "failureEffect": "A bent shaft rubs and vibrates."
+  },
+  {
+   "id": "armature",
+   "name": "Armature",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.025,
+    "thickness": 0.05,
+    "teeth": 12,
+    "toothDepth": 0.006
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.0,
+   "function": "Laminated iron core wound with copper coils that become electromagnets.",
+   "failureEffect": "A burnt winding leaves a dead spot and the motor may not start."
+  },
+  {
+   "id": "commutator",
+   "name": "Commutator",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.01,
+    "height": 0.015
+   },
+   "position": [
+    0.04,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.05,
+   "function": "Split copper ring that reverses current in each coil every half turn.",
+   "failureEffect": "Without reversal the rotor rocks back and forth instead of spinning."
+  },
+  {
+   "id": "magnet_top",
+   "name": "Top magnet",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.06,
+     0.008,
+     0.04
+    ]
+   },
+   "position": [
+    0.0,
+    0.032,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Permanent ferrite magnet that supplies the steady magnetic field.",
+   "failureEffect": "Weak magnets mean weak torque and high current."
+  },
+  {
+   "id": "brush_top",
+   "name": "Top brush",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.006,
+     0.008,
+     0.006
+    ]
+   },
+   "position": [
+    0.04,
+    0.016,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.15,
+   "function": "Carbon block that slides on the commutator to feed in current.",
+   "failureEffect": "Worn-out brushes lose contact and the motor stops."
+  },
+  {
+   "id": "magnet_bottom",
+   "name": "Bottom magnet",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.06,
+     0.008,
+     0.04
+    ]
+   },
+   "position": [
+    0.0,
+    -0.032,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Permanent ferrite magnet that supplies the steady magnetic field.",
+   "failureEffect": "Weak magnets mean weak torque and high current."
+  },
+  {
+   "id": "brush_bottom",
+   "name": "Bottom brush",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.006,
+     0.008,
+     0.006
+    ]
+   },
+   "position": [
+    0.04,
+    -0.016,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.15,
+   "function": "Carbon block that slides on the commutator to feed in current.",
+   "failureEffect": "Worn-out brushes lose contact and the motor stops."
+  },
+  {
+   "id": "bearing_front",
+   "name": "Front bearing",
+   "primitive": "torus",
+   "params": {
+    "outerRadius": 0.008,
+    "innerRadius": 0.004
+   },
+   "position": [
+    -0.052,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    -1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.1,
+   "function": "Supports the shaft with low friction.",
+   "failureEffect": "Noise, heat and a wobbling shaft."
+  },
+  {
+   "id": "housing",
+   "name": "Housing",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.04,
+    "height": 0.1
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0,
+    0,
+    -1
+   ],
+   "explodeDistance": 0.2,
+   "function": "Steel can that holds the magnets and completes their magnetic circuit.",
+   "failureEffect": "The field weakens and torque drops."
+  },
+  {
+   "id": "end_cap",
+   "name": "End cap",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.04,
+    "height": 0.008
+   },
+   "position": [
+    0.056,
+    0.0,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    90
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.16,
+   "function": "Holds the brushes and rear bearing.",
+   "failureEffect": "Brushes lose pressure on the commutator."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "commutator"
+   ],
+   "caption": "Press the commutator onto the armature's shaft."
+  },
+  {
+   "partIds": [
+    "bearing_front"
+   ],
+   "caption": "Fit the front bearing."
+  },
+  {
+   "partIds": [
+    "magnet_top",
+    "magnet_bottom"
+   ],
+   "caption": "Glue the two magnets inside the housing."
+  },
+  {
+   "partIds": [
+    "housing"
+   ],
+   "caption": "Slide the armature into the housing between the magnets."
+  },
+  {
+   "partIds": [
+    "brush_top",
+    "brush_bottom",
+    "end_cap"
+   ],
+   "caption": "Close the end cap with the brushes pressing on the commutator."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why does the commutator matter?",
+   "options": [
+    "It cools the motor",
+    "It reverses coil current every half turn so the torque keeps the same direction",
+    "It stores energy",
+    "It holds the magnets"
+   ],
+   "answerIndex": 1,
+   "explanation": "Without it the rotor would stop at the point of balance."
+  },
+  {
+   "question": "What pushes the coils around?",
+   "options": [
+    "Air pressure",
+    "The force on current-carrying wire in a magnetic field",
+    "Friction from the brushes",
+    "Gravity"
+   ],
+   "answerIndex": 1,
+   "explanation": "Current in a magnetic field feels a sideways force."
+  },
+  {
+   "question": "Which part wears out first in a brushed motor?",
+   "options": [
+    "The magnets",
+    "The housing",
+    "The carbon brushes",
+    "The shaft"
+   ],
+   "answerIndex": 2,
+   "explanation": "Brushes slide on the spinning commutator and slowly wear away."
+  }
+ ],
+ "realSizeMeters": 0.06,
+ "motion": {
+  "label": "Power on",
+  "drivers": [
+   {
+    "partId": "armature",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "commutator",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "shaft",
+    "kind": "spin",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "ratio": 1,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

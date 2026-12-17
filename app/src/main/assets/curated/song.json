@@ -1,0 +1,194 @@
+{
+ "schemaVersion": 1,
+ "id": "song",
+ "title": "Afterglow",
+ "prompt": "How is a song layered?",
+ "summary": "An original four-bar loop at 96 BPM. Each row is one instrument. Read the 16 steps from left to right. Play the mix and select a row to hear it alone.",
+ "parts": [
+  {
+   "id": "kick",
+   "name": "Kick drum",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.66,
+     0.06,
+     0.08
+    ]
+   },
+   "position": [
+    0.0,
+    0.1005,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "explodeDistance": 0.186,
+   "function": "Four deep hits anchor the quarter notes. Each hit starts high and quickly drops in pitch.",
+   "failureEffect": "Without the kick the downbeats lose their weight."
+  },
+  {
+   "id": "hat",
+   "name": "Hi-hat",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.66,
+     0.06,
+     0.08
+    ]
+   },
+   "position": [
+    0.0,
+    0.0335,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "explodeDistance": 0.062,
+   "function": "Short bursts of filtered noise fall halfway between the kicks, on the offbeats.",
+   "failureEffect": "The groove loses its bright offbeat pulse."
+  },
+  {
+   "id": "bass",
+   "name": "Bass line",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.66,
+     0.06,
+     0.08
+    ]
+   },
+   "position": [
+    0.0,
+    -0.0335,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "explodeDistance": 0.062,
+   "function": "Six low notes per bar follow the roots and fifths. Some land between the drum hits.",
+   "failureEffect": "The harmony loses its low foundation."
+  },
+  {
+   "id": "lead",
+   "name": "Lead melody",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.66,
+     0.06,
+     0.08
+    ]
+   },
+   "position": [
+    0.0,
+    -0.1005,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "explodeDistance": 0.186,
+   "function": "Five plucked notes per bar trace a melody over the bass. Listen for the change over four bars.",
+   "failureEffect": "The rhythm continues but the main tune disappears."
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "kick"
+   ],
+   "caption": "Four deep hits anchor the quarter notes. Each hit starts high and quickly drops in pitch."
+  },
+  {
+   "partIds": [
+    "hat"
+   ],
+   "caption": "Short bursts of filtered noise fall halfway between the kicks, on the offbeats."
+  },
+  {
+   "partIds": [
+    "bass"
+   ],
+   "caption": "Six low notes per bar follow the roots and fifths. Some land between the drum hits."
+  },
+  {
+   "partIds": [
+    "lead"
+   ],
+   "caption": "Five plucked notes per bar trace a melody over the bass. Listen for the change over four bars."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "How many beats are in this bar?",
+   "options": [
+    "Three",
+    "Four",
+    "Five",
+    "Six"
+   ],
+   "answerIndex": 1,
+   "explanation": "The four kicks mark four beats."
+  },
+  {
+   "question": "What plays on the offbeats?",
+   "options": [
+    "Kick",
+    "A voice",
+    "Hi-hat",
+    "Silence"
+   ],
+   "answerIndex": 2,
+   "explanation": "Each hat lands halfway between two beats."
+  },
+  {
+   "question": "What provides the low pitched notes?",
+   "options": [
+    "Bass",
+    "Lead",
+    "Hi-hat",
+    "Noise"
+   ],
+   "answerIndex": 0,
+   "explanation": "The bass follows the harmony."
+  }
+ ]
+}

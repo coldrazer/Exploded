@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Toolchain and library versions are pinned to the PICO Spatial SDK 6.2.x compatibility table
+         (pico-cli project create). Upgrading is a deliberate SDK migration, not a lint fix. -->
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- LaunchActivity must extend the SDK's SpatialLaunchActivity (PICO entry contract). -->
+    <issue id="CustomSplashScreen" severity="ignore" />
+    <!-- PICO OS reads the 3D launcher icon layers from res/drawable (template layout). -->
+    <issue id="IconLocation" severity="ignore" />
+</lint>

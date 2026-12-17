@@ -1,0 +1,385 @@
+{
+ "schemaVersion": 1,
+ "id": "ballpoint_pen",
+ "title": "Click ballpoint pen",
+ "prompt": "How does a click pen work?",
+ "summary": "A tiny ball in the refill tip rolls ink onto the paper. Each click turns a cam a fraction of a turn, which alternately latches the refill out and releases it back in against a spring.",
+ "parts": [
+  {
+   "id": "barrel_lower",
+   "name": "Lower barrel",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.012,
+    "height": 0.14
+   },
+   "position": [
+    0,
+    -0.08,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0,
+   "function": "The grip half of the body; it guides the refill.",
+   "failureEffect": "Without it the refill has nothing to push against."
+  },
+  {
+   "id": "nose_cone",
+   "name": "Nose cone",
+   "primitive": "cone",
+   "params": {
+    "radius": 0.012,
+    "height": 0.03
+   },
+   "position": [
+    0,
+    -0.166,
+    0
+   ],
+   "rotationDeg": [
+    180,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "Narrows to center the refill tip.",
+   "failureEffect": "The tip wobbles and the line gets uneven."
+  },
+  {
+   "id": "refill",
+   "name": "Ink refill",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.005,
+    "height": 0.22
+   },
+   "position": [
+    0,
+    -0.02,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.08,
+   "function": "A tube of thick, oil-based ink that feeds the ball by gravity and capillary action.",
+   "failureEffect": "Empty or dried ink and the ball rolls dry."
+  },
+  {
+   "id": "ball",
+   "name": "Tungsten carbide ball",
+   "primitive": "sphere",
+   "params": {
+    "radius": 0.0024
+   },
+   "position": [
+    0,
+    -0.132,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0,
+    -1,
+    0
+   ],
+   "explodeDistance": 0.04,
+   "function": "Rolls across the paper, picking up ink on its back and laying it down in front.",
+   "failureEffect": "A lost or jammed ball means no ink or a blot.",
+   "parentId": "refill"
+  },
+  {
+   "id": "spring",
+   "name": "Return spring",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.008,
+    "height": 0.04
+   },
+   "position": [
+    0,
+    -0.11,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.18,
+   "function": "Pushes the refill back inside when the latch releases.",
+   "failureEffect": "The tip stays out and marks your pocket."
+  },
+  {
+   "id": "cam",
+   "name": "Rotating cam",
+   "primitive": "gear",
+   "params": {
+    "radius": 0.008,
+    "thickness": 0.016,
+    "teeth": 8,
+    "toothDepth": 0.0024
+   },
+   "position": [
+    0,
+    0.094,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Turns a step with each click so it alternately catches on a ledge or drops into a slot.",
+   "failureEffect": "Worn cam teeth stop latching and the tip won't stay out."
+  },
+  {
+   "id": "barrel_upper",
+   "name": "Upper barrel",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.013,
+    "height": 0.12
+   },
+   "position": [
+    0,
+    0.06,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.12,
+   "function": "Holds the click mechanism and the ledges the cam locks against.",
+   "failureEffect": "The mechanism has no ledges to latch on."
+  },
+  {
+   "id": "clicker",
+   "name": "Plunger",
+   "primitive": "cylinder",
+   "params": {
+    "radius": 0.008,
+    "height": 0.05
+   },
+   "position": [
+    0,
+    0.14,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "plastic",
+   "explodeAxis": [
+    0,
+    1,
+    0
+   ],
+   "explodeDistance": 0.2,
+   "function": "The button you press; it pushes the cam down and rotates it.",
+   "failureEffect": "No way to extend the tip."
+  },
+  {
+   "id": "clip",
+   "name": "Pocket clip",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.004,
+     0.09,
+     0.008
+    ]
+   },
+   "position": [
+    0.016,
+    0.07,
+    0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "metal",
+   "explodeAxis": [
+    1,
+    0,
+    0
+   ],
+   "explodeDistance": 0.06,
+   "function": "Spring steel that grips a pocket edge.",
+   "failureEffect": "The pen falls out of your pocket.",
+   "parentId": "barrel_upper"
+  }
+ ],
+ "steps": [
+  {
+   "partIds": [
+    "refill",
+    "ball"
+   ],
+   "caption": "The refill, with its ball tip, drops into the lower barrel."
+  },
+  {
+   "partIds": [
+    "spring"
+   ],
+   "caption": "The spring slides over the refill tip."
+  },
+  {
+   "partIds": [
+    "cam",
+    "clicker"
+   ],
+   "caption": "The cam and plunger stack on top of the refill."
+  },
+  {
+   "partIds": [
+    "barrel_upper",
+    "clip",
+    "nose_cone"
+   ],
+   "caption": "Screw the barrel halves together and add the clip and nose."
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why doesn't the ink just pour out of the tip?",
+   "options": [
+    "The ball and thick ink seal the opening",
+    "A valve closes",
+    "The spring blocks it",
+    "The clip holds it"
+   ],
+   "answerIndex": 0,
+   "explanation": "The ball fits its socket tightly and the viscous ink only flows when the ball rolls."
+  },
+  {
+   "question": "How does one click extend the tip and the next retract it?",
+   "options": [
+    "Two separate springs",
+    "A cam rotates and alternately latches and releases",
+    "Magnets",
+    "Air pressure"
+   ],
+   "answerIndex": 1,
+   "explanation": "Each press turns the cam; one position catches a ledge, the next drops into a slot."
+  },
+  {
+   "question": "What brings the tip back inside the barrel?",
+   "options": [
+    "Gravity",
+    "The return spring",
+    "The clip",
+    "The ink"
+   ],
+   "answerIndex": 1,
+   "explanation": "When the cam releases, the spring pushes the refill back up."
+  }
+ ],
+ "realSizeMeters": 0.14,
+ "motion": {
+  "label": "Click",
+  "drivers": [
+   {
+    "partId": "clicker",
+    "kind": "slide",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.008,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "refill",
+    "kind": "slide",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.008,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "ball",
+    "kind": "slide",
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "ratio": 1,
+    "amplitude": 0.008,
+    "phaseDeg": 0
+   },
+   {
+    "partId": "cam",
+    "kind": "spin",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "ratio": 0.25,
+    "phaseDeg": 0
+   }
+  ]
+ }
+}

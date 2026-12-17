@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/exploded/schema/scenespec.v1.json",
+  "title": "SceneSpec v1",
+  "description": "A mechanical object described as parametric primitives, an assembly order and a short quiz. All lengths are meters in model space (+Y up, +Z toward the viewer). Rotations are degrees, applied X then Y then Z. v1.1 adds optional realSizeMeters, motion and tour; v1.0 documents stay valid.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "prompt",
+    "summary",
+    "parts",
+    "steps",
+    "quiz"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "quiz": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/quizItem"
+      }
+    },
+    "realSizeMeters": {
+      "type": "number",
+      "minimum": 0.005,
+      "maximum": 500,
+      "description": "Largest dimension of the real object, meters. Enables the real-size view."
+    },
+    "motion": {
+      "$ref": "#/$defs/motion"
+    },
+    "tour": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/tourStop"
+      },
+      "description": "Optional narrated tour; the app builds one from the steps when absent."
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "primitive",
+        "params",
+        "position",
+        "colorToken",
+        "explodeAxis",
+        "explodeDistance",
+        "function",
+        "failureEffect"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "primitive": {
+          "enum": [
+            "box",
+            "cylinder",
+            "cone",
+            "sphere",
+            "torus",
+            "capsule",
+            "gear"
+          ]
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3",
+          "description": "Assembled center in model space, meters, each component within [-1, 1]."
+        },
+        "rotationDeg": {
+          "$ref": "#/$defs/vec3",
+          "description": "Degrees, applied about X, then Y, then Z. Cylinders, cones, capsules and gears are built along +Y."
+        },
+        "colorToken": {
+          "enum": [
+            "metal",
+            "darkMetal",
+            "brass",
+            "copper",
+            "rubber",
+            "plastic",
+            "glass",
+            "ceramic",
+            "accent"
+          ]
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "If set, this part also moves with that part when exploding."
+        },
+        "explodeAxis": {
+          "$ref": "#/$defs/vec3",
+          "description": "Direction the part travels when exploded, model space. Normalized by the app."
+        },
+        "explodeDistance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "function": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "failureEffect": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        }
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "box: size, cornerRadius? | cylinder, cone, capsule: radius, height | sphere: radius | torus: outerRadius, innerRadius | gear: radius, thickness, teeth, toothDepth",
+      "properties": {
+        "size": {
+          "$ref": "#/$defs/vec3"
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "outerRadius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "innerRadius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "teeth": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 40
+        },
+        "toothDepth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partIds",
+        "caption"
+      ],
+      "properties": {
+        "partIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "quizItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "options",
+        "answerIndex",
+        "explanation"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "options": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "answerIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "drivers"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Button text, e.g. 'Run engine'."
+        },
+        "drivers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": {
+            "$ref": "#/$defs/driver"
+          }
+        }
+      }
+    },
+    "driver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partId",
+        "kind",
+        "axis",
+        "ratio"
+      ],
+      "description": "spin: turn about the part's own center | orbit: turn about pivot (position and orientation) | swing: rock back and forth by amplitudeDeg about pivot (or own center) | slide: oscillate along axis by amplitude. At most 2 drivers per part, applied in order.",
+      "properties": {
+        "partId": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "spin",
+            "orbit",
+            "swing",
+            "slide"
+          ]
+        },
+        "axis": {
+          "$ref": "#/$defs/vec3",
+          "description": "Model-space axis (rotation axis for spin/orbit, direction for slide)."
+        },
+        "pivot": {
+          "$ref": "#/$defs/vec3",
+          "description": "Rotation center in model space; required for orbit, optional for swing."
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": 20,
+          "description": "Turns (spin, orbit) or oscillations (swing, slide) per input cycle. Use real gear ratios."
+        },
+        "amplitude": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Slide travel in meters; required for slide."
+        },
+        "phaseDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "amplitudeDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180,
+          "description": "Swing half-angle in degrees; required for swing."
+        }
+      }
+    },
+    "tourStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "stepIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 11
+        },
+        "partIds": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string"
+          }
+        },
+        "explode": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

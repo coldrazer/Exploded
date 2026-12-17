@@ -1,0 +1,522 @@
+package com.lennie.exploded.state
+
+import android.util.Log
+import com.lennie.exploded.data.AiService
+import com.lennie.exploded.data.GenerateResult
+import com.lennie.exploded.data.Generator
+import com.lennie.exploded.data.LearningStore
+import com.lennie.exploded.data.LoadResult
+import com.lennie.exploded.data.LoadedModel
+import com.lennie.exploded.data.ModelStore
+import com.lennie.exploded.data.TextStore
+import com.lennie.exploded.data.db.ModelSource
+import com.lennie.exploded.domain.ColorToken
+import com.lennie.exploded.domain.Diagnosis
+import com.lennie.exploded.domain.FaultLab
+import com.lennie.exploded.domain.GeometryLint
+import com.lennie.exploded.domain.PoseEngine
+import com.lennie.exploded.domain.PromptRules
+import com.lennie.exploded.domain.QuizScoring
+import com.lennie.exploded.domain.RepairPhase
+import com.lennie.exploded.domain.StreamPreview
+import com.lennie.exploded.domain.ViewMode
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/**
+ * Single source of UI state. Every user action is a method here or on one of the feature
+ * controllers it owns; Compose only renders [state]. No Android UI imports, so it is unit tested
+ * with fakes (ExplodedStoreTest, AddOnStoreTest).
+ */
+class ExplodedStore(
+    private val scope: CoroutineScope,
+    private val models: ModelStore,
+    private val generator: Generator,
+    ai: AiService,
+    textStore: TextStore,
+    learning: LearningStore,
+    narrator: Narrator,
+    private val prefs: Preferences,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val undoWindowMs: Long = 5_000L,
+    private val newKey: () -> String = { UUID.randomUUID().toString() },
+) {
+    private val _state = MutableStateFlow(
+        UiState(
+            solved = prefs.solved,
+            generationConfigured = generator.configured,
+            showOnboarding = !prefs.onboardingSeen,
+            muted = prefs.muted,
+            reducedMotion = prefs.reducedMotion,
+            texts = TextState(depth = prefs.depth, language = prefs.language),
+            a11y = A11y(colorblind = prefs.colorblind, textScale = prefs.textScale, captions = prefs.captions),
+            view = ViewOptions(labels = prefs.labels),
+        ),
+    )
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    private val _sounds =
+        MutableSharedFlow<SoundEvent>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val sounds: SharedFlow<SoundEvent> = _sounds.asSharedFlow()
+
+    private var modelJob: Job? = null
+    private var quizJob: Job? = null
+    private var libraryJob: Job? = null
+    private var generationJob: Job? = null
+    private val deleteJobs = HashMap<String, Job>()
+    private var toastSeq = 0L
+
+    private val host = object : StoreHost {
+        override val scope: CoroutineScope get() = this@ExplodedStore.scope
+        override val current: UiState get() = _state.value
+        override fun update(f: (UiState) -> UiState) = _state.update(f)
+        override fun sound(kind: SoundKind, material: ColorToken?) {
+            _sounds.tryEmit(SoundEvent(kind, material))
+        }
+        override fun now(): Long = clock()
+        override fun toast(message: String) = _state.update { it.copy(toast = Toast(++toastSeq, message)) }
+        override fun open(model: LoadedModel) = show(model)
+    }
+
+    val parts = PartAiController(host, ai)
+    val texts = TextController(host, ai, textStore, prefs)
+    val learn = LearnController(host, learning, models)
+    val challenge = ChallengeController(host, learning, learn)
+    val tour = TourController(host, narrator, learn)
+    val remix = RemixController(host, ai, models)
+    val share = ShareController(host, ai, models)
+    val compare = CompareController(host, ai, models)
+    val view = ViewController(host, prefs)
+
+    fun start() {
+        libraryJob?.cancel()
+        libraryJob = scope.launch {
+            try {
+                models.library().collect { rows ->
+                    _state.update { it.copy(library = rows, libraryLoaded = true, libraryError = null) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: RuntimeException) {
+                // SQLiteException and friends: show a Retry instead of crashing.
+                Log.e(TAG, "library query failed", e)
+                _state.update { it.copy(libraryLoaded = true, libraryError = "Couldn't read the Library.") }
+            }
+        }
+        openModel(DEFAULT_MODEL_ID)
+        learn.refresh()
+    }
+
+    // ---- models ----
+
+    fun openModel(id: String) = loadModel(id, false)
+
+    fun startCase(id: String) {
+        if (FaultLab.forModel(id) == null) return
+        dismissOnboarding()
+        loadModel(id, true)
+    }
+
+    private fun loadModel(id: String, diagnosing: Boolean) {
+        modelJob?.cancel()
+        generationJob?.cancel()
+        remix.cancel()
+        share.cancelOpen()
+        _state.update { it.copy(generation = Generation.Idle, streamPreview = null) }
+        _state.update { it.copy(loadingModelId = id, modelError = null) }
+        modelJob = scope.launch {
+            when (val r = models.load(id)) {
+                is LoadResult.Ok -> {
+                    models.touch(id)
+                    show(r.model, diagnosing)
+                }
+                LoadResult.Missing -> _state.update {
+                    it.copy(loadingModelId = null, modelError = "That model is no longer in your Library.")
+                }
+                is LoadResult.NeedsRegeneration -> _state.update {
+                    it.copy(
+                        loadingModelId = null,
+                        modelError = "\"${r.title}\" was saved in an older format. Ask for it again to rebuild it.",
+                        prompt = r.title,
+                        panel = SidePanel.BUILD,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun show(model: LoadedModel, diagnosing: Boolean = false) {
+        quizJob?.cancel()
+        val fault = FaultLab.forModel(model.id)?.takeIf { diagnosing && model.source == ModelSource.CURATED }
+        tour.stop()
+        _state.update {
+            it.copy(
+                model = model,
+                diagnosis = fault?.let { case -> Diagnosis(case) },
+                panel = if (fault != null || it.panel == SidePanel.LEARN) SidePanel.LAB else it.panel,
+                shownSpec = model.spec,
+                quality = GeometryLint.check(model.spec),
+                loadingModelId = null,
+                modelError = null,
+                mode = ViewMode.Free(DEFAULT_EXPLODE),
+                explode = DEFAULT_EXPLODE,
+                animate = true,
+                selectedPartId = null,
+                highlight = emptySet(),
+                quiz = null,
+                challenge = null,
+                tour = null,
+                streamPreview = null,
+                learn = it.learn.copy(badges = emptySet(), bestChallenge = null),
+            )
+        }
+        view.resetForModel()
+        if (fault != null) {
+            _state.update {
+                it.copy(view = it.view.copy(motionOn = !it.reducedMotion, labels = false, tabletop = Tabletop.OFF))
+            }
+        } else {
+            _state.update { it.copy(view = it.view.copy(labels = prefs.labels)) }
+        }
+        parts.reset()
+        share.reset()
+        compare.clear()
+        texts.reload()
+        learn.onModelShown(model)
+        _sounds.tryEmit(SoundEvent(SoundKind.ASSEMBLED))
+    }
+
+    fun revealClue() = _state.update { it.copy(diagnosis = it.diagnosis?.copy(clueVisible = true)) }
+
+    fun testPart() {
+        val s = _state.value
+        val lab = s.diagnosis ?: return
+        val id = s.selectedPartId ?: return
+        if (lab.phase != RepairPhase.INSPECT || id in lab.ruledOut) return
+        val next = lab.test(id)
+        val found = next.phase == RepairPhase.LOCATED
+        _state.update { it.copy(diagnosis = next) }
+        host.sound(if (found) SoundKind.PLACE else SoundKind.WRONG)
+    }
+
+    fun repair() {
+        val lab = _state.value.diagnosis ?: return
+        if (lab.phase != RepairPhase.LOCATED) return
+        prefs.solved = _state.value.solved + lab.fault.modelId
+        _state.update {
+            it.copy(
+                diagnosis = lab.restore(),
+                solved = prefs.solved,
+                selectedPartId = null,
+                highlight = emptySet(),
+                explode = 0f,
+                mode = ViewMode.Free(0f),
+                animate = true,
+                view = it.view.copy(motionOn = !it.reducedMotion, pulls = emptyMap(), pullMode = false, labels = false),
+            )
+        }
+        host.sound(SoundKind.SUCCESS)
+    }
+
+    fun exitCase() {
+        modelJob?.cancel()
+        _state.update {
+            it.copy(
+                diagnosis = null,
+                selectedPartId = null,
+                loadingModelId = null,
+                panel = SidePanel.LAB,
+                mode = ViewMode.Free(DEFAULT_EXPLODE),
+                explode = DEFAULT_EXPLODE,
+                view = it.view.copy(motionOn = false, labels = prefs.labels, pulls = emptyMap(), pullMode = false),
+                animate = true,
+            )
+        }
+    }
+
+    // ---- explode and steps ----
+
+    fun setExplode(value: Float) {
+        if (challenge.active) return
+        if (_state.value.tour != null) tour.stop()
+        val f = PoseEngine.sanitizeFraction(value)
+        _state.update { it.copy(explode = f, mode = ViewMode.Free(f), animate = false) }
+    }
+
+    fun snap(fraction: Float) {
+        setExplode(fraction)
+        _state.update { it.copy(animate = true, view = it.view.copy(pulls = emptyMap())) }
+    }
+
+    fun enterSteps() {
+        val model = _state.value.model ?: return
+        if (model.spec.steps.isEmpty() || challenge.active) return
+        tour.stop()
+        parts.reset()
+        _state.update {
+            it.copy(
+                mode = ViewMode.Step(0),
+                animate = true,
+                selectedPartId = null,
+                view = it.view.copy(pulls = emptyMap()),
+            )
+        }
+        _sounds.tryEmit(SoundEvent(SoundKind.STEP))
+    }
+
+    fun nextStep() = moveStep(+1)
+    fun previousStep() = moveStep(-1)
+
+    private fun moveStep(delta: Int) {
+        val s = _state.value
+        val model = s.model ?: return
+        val current = s.stepIndex ?: return
+        val next = PoseEngine.clampStep(model.spec, current + delta)
+        if (next == current) return
+        _state.update { it.copy(mode = ViewMode.Step(next), animate = true) }
+        _sounds.tryEmit(SoundEvent(SoundKind.STEP))
+    }
+
+    fun exitSteps() {
+        _state.update { it.copy(mode = ViewMode.Free(it.explode), animate = true) }
+    }
+
+    // ---- selection ----
+
+    fun selectPart(partId: String?) {
+        val s = _state.value
+        val model = s.model ?: return
+        val part = partId?.let { id -> model.spec.parts.firstOrNull { it.id == id } }
+        if (s.diagnosis != null && s.diagnosis.phase != RepairPhase.INSPECT) return
+        if (challenge.active) {
+            if (part != null) challenge.select(part.id)
+            return
+        }
+        if (s.tour?.playing == true && part != null) tour.pause()
+        val next = if (s.selectedPartId == part?.id) null else part?.id
+        if (next != s.selectedPartId) parts.reset()
+        _state.update {
+            it.copy(selectedPartId = next, panel = if (next != null) SidePanel.LAB else it.panel)
+        }
+        if (part != null) _sounds.tryEmit(SoundEvent(SoundKind.SELECT, part.colorToken))
+    }
+
+    fun clearSelection() {
+        if (_state.value.selectedPartId == null) return
+        parts.reset()
+        _state.update { it.copy(selectedPartId = null) }
+    }
+
+    // ---- generation ----
+
+    fun setPrompt(text: String) = _state.update { it.copy(prompt = text.take(PROMPT_INPUT_CAP), promptError = null) }
+
+    fun submitPrompt() {
+        val s = _state.value
+        if (s.generation is Generation.Running) return // double-submit guard
+        when (val check = PromptRules.check(s.prompt)) {
+            is PromptRules.Check.Rejected -> _state.update { it.copy(promptError = check.message) }
+            is PromptRules.Check.Ok -> runGeneration(s.prompt.trim(), newKey())
+        }
+    }
+
+    fun retryGeneration() {
+        val failed = _state.value.generation as? Generation.Failed ?: return
+        runGeneration(failed.prompt, failed.key)
+    }
+
+    fun dismissGenerationError() = _state.update { it.copy(generation = Generation.Idle) }
+
+    private fun runGeneration(prompt: String, key: String) {
+        generationJob?.cancel()
+        modelJob?.cancel()
+        _state.update {
+            it.copy(
+                loadingModelId = null,
+                generation = Generation.Running(prompt, key, clock()),
+                promptError = null,
+                streamPreview = null,
+            )
+        }
+        generationJob = scope.launch {
+            // Asked before? Open the saved copy, no network needed.
+            models.findByPrompt(prompt)?.let { saved ->
+                models.touch(saved.id)
+                _state.update { it.copy(generation = Generation.Idle, prompt = "") }
+                show(saved)
+                return@launch
+            }
+            // Parts arrive on a network thread; the update is atomic and only applies to this run.
+            val result = generator.generateStreaming(prompt, key) { part ->
+                _state.update { s ->
+                    val running = s.generation as? Generation.Running
+                    if (running == null || running.key != key) {
+                        s
+                    } else {
+                        val streamed = running.streamed + part
+                        s.copy(
+                            generation = running.copy(streamed = streamed),
+                            streamPreview = StreamPreview.spec(prompt, streamed),
+                        )
+                    }
+                }
+            }
+            val failure: Pair<String, Boolean>? = when (result) {
+                is GenerateResult.Ok -> {
+                    val saved = models.saveGenerated(result.spec, prompt)
+                    _state.update { it.copy(generation = Generation.Idle, prompt = "") }
+                    show(saved)
+                    null
+                }
+                is GenerateResult.Refused -> result.message to false
+                is GenerateResult.InvalidPrompt -> result.message to false
+                is GenerateResult.RateLimited -> result.message to false
+                is GenerateResult.Paused -> result.message to false
+                is GenerateResult.Failed -> result.message to true
+                GenerateResult.Offline -> "You're offline. Library models still work; try again when connected." to true
+                GenerateResult.NotConfigured ->
+                    "New models aren't set up in this build. All 24 Library models work offline." to false
+            }
+            if (failure != null) {
+                _state.update {
+                    val failed = Generation.Failed(prompt, key, failure.first, failure.second)
+                    it.copy(generation = failed, streamPreview = null)
+                }
+            }
+        }
+    }
+
+    // ---- delete with undo ----
+
+    fun deleteModel(id: String) {
+        val row = _state.value.library.firstOrNull { it.id == id } ?: return
+        if (row.source == ModelSource.CURATED) return
+        val toast = Toast(++toastSeq, "Deleted \"${row.title}\"", undoModelId = id)
+        _state.update { it.copy(pendingDeletes = it.pendingDeletes + id, toast = toast) }
+        deleteJobs[id]?.cancel()
+        deleteJobs[id] = scope.launch {
+            delay(undoWindowMs)
+            models.deleteUserModel(id)
+            deleteJobs.remove(id)
+            _state.update { s ->
+                s.copy(
+                    pendingDeletes = s.pendingDeletes - id,
+                    toast = if (s.toast?.id == toast.id) null else s.toast,
+                )
+            }
+            if (_state.value.model?.id == id) openModel(DEFAULT_MODEL_ID)
+        }
+    }
+
+    fun undoDelete(id: String) {
+        deleteJobs.remove(id)?.cancel()
+        _state.update { it.copy(pendingDeletes = it.pendingDeletes - id, toast = null) }
+    }
+
+    fun dismissToast() = _state.update { it.copy(toast = null) }
+
+    // ---- quiz ----
+
+    fun openQuiz() {
+        val model = _state.value.model ?: return
+        _state.update { it.copy(panel = SidePanel.LEARN) }
+        learn.refresh()
+        if (_state.value.quiz?.modelId == model.id) return
+        quizJob?.cancel()
+        quizJob = scope.launch {
+            val best = models.bestScore(model.id)
+            if (_state.value.model?.id != model.id) return@launch
+            _state.update {
+                it.copy(
+                    quiz = QuizState(
+                        model.id,
+                        List(model.spec.quiz.size) { null },
+                        submitted = false,
+                        score = null,
+                        best = best,
+                    ),
+                )
+            }
+        }
+    }
+
+    fun answer(question: Int, option: Int) {
+        _state.update { s ->
+            val q = s.quiz ?: return@update s
+            if (q.submitted || question !in q.answers.indices) return@update s
+            s.copy(quiz = q.copy(answers = q.answers.toMutableList().also { it[question] = option }))
+        }
+    }
+
+    fun submitQuiz() {
+        val s = _state.value
+        val model = s.model ?: return
+        val q = s.quiz ?: return
+        if (q.modelId != model.id || q.submitted || q.answers.any { it == null }) return
+        val score = QuizScoring.score(model.spec.quiz, q.answers)
+        _state.update { it.copy(quiz = q.copy(submitted = true, score = score, best = maxOf(score, q.best ?: 0))) }
+        _sounds.tryEmit(SoundEvent(if (score == model.spec.quiz.size) SoundKind.SUCCESS else SoundKind.STEP))
+        scope.launch { models.recordQuiz(model.id, score) }
+        learn.onQuizSubmitted(model, q.answers, score)
+    }
+
+    fun retakeQuiz() {
+        val q = _state.value.quiz ?: return
+        _state.update { it.copy(quiz = q.copy(answers = q.answers.map { null }, submitted = false, score = null)) }
+    }
+
+    // ---- panels and settings ----
+
+    fun showPanel(panel: SidePanel) {
+        if (_state.value.diagnosis != null && panel != SidePanel.LAB) exitCase()
+        clearSelection()
+        if (panel == SidePanel.LEARN) openQuiz() else _state.update { it.copy(panel = panel) }
+    }
+
+    fun dismissOnboarding() {
+        prefs.onboardingSeen = true
+        _state.update { it.copy(showOnboarding = false) }
+    }
+
+    fun reportSkipped(count: Int) = host.toast("The renderer skipped $count parts. Try another model.")
+
+    fun audioUnavailable() {
+        _state.update { it.copy(view = it.view.copy(motionOn = false)) }
+        host.toast("Audio output unavailable. Try playing again.")
+    }
+
+    fun pauseSong() {
+        if (_state.value.model?.id == "song") {
+            _state.update { it.copy(view = it.view.copy(motionOn = false)) }
+        }
+    }
+
+    fun toggleMute() {
+        val v = !_state.value.muted
+        prefs.muted = v
+        _state.update { it.copy(muted = v) }
+    }
+
+    fun toggleReducedMotion() {
+        val v = !_state.value.reducedMotion
+        prefs.reducedMotion = v
+        _state.update { it.copy(reducedMotion = v) }
+    }
+
+    private companion object {
+        const val TAG = "EXPLODED/state"
+        const val PROMPT_INPUT_CAP = 240
+    }
+}

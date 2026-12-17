@@ -1,0 +1,39 @@
+[
+  {
+    "file": "geo_clean.json",
+    "codes": []
+  },
+  {
+    "file": "geo_coincident.json",
+    "codes": [
+      "coincident",
+      "no_separation"
+    ]
+  },
+  {
+    "file": "geo_floating.json",
+    "codes": [
+      "floating",
+      "inward_explode"
+    ]
+  },
+  {
+    "file": "geo_inward.json",
+    "codes": [
+      "inward_explode",
+      "no_separation"
+    ]
+  },
+  {
+    "file": "geo_stuck_step.json",
+    "codes": [
+      "stuck_step"
+    ]
+  },
+  {
+    "file": "geo_no_separation.json",
+    "codes": [
+      "no_separation"
+    ]
+  }
+]
