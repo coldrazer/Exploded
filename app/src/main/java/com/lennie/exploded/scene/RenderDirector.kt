@@ -42,6 +42,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spread: Float = 0f,
         val close: Boolean = false,
         val detail: Detail? = null,
+        val physical: Boolean = false,
         val handsEnabled: Boolean = false,
         val depth: Int = 0,
         val layoutRevision: Long = 0,
@@ -78,6 +79,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val saved = levels[next.depth]?.takeIf { it.spec == spec }
         val current = saved ?: HandAssembly(spec).also { levels[next.depth] = it }
         if (current !== hands) hands?.cancel()
+        current.physical = next.physical
         hands = current
     }
 

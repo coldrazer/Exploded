@@ -78,6 +78,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
             selected = d.scene.parts[d.selected].id,
             close = d.close,
             detail = d,
+            physical = state.physical,
             handsEnabled = state.directHands, depth = state.trail.size, layoutRevision = state.layoutRevision,
             motionOn = d.running,
             motionSpeed = if (d.slow) .25f else 1f,
@@ -97,6 +98,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         else -> null
     }
     return RenderDirector.Inputs(
+        physical = state.physical,
         handsEnabled = state.directHands, layoutRevision = state.layoutRevision,
         bench = lab, spread = state.explode,
         spec = preview ?: state.model?.spec,

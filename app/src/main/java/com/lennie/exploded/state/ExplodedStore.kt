@@ -257,6 +257,8 @@ class ExplodedStore(
 
     // ---- explode and steps ----
 
+    fun togglePhysics() = _state.update { it.copy(physical = !it.physical) }
+
     fun setExplode(value: Float) {
         if (challenge.active) return
         if (_state.value.tour != null) tour.stop()

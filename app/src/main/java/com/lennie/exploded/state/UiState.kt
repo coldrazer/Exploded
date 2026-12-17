@@ -173,6 +173,7 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val physical: Boolean = false,
     val layoutRevision: Long = 0,
     val trail: List<Detail> = emptyList(),
     val library: List<LibraryRow> = emptyList(),

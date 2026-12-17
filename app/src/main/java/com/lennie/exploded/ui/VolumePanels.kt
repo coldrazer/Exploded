@@ -128,6 +128,10 @@ internal fun ViewTools(state: UiState, store: ExplodedStore) {
         Key("Pull parts", selected = v.pullMode, onClick = store.view::togglePullMode)
         if (spec.realSizeMeters != null) Key("Real size", selected = v.lifeSize, onClick = store.view::toggleLifeSize)
     }
+    if (state.canDrill) {
+        Key("Assembly physics", selected = state.physical) { store.togglePhysics() }
+        if (state.physical) Body("Assemble first. Pull along the joint to release it. Nearby pieces resist contact.")
+    }
     Key("On a table", selected = v.tabletop != Tabletop.OFF) {
         if (v.tabletop == Tabletop.OFF) store.view.requestTabletop() else store.view.exitTabletop()
     }

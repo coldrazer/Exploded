@@ -32,6 +32,7 @@ class HandAssembly(val spec: SceneSpec) {
         val home: PartPose,
         val tolerance: Float,
     ) {
+        var cue: String? = null
         var moved = false
         var translated = false
         var turning = false
@@ -39,6 +40,12 @@ class HandAssembly(val spec: SceneSpec) {
         var pose = start
     }
 
+    var physical = false
+    private var displayed = emptyList<PartPose>()
+    private val parts = spec.parts.associateBy { it.id }
+    private val cores = parts.mapValues { (_, part) ->
+        part.params.size?.minOrNull()?.times(.44f) ?: PoseEngine.boundingRadius(part) * .32f
+    }
     private val home = PoseEngine.poses(spec, ViewMode.Free(0f)).associateBy { it.partId }
     private val grips = mutableMapOf<Long, Grip>()
     private val loose = mutableMapOf<String, PartPose>()
@@ -53,8 +60,9 @@ class HandAssembly(val spec: SceneSpec) {
         return when {
             !g.moved -> null
             g.turning -> "Turning"
+            g.near && g.cue?.contains("clips") == true -> g.cue
             g.near -> "Release to snap"
-            else -> "Move to the outline"
+            else -> g.cue ?: "Move to the outline"
         }
     }
     fun socket(id: String): PartPose? = if (held(id)) home[id] else null
@@ -97,12 +105,36 @@ class HandAssembly(val spec: SceneSpec) {
             dest.y.coerceIn(minOf(origin.y, -.51f * max), maxOf(origin.y, .58f * max)),
             dest.z.coerceIn(minOf(origin.z, -.41f * max), maxOf(origin.z, .84f * max)),
         )
-        val p = if (g.turning) g.start.position else f.center + f.toLocal(bounded)
+        var p = if (g.turning) g.start.position else f.center + f.toLocal(bounded)
+        var orientation = q
+        g.cue = null
+        if (physical && !g.turning && g.translated) {
+            val id = g.start.partId
+            val joint = JointSolver.guide(parts.getValue(id), g.home, g.start, p, q, f.scale)
+            p = joint.position
+            orientation = joint.rotation
+            g.cue = joint.cue
+            var fraction = 1f
+            for (other in displayed) {
+                if (other.partId == id) continue
+                val radius = cores.getValue(id) + cores.getValue(other.partId)
+                if ((g.home.position - other.position).length() < radius) continue
+                fraction = minOf(fraction, JointSolver.limit(g.pose.position, p, other.position, radius))
+            }
+            if (fraction < 1f) {
+                p = Vec3.lerp(g.pose.position, p, fraction)
+                g.cue = "Contact · move around the part"
+            }
+        }
         val difference = f.orientation.rotate(p - g.home.position) * f.scale
         // Eye-ray and mouse input can have no controllable depth. Match the projected socket there.
         val gap = if (g.first.direct) difference else difference.copy(z = 0f)
         g.near = !g.turning && g.translated && gap.length() <= g.tolerance
-        g.pose = g.start.copy(position = p, rotation = q)
+        if (physical && g.near) {
+            p = Vec3.lerp(p, g.home.position, .45f)
+            orientation = orientation.blend(g.home.rotation, .55f)
+        }
+        g.pose = g.start.copy(position = p, rotation = orientation)
     }
 
     fun release(id: Long, time: Long, nowNs: Long, reducedMotion: Boolean = false): Action {
@@ -129,7 +161,10 @@ class HandAssembly(val spec: SceneSpec) {
     fun cancel() = grips.clear()
 
     fun apply(moving: List<PartPose>, rest: List<PartPose>, nowNs: Long): List<PartPose> {
-        if (grips.isEmpty() && loose.isEmpty() && seated.isEmpty()) return moving
+        if (grips.isEmpty() && loose.isEmpty() && seated.isEmpty()) {
+            displayed = moving
+            return moving
+        }
         return moving.mapIndexed { i, pose ->
             val id = pose.partId
             val grip = grips.values.firstOrNull { it.moved && it.start.partId == id }
@@ -151,6 +186,7 @@ class HandAssembly(val spec: SceneSpec) {
                 pose
             }
         }
+            .also { displayed = it }
     }
 
     private fun Vec3.valid() = x.isFinite() && y.isFinite() && z.isFinite()
