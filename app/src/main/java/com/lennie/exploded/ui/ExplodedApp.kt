@@ -106,6 +106,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         pulls = if (free && preview == null) state.view.pulls else emptyMap(),
         selected = station?.id ?: state.selectedPartId,
         highlight = state.highlight,
+        overlay = state.field,
         cascade = state.simulation,
         failed = state.simulation?.damaged ?: state.failedParts,
         cutaway = if (free) state.view.cutaway else null,

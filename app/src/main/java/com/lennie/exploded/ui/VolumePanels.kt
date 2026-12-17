@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.lennie.exploded.domain.ChallengeEngine
+import com.lennie.exploded.domain.Fields
 import com.lennie.exploded.domain.Part
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.RealScale
@@ -127,6 +128,18 @@ internal fun ViewTools(state: UiState, store: ExplodedStore) {
         Key("Cutaway", selected = v.cutaway != null, onClick = store.view::toggleCutaway)
         Key("Pull parts", selected = v.pullMode, onClick = store.view::togglePullMode)
         if (spec.realSizeMeters != null) Key("Real size", selected = v.lifeSize, onClick = store.view::toggleLifeSize)
+    }
+    if (state.directHands) {
+        SectionTitle("Scientific overlays")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Fields.options(spec.id).forEach { name ->
+                Key(name, selected = state.layer == name) { store.setLayer(if (state.layer == name)null else name) }
+            }
+        }
+        state.field?.let { field ->
+            Body(field.legend)
+            Body("Cool to warm · relative intensity or path order. Edit inputs in Lab.", secondary = true)
+        }
     }
     if (state.canDrill) {
         Key("Assembly physics", selected = state.physical) { store.togglePhysics() }

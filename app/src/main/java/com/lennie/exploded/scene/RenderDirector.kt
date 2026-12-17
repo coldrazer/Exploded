@@ -4,6 +4,7 @@ import com.lennie.exploded.domain.Cascade
 import com.lennie.exploded.domain.Cutaway
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Emphasis
+import com.lennie.exploded.domain.Field
 import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.MotionEngine
 import com.lennie.exploded.domain.PartPose
@@ -43,6 +44,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spread: Float = 0f,
         val close: Boolean = false,
         val detail: Detail? = null,
+        val overlay: Field? = null,
         val cascade: Cascade? = null,
         val physical: Boolean = false,
         val handsEnabled: Boolean = false,
@@ -200,12 +202,16 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         i.cascade?.let { poses = it.deform(poses, if (i.reducedMotion) 0f else nowNs.rem(10000000000L) * 1e-9f) }
         poses = hands?.apply(poses, rest, nowNs) ?: poses
         if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
+        if (d == null) {
+            val phase = if (i.reducedMotion)0f else (nowNs % 3000000000L) / 3000000000f
+            scene.primary.showMarkers(i.overlay?.markers(poses, phase).orEmpty(), null, false)
+        }
         displayed = poses
         scene.primary.sockets(hands)
-        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind, hands)
+        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind, hands, i.overlay)
         i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
         val vibration = i.cascade?.let { it.subject == "jet_engine" && it.step > 1 && !i.reducedMotion } == true
-        return transitioning || moving || vibration || hands?.settling == true
+        return i.overlay != null && !i.reducedMotion || transitioning || moving || vibration || hands?.settling == true
     }
 
     /** Looks are decided on the target poses so a spinning part doesn't flicker in and out of the cut. */

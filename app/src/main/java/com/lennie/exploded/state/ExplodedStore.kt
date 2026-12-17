@@ -169,6 +169,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                layer = null,
                 cascade = null,
                 trail = emptyList(),
                 diagnosis = fault?.let { case -> Diagnosis(case) },
@@ -260,6 +261,8 @@ class ExplodedStore(
     // ---- explode and steps ----
 
     fun simulate(value: Cascade?) = _state.update { it.copy(cascade = value) }
+
+    fun setLayer(name: String?) = _state.update { it.copy(layer = name) }
 
     fun togglePhysics() = _state.update { it.copy(physical = !it.physical) }
 

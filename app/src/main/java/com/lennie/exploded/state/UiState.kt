@@ -13,6 +13,7 @@ import com.lennie.exploded.domain.Depth
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FailureChain
+import com.lennie.exploded.domain.Fields
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.Language
 import com.lennie.exploded.domain.Leitner
@@ -174,6 +175,7 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val layer: String? = null,
     val cascade: Cascade? = null,
     val physical: Boolean = false,
     val layoutRevision: Long = 0,
@@ -223,6 +225,9 @@ data class UiState(
     val compare: CompareState = CompareState(),
 ) {
     val detail get() = trail.lastOrNull()
+    val field get() = layer?.takeIf {
+        directHands && detail == null && it in Fields.options(model?.id.orEmpty())
+    }?.let { Fields.field(it, bench) }
     val simulation get() = cascade?.takeIf {
         canDrill && panel == SidePanel.MODEL && detail == null && it.subject == model?.id
     }

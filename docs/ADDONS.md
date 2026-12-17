@@ -17,3 +17,7 @@ Use **Tools → Failure simulator**. Run a three-stage cascade or step forward a
 ### 4. persistent parts tray
 
 Open **Parts tray** in Tools or a detail view. Sort loose pieces or the full assembly into miniature rows, then pick a piece up to work at full size. Save and restore the view, loose poses and seats per scene. Pins are local to the movable spatial volume. Use Compare for two assemblies. Physical room anchors are outside this MVP.
+
+### 5. scientific visualization layers
+
+Choose an overlay under Tools. Thermal colors use the cycle model. Pressure, current, magnetism, load and evidence routes are illustrative. Markers follow moved parts. Spectrum samples the first active 64 ms of each original stem and colors by peak frequency weighted by mix level. Lab settings supply the numerical readouts. Tap the selected mode to clear.

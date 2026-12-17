@@ -5,6 +5,7 @@ import androidx.compose.runtime.withFrameNanos
 import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
+import com.lennie.exploded.domain.Field
 import com.lennie.exploded.domain.Fit
 import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.Part
@@ -104,6 +105,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         val meshEntities: Map<Entity, ColorToken>,
         val geometry: List<MeshResource>,
         var socket: Entity? = null,
+        var tint: String? = null,
         var look: Look? = null,
         var colorblind: Boolean = false,
     )
@@ -293,6 +295,10 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     fun drawGuides(poses: List<PartPose>, phase: Float, focus: Int?) {
         val design = drawing ?: return
         val positions = design.markers(poses, phase, focus)
+        showMarkers(positions, focus, design.scanning)
+    }
+
+    fun showMarkers(positions: List<Vec3>, focus: Int?, scanning: Boolean) {
         while (guides.size < positions.size) {
             val mesh = bank.mesh("guide") { MeshResource.createSphere(radius = .5f) }
             val guide = Entity()
@@ -307,7 +313,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             entity.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(p.x, p.y, p.z))
                 val r = .012f - (index % 5) * .0014f
-                setScaleVector(if (design.scanning) Vector3(.004f, .05f, .006f) else Vector3(r, r, r))
+                setScaleVector(if (scanning) Vector3(.004f, .05f, .006f) else Vector3(r, r, r))
             }
         }
     }
@@ -316,7 +322,13 @@ class ModelRig(private val bank: ResourceBank, name: String) {
 
     fun snapshot(): Map<String, Vec3> = HashMap(current)
 
-    fun applyPoses(poses: List<PartPose>, looks: Map<String, Look>, colorblind: Boolean, hands: HandAssembly? = null) {
+    fun applyPoses(
+        poses: List<PartPose>,
+        looks: Map<String, Look>,
+        colorblind: Boolean,
+        hands: HandAssembly? = null,
+        overlay: Field? = null,
+    ) {
         val frame = handFrame
         poses.forEach { pose ->
             val node = nodes[pose.partId] ?: return@forEach
@@ -330,9 +342,11 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             }
             current[pose.partId] = pose.position
             val look = looks[pose.partId] ?: Look.NORMAL
-            if (node.look != look || node.colorblind != colorblind) {
+            val tint = overlay?.color(pose.partId, colorblind)?.takeIf { look == Look.NORMAL }
+            if (node.look != look || node.colorblind != colorblind || node.tint != tint) {
+                node.tint = tint
                 node.meshEntities.forEach { (mesh, token) ->
-                    val material = bank.material(token, look, colorblind)
+                    val material = tint?.let { bank.helper(it) } ?: bank.material(token, look, colorblind)
                     mesh.components[ModelComponent::class.java]?.materials?.set(0, material)
                 }
                 node.look = look
