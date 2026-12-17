@@ -5,6 +5,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Minimal immutable 3-vector; the app converts to the SDK's Vector3 at the edge. */
+@kotlinx.serialization.Serializable
 data class Vec3(val x: Float, val y: Float, val z: Float) {
     operator fun plus(o: Vec3) = Vec3(x + o.x, y + o.y, z + o.z)
     operator fun minus(o: Vec3) = Vec3(x - o.x, y - o.y, z - o.z)
@@ -33,6 +34,7 @@ data class Vec3(val x: Float, val y: Float, val z: Float) {
 }
 
 /** Unit quaternion (x, y, z, w), same component order as the SDK's Quat constructor. */
+@kotlinx.serialization.Serializable
 data class Quat4(val x: Float, val y: Float, val z: Float, val w: Float) {
 
     operator fun times(o: Quat4) = Quat4(

@@ -202,7 +202,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
         displayed = poses
         scene.primary.sockets(hands)
-        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind)
+        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind, hands)
         i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
         val vibration = i.cascade?.let { it.subject == "jet_engine" && it.step > 1 && !i.reducedMotion } == true
         return transitioning || moving || vibration || hands?.settling == true

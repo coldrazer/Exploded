@@ -49,6 +49,52 @@ class HandAssembly(val spec: SceneSpec) {
     private val home = PoseEngine.poses(spec, ViewMode.Free(0f)).associateBy { it.partId }
     private val grips = mutableMapOf<Long, Grip>()
     private val loose = mutableMapOf<String, PartPose>()
+    private val shelf = mutableSetOf<String>()
+
+    fun arrange(frame: Frame, all: Boolean) {
+        val targets = spec.parts.filter { all || it.id in loose }
+        if (targets.isEmpty()) return
+        cancel()
+        val columns = minOf(targets.size, 5)
+        targets.forEachIndexed { i, part ->
+            val x = (i % columns - (columns - 1) * .5f) * .31f
+            val y = if (all) .22f - (i / columns) * .4f else -.47f + (i / columns) * .27f
+            val point = frame.center + frame.toLocal(Vec3(x, y, .16f) * frame.halfExtent)
+            val pose = loose[part.id] ?: displayed.find { it.partId == part.id } ?: home.getValue(part.id)
+            loose[part.id] = pose.copy(position = point)
+            seated.remove(part.id)
+            returns.remove(part.id)
+            shelf.add(part.id)
+        }
+    }
+
+    fun thumbnail(id: String, frame: Frame): Float {
+        if (id !in shelf || held(id)) return 1f
+        val size = PoseEngine.boundingRadius(parts.getValue(id)) * frame.scale
+        return (.12f * frame.halfExtent / size.coerceAtLeast(.001f)).coerceAtMost(1f)
+    }
+
+    fun snapshot(angles: Pair<Float, Float>) = TrayLayout(
+        spec.id,
+        angles.first,
+        angles.second,
+        loose.values.toList(),
+        seated.toSet(),
+        shelf.toSet(),
+    )
+
+    fun restore(layout: TrayLayout) {
+        require(layout.subject == spec.id)
+        cancel()
+        returns.clear()
+        loose.clear()
+        loose.putAll(layout.loose.associateBy { it.partId })
+        seated.clear()
+        seated.addAll(layout.seats)
+        shelf.clear()
+        shelf.addAll(layout.shelf)
+    }
+
     private val seated = mutableSetOf<String>()
     private val returns = mutableMapOf<String, Pair<PartPose, Long>>()
     val settling get() = returns.isNotEmpty()
@@ -145,6 +191,7 @@ class HandAssembly(val spec: SceneSpec) {
             if (time - g.first.time < BACK_MS) return Action.OPEN
             if (pid !in loose) return Action.UP
         }
+        shelf.remove(pid)
         if (!g.moved || g.near) {
             loose.remove(pid)
             seated.add(pid)

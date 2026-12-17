@@ -263,7 +263,8 @@ fun ExplodedApp(store: ExplodedStore) {
     }
     val labelNames = shown?.parts?.associate { it.id to it.name }.orEmpty()
 
-    CompositionLocalProvider(LocalTextScale provides state.a11y.textScale) {
+    val tray = remember(scene) { PartsTray(context, scene, director) { handRevision++ } }
+    CompositionLocalProvider(LocalTextScale provides state.a11y.textScale, LocalTray provides tray) {
         SpatialView(
             modifier = Modifier
                 .fillMaxSize()

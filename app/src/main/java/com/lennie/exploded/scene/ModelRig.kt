@@ -316,7 +316,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
 
     fun snapshot(): Map<String, Vec3> = HashMap(current)
 
-    fun applyPoses(poses: List<PartPose>, looks: Map<String, Look>, colorblind: Boolean) {
+    fun applyPoses(poses: List<PartPose>, looks: Map<String, Look>, colorblind: Boolean, hands: HandAssembly? = null) {
+        val frame = handFrame
         poses.forEach { pose ->
             val node = nodes[pose.partId] ?: return@forEach
             if (isolated != null && isolated != pose.partId) return@forEach
@@ -324,6 +325,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             node.entity.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(local.x, local.y, local.z))
                 setQuaternion(pose.rotation.toSdk())
+                val s = if (isolated == null) hands?.thumbnail(pose.partId, frame) ?: 1f else 1f
+                setScaleVector(Vector3(s, s, s))
             }
             current[pose.partId] = pose.position
             val look = looks[pose.partId] ?: Look.NORMAL

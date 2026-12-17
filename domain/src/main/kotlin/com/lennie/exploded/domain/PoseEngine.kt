@@ -23,6 +23,7 @@ sealed interface ViewMode {
 enum class Emphasis { NORMAL, CURRENT, GHOST }
 
 /** Where a part should be drawn, in model space before fitting. */
+@kotlinx.serialization.Serializable
 data class PartPose(
     val partId: String,
     val position: Vec3,

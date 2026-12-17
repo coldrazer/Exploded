@@ -13,3 +13,7 @@ Open a part, choose **Inspection lens** and drag the circular viewport. Turn, zo
 ### 3. reversible failure simulations
 
 Use **Tools → Failure simulator**. Run a three-stage cascade or step forward and rewind. The five authored examples change the damaged parts, pose or audio mix. Restore system leaves the original data intact. These are qualitative examples, not engineering predictions.
+
+### 4. persistent parts tray
+
+Open **Parts tray** in Tools or a detail view. Sort loose pieces or the full assembly into miniature rows, then pick a piece up to work at full size. Save and restore the view, loose poses and seats per scene. Pins are local to the movable spatial volume. Use Compare for two assemblies. Physical room anchors are outside this MVP.
