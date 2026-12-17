@@ -1,218 +1,125 @@
 package com.lennie.exploded.domain
 
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.sin
-import kotlin.math.sqrt
+/** Local, immutable scene description shared by all slider and playback states on one level. */
+class DetailMeshes(private val key: String, private val node: Element) {
+    internal val kind = if (node.glyph.isEmpty()) key else node.title
+    internal val track = key.substringAfter("song_").substringBefore('_')
+    internal val pieces = List(node.children.size) { Piece() }
+    internal var direction = axial
+    internal var spacing = 188f
+    internal var route = listOf<Vec3>()
+    internal var cycle = 4f
+    internal var note = "Follow the highlighted interfaces in assembly order."
+    internal var scan = false
+    internal var airflow = false
+    internal fun piece(i: Int, build: Piece.() -> Unit) = pieces[i].apply(build)
+    internal fun trace(text: String, vararg points: Vec3) {
+        note = text
+        route = points.toList()
+    }
 
-/** Small, batched geometry in the local coordinate frame of a diagram. */
-object DetailMeshes {
-    fun layers(part: Part): Map<ColorToken, PartMesh> {
-        val shapes = mutableMapOf<ColorToken, PartMesh>()
-        fun ink(c: ColorToken) = shapes.getOrPut(c) { PartMesh() }
-        val body = ink(part.colorToken)
-        val dark = ink(ColorToken.RUBBER)
-        val white = ink(ColorToken.CERAMIC)
-        val brass = ink(ColorToken.BRASS)
-        val hot = ink(ColorToken.ACCENT)
-        val metal = ink(ColorToken.DARK_METAL)
-        val kind = part.id.substringAfter('_')
-        val tau = 2f * PI.toFloat()
-        fun circle(n: Int, r: Float, action: (Float, Float, Float) -> Unit) {
-            repeat(n) { i ->
-                val a = tau * i / n
-                action(r * cos(a), r * sin(a), a)
-            }
+    private fun build(): SceneSpec {
+        when {
+            key.startsWith("song_") -> scoreDrawing()
+            key.startsWith("paper_") -> studyDrawing()
+            kind == "Rolling bearing" || kind == "Bolted joint" || kind == "Surface protection" -> hardware()
+            key.startsWith("jet_engine_") -> propulsion()
+            key.startsWith("golden_gate_") -> structure()
+            else -> electronics()
         }
-        fun ring(mesh: PartMesh, r: Float, width: Float, depth: Float, z: Float = 0f) {
-            circle(40, r) { x, y, a -> mesh.box(x, y, z, width, r * .17f, depth, a) }
+        val parts = node.children.mapIndexed { i, child ->
+            val piece = pieces[i]
+            val meshes = piece.layers.values
+            var lo = v(10000, 10000, 10000)
+            var hi = lo * -1f
+            for (mesh in meshes) for (p in mesh.vertices) {
+                lo = Vec3(minOf(lo.x, p.x), minOf(lo.y, p.y), minOf(lo.z, p.z))
+                hi = Vec3(maxOf(hi.x, p.x), maxOf(hi.y, p.y), maxOf(hi.z, p.z))
+            }
+            val center = (lo + hi) * .5f
+            val span = (hi - lo) * .001f
+            for (mesh in meshes) {
+                mesh.vertices.replaceAll { (it - center) * .001f }
+            }
+            piece.pivot = (piece.pivot - center) * .001f
+            val index = i - pieces.lastIndex * .5f
+            val delta = (piece.offset ?: direction * (spacing * index)) * .001f
+            val axis = if (delta.length() == 0f) direction else delta.normalized()
+            Part(
+                "p${i}_${child.glyph}", child.title, Primitive.BOX,
+                PrimitiveParams(size = listOf(span.x, span.y, span.z).map { it.coerceAtLeast(.008f) }),
+                listOf(center.x * .001f, center.y * .001f, center.z * .001f),
+                colorToken = piece.layers.keys.first(), explodeAxis = listOf(axis.x, axis.y, axis.z),
+                explodeDistance = delta.length(), function = child.text, failureEffect = "",
+            )
         }
-        fun plate(mesh: PartMesh, z: Float = 0f) = mesh.box(0f, 0f, z, .156f, .19f, .012f)
-        fun stem(x: Float, y: Float, r: Float, z: Float = 0f) {
-            body.box(x, y, z, r * 1.7f, r * 1.7f, .084f)
-            metal.box(x, y, z + .042f, r * 1.85f, r * 1.85f, .004f, .785f)
-            white.box(x, y, z + .045f, r, r, .002f)
-        }
-        when (kind) {
-            "rotor", "disc", "ring", "balls", "bolt", "coil", "shaft", "cone" -> {
-                when (kind) {
-                    "rotor" -> {
-                        ring(body, .032f, .032f, .042f)
-                        circle(21, .060f) { x, y, a -> metal.box(x, y, 0f, .047f, .010f, .029f, a + .55f) }
-                        ring(brass, .023f, .007f, .048f)
-                    }
-                    "balls" -> {
-                        ring(metal, .054f, .006f, .007f)
-                        circle(12, .054f) { x, y, a -> body.box(x, y, 0f, .022f, .022f, .022f, a) }
-                    }
-                    "coil" -> repeat(80) {
-                        val a = tau * it / 16
-                        body.box(.061f * cos(a), .061f * sin(a), (it - 40) * .0012f, .009f, .026f, .009f, a)
-                    }
-                    "ring" -> {
-                        ring(body, .062f, .028f, .052f)
-                        ring(metal, .047f, .006f, .056f)
-                        circle(10, .063f) { x, y, a -> dark.box(x, y, .027f, .011f, .011f, .003f, a) }
-                    }
-                    "bolt", "shaft" -> {
-                        ring(body, .019f, .030f, .11f)
-                        if (kind == "bolt") repeat(8) { ring(metal, .032f, .005f, .004f, it * .008f - .035f) }
-                        ring(metal, .034f, .014f, .015f, .046f)
-                        if (kind == "bolt") {
-                            circle(
-                                6,
-                                .036f,
-                            ) { x, y, a -> brass.box(x, y, .048f, .026f, .046f, .017f, a) }
-                        }
-                    }
-                    "cone" -> repeat(10) { ring(body, .071f - .0066f * it, .009f, .014f, it * .010f - .045f) }
-                    else -> {
-                        ring(body, .041f, .074f, .030f)
-                        ring(brass, .066f, .007f, .036f)
-                        circle(12, .054f) { x, y, a -> dark.box(x, y, .017f, .008f, .008f, .004f, a) }
-                    }
-                }
-            }
-            "bundle" -> {
-                // Hexagonal packing, 1 + 6 + 12 + 18 + 24 = 61 strand ends.
-                for (i in -4..4) for (j in -4..4) if (abs(i + j) <= 4) {
-                    stem(.017f * (i + j * .5f), .01472f * j, .008f, if (i == 0 && j == 0) .020f else 0f)
-                }
-            }
-            "nose", "camber", "wake" -> {
-                // A section through a cambered blade with a rounded nose and a tapered trailing edge.
-                repeat(64) { i ->
-                    val t = (i + .5f) / 64
-                    val x = .18f * (t - .5f)
-                    val y = .16f * t * (1 - t) - .02f
-                    val height = .004f + .128f * sqrt(t) * (1 - t)
-                    val accent = (kind == "nose" && i < 11) || (kind == "wake" && i > 49)
-                    val surface = if (accent) brass else metal
-                    surface.box(x, y, 0f, .003f, height, .055f)
-                    if (kind == "camber") white.box(x, y, .029f, .003f, .004f, .003f)
-                }
-                if (kind == "wake") {
-                    repeat(4) { i -> white.box(.095f + .008f * i, -.02f - .004f * i, 0f, .005f, .003f, .01f) }
-                }
-            }
-            "electrode", "oxide", "channel" -> {
-                // Cross section of a planar MOSFET. Pick out the active region in each copy.
-                val gate = if (kind == "electrode") brass else metal
-                val dielectric = if (kind == "oxide") hot else white
-                val path = if (kind == "channel") brass else dark
-                body.box(0f, -.042f, 0f, .18f, .055f, .08f)
-                for (sign in listOf(-1f, 1f)) {
-                    metal.box(.063f * sign, -.016f, 0f, .05f, .034f, .086f)
-                    white.box(.063f * sign, .019f, 0f, .02f, .038f, .048f)
-                }
-                path.box(0f, -.007f, 0f, .076f, .013f, .086f)
-                dielectric.box(0f, .005f, 0f, .083f, .01f, .09f)
-                gate.box(0f, .029f, 0f, .075f, .038f, .076f)
-                gate.box(0f, .064f, 0f, .024f, .033f, .044f)
-            }
-            "foil" -> repeat(22) { i ->
-                val t = i / 21f
-                body.box(.055f * t * t - .028f, .008f * i - .084f, .026f * t, .077f - .025f * t, .009f, .015f, .12f * t)
-            }
-            "fins", "slot" -> {
-                plate(body, -.04f)
-                repeat(if (kind == "fins") 11 else 2) {
-                    val x = if (kind == "fins") it * .014f - .07f else it * .106f - .053f
-                    metal.box(x, 0f, 0f, .006f, .186f, .072f)
-                    brass.box(x, 0f, .037f, .006f, .17f, .003f)
-                }
-            }
-            "scratch" -> {
-                plate(metal)
-                for (sign in listOf(-1f, 1f)) {
-                    white.box(sign * .044f, 0f, .01f, .067f, .19f, .012f)
-                    repeat(6) { i ->
-                        hot.box(sign * .011f, i * .028f - .073f, .021f, .012f, .014f, .009f, .6f)
-                    }
-                }
-            }
-            "plate", "layers", "film" -> {
-                plate(body)
-                if (kind == "layers") {
-                    for (s in listOf(-1f, 1f)) {
-                        plate(if (s > 0) metal else brass, s * .034f)
-                    }
-                }
-                if (kind != "film") {
-                    for (x in listOf(-.062f, .062f)) for (y in listOf(-.077f, .077f)) {
-                        dark.box(x, y, if (kind == "plate") .007f else .041f, .01f, .01f, .003f, .785f)
-                    }
-                }
-            }
-            "board", "chip", "grid" -> {
-                plate(metal, -.012f)
-                if (kind == "board") {
-                    repeat(11) {
-                        val y = it * .012f - .06f
-                        brass.box(-.045f, y, 0f, .056f, .003f, .003f)
-                        brass.box(0f, y + .008f, 0f, .040f, .003f, .003f, .42f)
-                        brass.box(.045f, y + .016f, 0f, .056f, .003f, .003f)
-                    }
+        return SceneSpec(
+            1,
+            "detail/$key",
+            node.title,
+            node.title,
+            node.text,
+            parts,
+            parts.map { AssemblyStep(listOf(it.id), it.function) },
+            emptyList(),
+        )
+    }
+    val scene: SceneSpec by lazy { build() }
+    fun layers(part: Part) = pieces[scene.parts.indexOf(part)].layers.filterValues { it.vertices.isNotEmpty() }
+    val instruction get() = scene.let { note }
+    val axialView get() = scene.let { kotlin.math.abs(direction.z) > .9f }
+    val yaw get() = if (axialView) .32f else if (scan) .08f else .26f
+    val pitch get() = scene.let { if (scan) -.07f else -.22f }
+    val scanning get() = scene.let { scan }
+    val seconds get() = scene.let { cycle }
+    fun animate(input: List<PartPose>, phase: Float): List<PartPose> = input.mapIndexed { i, pose ->
+        val p = pieces[i]
+        val motion = (1 - cosine(phase)) * .5f
+        val lift = p.lift * (.001f * motion)
+        // The nut turns one revolution per 76/12 mm of travel.
+        val q = Quat4.axisAngle(p.axis, TURN * (phase * p.spin + lift.z * 12000 / 76))
+        pose.copy(position = pose.position + p.pivot - q.rotate(p.pivot) + lift, rotation = q * pose.rotation)
+    }
+    private fun cosine(phase: Float) = kotlin.math.cos(phase * TURN)
+
+    /** Moving tracers use the instantaneous mating positions, including during disassembly. */
+    fun markers(poses: List<PartPose>, phase: Float, isolated: Int?): List<Vec3> {
+        if (scan) {
+            return poses.mapIndexedNotNull { i, p ->
+                if (isolated != null && i != isolated) {
+                    null
                 } else {
-                    repeat(6) { i ->
-                        repeat(6) { j ->
-                            val tile = if ((i + j) % 4 == 0) hot else if (i % 2 == 0) body else dark
-                            tile.box(.024f * i - .060f, .026f * j - .065f, .002f, .02f, .022f, .015f)
-                        }
-                    }
-                    if (kind == "chip") {
-                        dark.box(0f, 0f, .014f, .091f, .092f, .021f)
-                        brass.box(0f, 0f, .026f, .065f, .065f, .005f)
-                    }
-                }
-                repeat(12) { i -> brass.box(.012f * i - .066f, -.089f, 0f, .006f, .017f, .003f) }
-            }
-            "page" -> {
-                plate(white)
-                hot.box(-.042f, .077f, .007f, .043f, .008f, .003f)
-                repeat(12) { i ->
-                    val w = .128f - .009f * (i % 3)
-                    dark.box(-.063f + w / 2, .054f - i * .011f, .008f, w, if (i == 0) .009f else .004f, .003f)
+                    (if (isolated == null) p.position else Vec3.ZERO) + v((phase - .5f) * .244f, 0, .024f)
                 }
             }
-            "coverage", "gaps", "bass", "lead", "chart", "steps" -> {
-                val pattern = Afterglow.pattern
-                val count = if (kind == "chart") 4 else 16
-                repeat(count) { i ->
-                    val n = pattern.values.count { i in it }
-                    val v = when (kind) {
-                        "coverage" -> if (n > 0) 1 else 0
-                        "gaps" -> if (n == 0) 1 else 0
-                        "bass", "lead" -> if (i in pattern.getValue(kind)) 1 else 0
-                        "chart" -> pattern.values.elementAt(i).size
-                        else -> n
-                    }
-                    val height = .008f + v * (if (kind == "chart") .024f else .067f)
-                    val width = .174f / count
-                    val bin = if (v == 0) metal else if (i % 4 == 0) hot else body
-                    bin.box((i - (count - 1) * .5f) * width, height / 2 - .071f, 0f, width * .86f, height, .032f)
-                }
-            }
-            "octave", "detuned", "bassSum", "leadSum", "wave", "decay", "noise", "pulse" -> {
-                val rand = kotlin.random.Random(96)
-                repeat(60) { i ->
-                    val t = i / 59f
-                    val v = when (kind) {
-                        "octave", "detuned" -> Afterglow.overtone(t * 4.0 * PI, kind == "octave").toFloat()
-                        "bassSum", "leadSum" -> Afterglow.tone(t * 4.0 * PI, kind == "bassSum").toFloat()
-                        "noise" -> rand.nextFloat() * 2 - 1
-                        "decay" -> sin(t * tau * 5) * exp(-3 * t)
-                        "pulse" -> if (i % 15 < 3) 1f else 0f
-                        else -> sin(t * tau * 2)
-                    }
-                    body.box(.003f * i - .089f, .04f * v, 0f, .0025f, .006f + .08f * abs(v), .02f)
-                }
-                white.box(0f, 0f, -.012f, .18f, .002f, .004f)
-            }
-            else -> error("No detail mesh for $kind")
         }
-        return shapes.filterValues { it.indices.isNotEmpty() }
+        if (route.size < 2) return emptyList()
+        if (kind in listOf(
+                "PMOS pull-up", "NMOS pull-down", "MOS transistor", "Access transistor",
+                "Switching device", "Cell channel",
+            ) && phase >= .5f
+        ) {
+            return emptyList()
+        }
+        if (isolated != null) {
+            val size = requireNotNull(scene.parts[isolated].params.size)
+            return List(5) { i ->
+                val t = (phase * 2 + i * .04f) % 1f
+                v((t - .5f) * size[0], 0, size[2] * .5f + .003f)
+            }
+        }
+        val path = route.mapIndexed { i, pt ->
+            val k = (i * pieces.lastIndex.toFloat() / route.lastIndex + .5f).toInt()
+            val joint = if (kind == "Logic gate" && i < 2) {
+                if (phase < .5f) 0 else 1
+            } else if (kind == "Logic gate") 2 else k
+            val point = if (kind == "Logic gate" && i < 2 && phase >= .5f) pt - up * 60f else pt
+            point * .001f + (poses[joint].position - Vec3.of(scene.parts[joint].position))
+        }
+        return List(if (airflow) 15 else 5) { j ->
+            val u = ((phase * 2f + (j % 5) * .046f) % 1f) * path.lastIndex
+            val s = u.toInt().coerceAtMost(path.lastIndex - 1)
+            Vec3.lerp(path[s], path[s + 1], u - s) + if (airflow) up * ((j / 5 - 1) * .009f) else Vec3.ZERO
+        }
     }
 }

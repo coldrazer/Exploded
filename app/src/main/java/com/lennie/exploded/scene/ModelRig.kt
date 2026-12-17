@@ -12,6 +12,7 @@ import com.lennie.exploded.domain.PartPose
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.Primitive
 import com.lennie.exploded.domain.Quat4
+import com.lennie.exploded.domain.RotorMeshes
 import com.lennie.exploded.domain.SceneSpec
 import com.lennie.exploded.domain.Vec3
 import com.pico.spatial.core.ecs.CollisionComponent
@@ -108,6 +109,9 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     private val nodes = LinkedHashMap<String, PartNode>()
     private val entityToPart = HashMap<Long, String>()
     private val current = HashMap<String, Vec3>()
+    var drawing: DetailMeshes? = null
+    private val guides = mutableListOf<Entity>()
+    private var assemblyYaw = 0f
 
     var spec: SceneSpec? = null
         private set
@@ -152,7 +156,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         "gearbox", "centrifugal_pump" -> -0.52f
         "computer" -> 0.45f
         "golden_gate" -> .24f
-        else -> if (spec?.id?.startsWith("detail/") == true) .36f else 0f
+        else -> drawing?.yaw ?: 0f
     }
 
     private var isolated: String? = null
@@ -168,7 +172,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     fun inspect(id: String?, zoom: Float) {
         if (id != isolated) {
             isolated = id
-            pitch = 0f
+            if (drawing == null) pitch = 0f
             nodes.forEach { (key, node) -> node.entity.enabled = id == null || key == id }
         }
         if (id != null) {
@@ -186,7 +190,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     }
 
     fun resetRotation() {
-        pitch = 0f
+        pitch = drawing?.pitch ?: 0f
         yawRadians = initialYaw(spec)
         applyRootTransform()
     }
@@ -203,6 +207,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         if (!extends && old != newSpec) {
             clear()
             yawRadians = initialYaw(newSpec)
+            pitch = drawing?.pitch ?: 0f
         }
         spec = newSpec
         fit = PoseEngine.fit(newSpec, halfExtent)
@@ -254,6 +259,51 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         }
     }
 
+    /** Guides share a mesh and move with the model. No mesh uploads during playback. */
+    fun frameDrawing(poses: List<PartPose>, phase: Float, focus: Int?) {
+        val design = drawing ?: return
+        val displacement = poses.indices.maxOf { i ->
+            (poses[i].position - Vec3.of(design.scene.parts[i].position)).length()
+        }
+        val extension = (displacement / .14f).coerceAtMost(1f)
+        val angle = if (focus == null && design.axialView) extension * .50f else 0f
+        if (assemblyYaw != angle) {
+            assemblyYaw = angle
+            applyRootTransform()
+        }
+        if (focus == null) {
+            val extent = poses.indices.maxOf { i ->
+                val radius = PoseEngine.boundingRadius(design.scene.parts[i])
+                (poses[i].position - fit.center).length() + radius
+            }
+            val factor = when {
+                design.scanning -> .76f
+                design.axialView -> .64f + .12f * extension
+                else -> .64f
+            }
+            val desired = halfExtent * factor / extent.coerceAtLeast(.01f)
+            if (scaleOverride != desired) scaleOverride = desired
+        }
+        val positions = design.markers(poses, phase, focus)
+        while (guides.size < positions.size) {
+            val mesh = bank.mesh("guide") { MeshResource.createSphere(radius = .5f) }
+            val guide = Entity()
+            guide.components.set(ModelComponent(mesh, bank.helper("#4AFAF3")))
+            root.addChild(guide)
+            guides.add(guide)
+        }
+        guides.forEachIndexed { index, entity ->
+            entity.enabled = index < positions.size
+            val pos = positions.getOrNull(index) ?: return@forEachIndexed
+            val p = if (focus == null) pos - fit.center else pos
+            entity.components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(p.x, p.y, p.z))
+                val r = .012f - (index % 5) * .0014f
+                setScaleVector(if (design.scanning) Vector3(.004f, .05f, .006f) else Vector3(r, r, r))
+            }
+        }
+    }
+
     fun anchor(id: String): Vec3? = current[id]?.minus(fit.center)
 
     fun snapshot(): Map<String, Vec3> = HashMap(current)
@@ -301,6 +351,12 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         bank.forgetMeshes()
         isolated = null
         pitch = 0f
+        guides.forEach {
+            root.removeChild(it)
+            it.destroy()
+        }
+        guides.clear()
+        assemblyYaw = 0f
         nodes.clear()
         entityToPart.clear()
         current.clear()
@@ -314,10 +370,10 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     }
 
     private fun applyRootTransform() {
-        val s = shownScale * if (spec?.id?.startsWith("detail/") == true && isolated == null) .84f else 1f
+        val s = shownScale
         root.components[TransformComponent::class.java]?.apply {
             setPosition(Vector3(offset.x, offset.y, offset.z))
-            val yaw = Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians)
+            val yaw = Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians + assemblyYaw)
             setQuaternion((Quat4.axisAngle(Vec3(1f, 0f, 0f), pitch) * yaw).toSdk())
             setScaleVector(Vector3(s, s, s))
         }
@@ -345,6 +401,13 @@ class ModelRig(private val bank: ResourceBank, name: String) {
 
         fun radial() {
             val model = spec?.id.orEmpty()
+            if (model == "jet_engine" || (model == "computer" && part.id == "fan")) {
+                RotorMeshes.layers(model, part).forEach { (finish, mesh) ->
+                    val key = "$model:${part.id}:$finish"
+                    meshChild(bank.mesh(key) { upload(key, mesh) }, finish)
+                }
+                return
+            }
             val key = "radial:$model:${part.id}:${part.primitive}:$p"
             meshChild(bank.mesh(key) { upload(key, PartMesh.build(model, part)) })
         }
@@ -356,7 +419,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 val detail = model.startsWith("detail/")
                 if (detail || model in setOf("paper", "golden_gate", "song", "computer")) {
                     val layers = if (detail) {
-                        DetailMeshes.layers(part)
+                        requireNotNull(drawing).layers(part)
                     } else {
                         Exhibits.layers(model, part)
                     }
@@ -402,11 +465,15 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             Primitive.TORUS -> {
                 val outer = need(p.outerRadius, "outerRadius")
                 val inner = need(p.innerRadius, "innerRadius")
-                meshChild(
-                    bank.mesh(
-                        "tor:$outer:$inner",
-                    ) { MeshResource.createTorus(outerRingRadius = outer, innerRingRadius = inner) },
-                )
+                if (spec?.id == "jet_engine") {
+                    radial()
+                } else {
+                    meshChild(
+                        bank.mesh(
+                            "tor:$outer:$inner",
+                        ) { MeshResource.createTorus(outerRingRadius = outer, innerRingRadius = inner) },
+                    )
+                }
                 val tube = max(outer - inner, minCollider)
                 ShapeResource.createBox(Vector3(max(2 * outer, minCollider), tube, max(2 * outer, minCollider)))
             }

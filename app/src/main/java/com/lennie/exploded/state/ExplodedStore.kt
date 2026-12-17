@@ -309,7 +309,17 @@ class ExplodedStore(
         if (!s.canDrill || s.detail != null) return
         val part = model.spec.parts.find { it.id == partId } ?: return
         val content = Anatomy.section(model.id, part) ?: return
-        _state.update { it.copy(trail = listOf(Detail("${model.id}_$partId", content))) }
+        _state.update {
+            it.copy(
+                trail = listOf(
+                    Detail(
+                        "${model.id}_$partId",
+                        content,
+                        running = !s.reducedMotion && (model.id != "song" || s.view.motionOn),
+                    ),
+                ),
+            )
+        }
         host.sound(SoundKind.STEP)
     }
 
@@ -322,9 +332,15 @@ class ExplodedStore(
     fun descend() {
         val d = _state.value.detail ?: return
         if (d.focus.children.isEmpty()) return
-        val next = Detail("${d.key}_${d.selected}", d.focus)
+        val next = Detail("${d.key}_${d.selected}", d.focus, running = d.running, slow = d.slow)
         _state.update { it.copy(trail = it.trail + next) }
         host.sound(SoundKind.STEP)
+    }
+
+    fun playDetail(speed: Boolean = false) = _state.update { s ->
+        val d = s.detail ?: return@update s
+        val next = if (speed) d.copy(slow = !d.slow) else d.copy(running = !d.running)
+        s.copy(trail = s.trail.dropLast(1) + next)
     }
 
     fun toggleDetailFocus() = _state.update { s ->

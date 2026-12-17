@@ -33,9 +33,11 @@ internal fun DetailPanel(state: UiState, store: ExplodedStore) {
     key(d.key) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Type(state.model?.spec?.title.orEmpty(), 25, Ocean, true)
+            Type("Drag to rotate and tilt", 21, Muted)
             if (depth > 1) Type(state.trail.dropLast(1).joinToString("   ›   ") { it.node.title }, 23, Muted)
             Type(d.node.title, 38, bold = true)
             Type(d.node.text, 24, Muted)
+            Type(d.drawing.instruction, 23, Ocean, true)
             d.node.children.forEachIndexed { i, child ->
                 val marker = if (child.children.isEmpty()) "" else "    ›"
                 Key("0${i + 1}    ${child.title}$marker", Modifier.fillMaxWidth(), selected = i == d.selected) {
@@ -82,7 +84,10 @@ internal fun DetailControls(state: UiState, store: ExplodedStore, reset: () -> U
         Key("Next") { store.focusInside((d.selected + 1) % count) }
         if (d.focus.children.isNotEmpty()) Key("Go deeper", primary = true, onClick = store::descend)
         Key(if (d.close) "Show all" else "Isolate", selected = d.close, onClick = store::toggleDetailFocus)
-        Type("Drag to turn and tilt", 22, Muted, false, Modifier.weight(1f), 1)
+        Key(if (d.running) "Pause" else "Run", selected = d.running) { store.playDetail() }
+        if (!d.key.startsWith("song_")) {
+            Key(if (d.slow) "0.25×" else "1×", selected = d.slow) { store.playDetail(speed = true) }
+        }
         Key("Reset", onClick = reset)
         Key("All subjects") { store.showPanel(SidePanel.LAB) }
     }

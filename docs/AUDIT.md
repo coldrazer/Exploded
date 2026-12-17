@@ -72,3 +72,15 @@ The [depth walkthrough](../scripts/depth-smoke.sh) used 46 controls on the offic
 The installed package and the local signed 2.2.0 debug APK matched SHA-256 `6ab8bd2ba877f90591e2f7d79bd8577b118e7f38152e86e7f840e429b289e2c2`.
 
 The depth and workbench walkthroughs ran consecutively in one process. Together they exercised 76 actions, including song playback, a bass solo, the paper results and an engine repair. Renderer logs recorded 129 part loads across 24 scene loads, with zero failed parts. During the latter portion of the run, 46 samples from Android dumpsys meminfo gave approximately 133–149 MiB of proportional set size. Four-second sampling can miss peaks.
+
+## Version 2.3.0 • Fitted components and motion
+
+The prior renderer placed each detail model on the same diagonal and used one box size for most selections. Every level now defines a shared local reference frame. The mesh generator computes a center and a picking box for each child, then moves the mesh into that child's coordinates. The assembled transform puts it back at its original location. Parts can separate along their own axes, with the view adjusting as the span changes.
+
+Moving parts rotate around their assembly pivots. For example, the inner race and cage turn at different rates inside a stationary bearing housing. Charge, heat and load markers illustrate direction and order. Signal and study plots use a moving cursor. Motion at an isolated static surface is a guide for inspection. The visualizations use illustrative proportions and rates. They cannot provide manufacturing tolerances, measured forces, a circuit simulation or a flow solution.
+
+[WorkbenchTest](../app/src/test/java/com/lennie/exploded/state/WorkbenchTest.kt) covers all 295 paths. At assembly each child's padded bounding box has a neighbor no more than 6 mm away in the diagram's local frame. At full separation each pair has at most 1 mm of bounding box overlap on at least one axis. These checks catch gross gaps and crowding. They do not test triangle-level interference. Each path also has a changing transform or tracer, with samples at 21 points around its animation cycle. Geometry checks cover triangle indices, finite vertices, unit normals and mesh size.
+
+The 2.3.0 checks passed 216 domain, 78 app, 149 Worker and 10 Android tests. Kotlin style, Android lint, TypeScript, generated assets and the offline evaluation passed. The local signed debug APK and installed package shared SHA-256 `8eb31d9b3b6085556fb49fe38ceef125560f70fe41de031827e5f66b5f8e6cb6`. The original Android application ID is retained for update compatibility. The author credit is Christopher Guerrero.
+
+The [motion walkthrough](../scripts/motion-smoke.sh) performed 56 control actions and saved 20 screenshots in one PICO emulator process. Renderer logs showed 135 part loads over 27 scenes with no failed part loads. Android reported an active music AudioTrack while the bass stem was running. The walkthrough returned to the engine after the paper. Visual checks and screen recordings are from the emulator. Physical headset performance and subjective audio quality remain untested.

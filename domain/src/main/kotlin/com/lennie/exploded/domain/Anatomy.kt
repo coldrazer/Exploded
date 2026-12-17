@@ -24,37 +24,15 @@ data class Detail(
     val key: String,
     val node: Element,
     val selected: Int = 0,
-    val spread: Float = .92f,
+    val spread: Float = .88f,
     val close: Boolean = false,
     val zoom: Float = .8f,
+    val running: Boolean = false,
+    val slow: Boolean = false,
+    val drawing: DetailMeshes = DetailMeshes(key, node),
 ) {
     val focus get() = node.children[selected]
-    val scene: SceneSpec by lazy {
-        val colors = listOf(ColorToken.COPPER, ColorToken.METAL, ColorToken.ACCENT, ColorToken.BRASS)
-        val parts = node.children.mapIndexed { i, child ->
-            val t = i - node.children.lastIndex * .5f
-            val size = if (child.glyph == "page") .235f else .205f
-            val slide = Vec3(.228f * t, .061f * t, .026f * t)
-            val axis = slide.normalized().let { if (it == Vec3.ZERO) Vec3(1f, 0f, 0f) else it }
-            Part(
-                "p${i}_${child.glyph}", child.title, Primitive.BOX,
-                PrimitiveParams(size = listOf(.16f, size, .116f)),
-                listOf(0f, 0f, t * .118f), colorToken = colors[i % colors.size],
-                explodeAxis = listOf(axis.x, axis.y, axis.z), explodeDistance = slide.length(),
-                function = child.text, failureEffect = "",
-            )
-        }
-        SceneSpec(
-            1,
-            "detail/$key",
-            node.title,
-            node.title,
-            node.text,
-            parts,
-            parts.map { AssemblyStep(listOf(it.id), it.function) },
-            emptyList(),
-        )
-    }
+    val scene get() = drawing.scene
 }
 
 internal val joint = item(

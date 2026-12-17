@@ -230,7 +230,7 @@ internal fun LabTab(state: UiState, store: ExplodedStore) {
             }
             else -> {
                 Type("Pull it apart", 39, bold = true)
-                Type("Five subjects  /  Select one to explore", 24, Muted, false)
+                Type("By Christopher Guerrero", 24, Muted, false)
                 subjects.forEachIndexed { i, (id, title, subtitle) ->
                     val active = id == state.model?.id
                     Row(

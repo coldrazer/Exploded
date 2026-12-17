@@ -1,6 +1,7 @@
 package com.lennie.exploded.scene
 
 import com.lennie.exploded.domain.Cutaway
+import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Emphasis
 import com.lennie.exploded.domain.MotionEngine
 import com.lennie.exploded.domain.PartPose
@@ -39,6 +40,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val bench: com.lennie.exploded.domain.Bench? = null,
         val spread: Float = 0f,
         val close: Boolean = false,
+        val detail: Detail? = null,
     )
 
     private var inputs: Inputs? = null
@@ -48,6 +50,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     private var transitionStartNs: Long? = null
     private var motionStartNs: Long? = null
     private var elapsed = 0f
+    private val phases = mutableMapOf<String, Float>()
     private val orientations = mutableMapOf<String, Pair<Float, Float>>()
 
     /** Applies new inputs. Returns true when at least one frame is needed. */
@@ -59,6 +62,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         if (switching && spec.id.startsWith("detail/") && oldId != null) {
             orientations[oldId] = scene.primary.orientation
         }
+        scene.primary.drawing = next.detail?.drawing
+        if (next.detail == null) phases.clear()
         if (scene.primary.spec != spec || prev?.spec != spec || !scene.primary.ready) {
             targets = emptyList()
             motionStartNs = null
@@ -115,7 +120,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     }
 
     /** Draws one frame. Returns true while something is still moving. */
-    fun frame(nowNs: Long): Boolean {
+    fun frame(nowNs: Long, audioSlot: Int = -1): Boolean {
         val i = inputs ?: return false
         val spec = i.spec ?: return false
         if (pendingTransition) {
@@ -133,8 +138,23 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             }
             if (t >= 1f) transitionStartNs = null else transitioning = true
         }
-        val moving = i.motionOn && spec.motion != null
-        if (moving) {
+        val d = i.detail
+        val moving = i.motionOn && (spec.motion != null || d != null)
+        if (d != null) {
+            val drawing = d.drawing
+            var phase = phases[d.key] ?: 0f
+            if (moving) {
+                val delta = motionStartNs?.let { ((nowNs - it) / 1e9f).coerceIn(0f, .1f) } ?: 0f
+                motionStartNs = nowNs
+                phase = (phase + delta * i.motionSpeed / drawing.seconds) % 1f
+                if (audioSlot >= 0 && d.key.startsWith("song_") && (phase * 16).toInt() != audioSlot) {
+                    phase = audioSlot / 16f
+                }
+                phases[d.key] = phase
+            }
+            scene.primary.frameDrawing(poses, phase, d.selected.takeIf { d.close })
+            poses = drawing.animate(poses, phase)
+        } else if (moving) {
             val dt = motionStartNs?.let { ((nowNs - it) / 1e9f).coerceIn(0f, .1f) } ?: 0f
             motionStartNs = nowNs
             val speed = if (i.reducedMotion) i.motionSpeed * REDUCED_SPEED else i.motionSpeed

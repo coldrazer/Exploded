@@ -1,4 +1,4 @@
-# Exploded 2.2 lab guide
+# Exploded 2.3 lab guide
 
 Open **Lab** beside Settings on the selected exhibit. The native PICO volume keeps the controls in reach while the scene changes. Drag a chart to see depth. **Reset view** restores its orientation. For small targets, use the station, step, row, column and bar controls in the panels.
 

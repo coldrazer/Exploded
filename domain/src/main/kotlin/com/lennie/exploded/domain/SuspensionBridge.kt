@@ -26,14 +26,29 @@ object SuspensionBridge {
                 trim.box(-.007f, 0f, 0f, .034f, .023f, .025f)
                 white.box(.017f, -.003f, 0f, .014f, .016f, .025f)
                 grey.box(.02f, .002f, 0f, .012f, .008f, .026f)
-                for (x in listOf(-.017f, -.007f, .017f)) grey.box(x, -.014f, 0f, .008f, .008f, .028f)
+                with(Piece()) {
+                    for (x in listOf(-.017f, -.007f, .017f)) {
+                        grey.pipe(v(x, -.014, -.015), v(x, -.014, .015), .005, n = 14)
+                        white.pipe(v(x, -.014, -.016), v(x, -.014, .016), .002, n = 10)
+                    }
+                }
+                for (s in sides) white.box(.024f, -.005f, .008f * s, .002f, .0025f, .005f)
             }
             "deck" -> {
                 grey.box(0f, 0f, 0f, .84f, .012f, .088f)
                 for (i in -2..2) repeat(32) {
                     white.box((it - 15.5f) * .026f, .0065f, i * .014f, .013f, .001f, .0016f)
                 }
-                sides.forEach { red.box(0f, .007f, it * .043f, .84f, .007f, .003f) }
+                for (s in sides) {
+                    red.box(0f, .007f, s * .043f, .84f, .007f, .003f)
+                    red.box(0f, .016f, s * .043f, .84f, .002f, .002f)
+                    repeat(81) { red.box(it * .0104f - .416f, .012f, s * .043f, .0014f, .008f, .002f) }
+                    repeat(15) { i ->
+                        val x = i * .057f - .399f
+                        grey.box(x, .023f, s * .04f, .0014f, .032f, .0014f)
+                        white.box(x, .04f, s * .038f, .003f, .002f, .006f)
+                    }
+                }
             }
             "truss" -> for (s in sides) {
                 val z = s * .044f
@@ -78,6 +93,10 @@ object SuspensionBridge {
                     val y = -.126f + i * .058f
                     red.box(x, y, 0f, .025f, .012f, .12f)
                     trim.box(x, y - .006f, 0f, .027f, .003f, .12f)
+                    for (d in sides) {
+                        red.box(x, y - .012f, d * .038f, .022f, .012f, .02f)
+                        grey.box(x, y, d * .02f, .026f, .004f, .016f)
+                    }
                 }
             }
             "saddles" -> for (s in sides) for (d in sides) {
@@ -90,6 +109,13 @@ object SuspensionBridge {
                 white.box(x, 0f, 0f, .056f, .09f, .163f)
                 grey.box(x, -.041f, 0f, .074f, .018f, .18f)
                 grey.box(x, .043f, 0f, .063f, .014f, .168f)
+                repeat(5) { grey.box(x, it * .014f - .027f, 0f, .0565f, .001f, .164f) }
+                if (pier) {
+                    for (d in sides) {
+                        red.box(x, .054f, d * .059f, .043f, .012f, .042f)
+                        grey.box(x, .051f, d * .059f, .05f, .006f, .05f)
+                    }
+                }
                 if (!pier) for (d in sides) red.box(x, .05f, d * .047f, .026f, .017f, .025f)
             }
         }

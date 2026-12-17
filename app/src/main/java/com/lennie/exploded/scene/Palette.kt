@@ -53,7 +53,7 @@ object Palette {
 
     /** Linear-space emissive tints for emphasis, as RGB. */
     val CURRENT_GLOW = floatArrayOf(0.30f, 0.14f, 0.05f)
-    val SELECTED_GLOW = floatArrayOf(0.55f, 0.26f, 0.08f)
+    val SELECTED_GLOW = floatArrayOf(0.22f, 0.09f, 0.018f)
     val FAILED_GLOW = floatArrayOf(0.60f, 0.02f, 0.02f)
 
     /** Colorblind emphasis: blue for focus, yellow for selection, vermillion-free failure in deep blue. */

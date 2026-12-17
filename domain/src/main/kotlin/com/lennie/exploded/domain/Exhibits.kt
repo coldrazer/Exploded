@@ -21,18 +21,41 @@ object Exhibits {
         when (model) {
             "song" -> {
                 val hits = Afterglow.pattern[part.id].orEmpty()
+                ink(dark).box(0f, 0f, -.031f, .66f, .066f, .016f)
+                for (s in listOf(-1, 1)) {
+                    ink(ColorToken.DARK_METAL).box(0f, .030f * s, 0f, .66f, .005f, .063f)
+                }
                 repeat(16) { i ->
                     val x = (i - 7.5f) * .041f
                     val h = if (i in hits) .055f else .009f
                     val cell = if (i in hits) body else ink(ColorToken.METAL)
-                    cell.box(x, 0f, 0f, .033f, h, if (i in hits) .073f else .018f)
-                    if (i in hits) ink(dark).box(x, 0f, .037f, .005f, .03f, .003f)
+                    ink(ColorToken.DARK_METAL).box(x, 0f, -.014f, .038f, .055f, .018f)
+                    cell.box(x, 0f, .014f, .033f, h, .038f)
+                    ink(light).box(x, .023f, .034f, if (i % 4 == 0) .024f else .008f, .002f, .003f)
+                    if (i in hits) {
+                        repeat(9) { j ->
+                            val amp = sin((j + 1) * .64f + i) * .024f
+                            ink(
+                                dark,
+                            ).box(
+                                x + (j - 4) * .003f,
+                                amp * .25f,
+                                .034f,
+                                .002f,
+                                kotlin.math.abs(amp) * .5f + .003f,
+                                .003f,
+                            )
+                        }
+                    }
                 }
             }
             "golden_gate" -> return SuspensionBridge.layers(part.id)
             "paper" -> {
                 base()
                 val page = pages.indexOf(part.id)
+                for (i in 0..page) ink(orange).box(.126f, .139f - i * .024f, 0f, .014f, .017f, .006f)
+                repeat(9) { i -> ink(dark).box(-.118f, .138f - i * .034f, .004f, .006f, .007f, .002f) }
+                repeat(3) { i -> ink(ColorToken.METAL).box(0f, -.163f, .002f * i - .002f, .248f, .0008f, .0005f) }
                 val pen = ink(dark)
                 val accent = ink(if (page % 2 == 0) orange else ColorToken.COPPER)
                 accent.box(-.077f, .137f, .005f, .06f, .009f, .002f)
@@ -46,9 +69,10 @@ object Exhibits {
                         }
                     }
                 }
-                repeat(4) {
-                    val h = (.02f + .011f * ((page + it) % 5))
-                    accent.box(.018f + it * .022f, -.076f + h / 2, .006f, .014f, h, .003f)
+                val counts = Study().analyze(Score()).counts
+                counts.forEachIndexed { i, n ->
+                    val h = .003f + .019f * (if (page == 4) minOf(1, n) else n)
+                    accent.box(.014f + i * .006f, -.076f + h / 2, .006f, .0045f, h, .003f)
                 }
                 accent.box(.096f, -.14f, .005f, .022f, .008f, .002f)
             }
@@ -61,6 +85,13 @@ object Exhibits {
                         ink(ColorToken.METAL).box(0f, sign * .21f, z, .36f, .015f, .006f)
                     }
                     "board" -> {
+                        for (s in listOf(-1f, 1f)) {
+                            ink(dark).box(-.04f + s * .046f, .07f, z, .006f, .093f, .012f)
+                            ink(dark).box(-.04f, .07f + s * .046f, z, .093f, .006f, .012f)
+                        }
+                        repeat(10) { i ->
+                            ink(ColorToken.BRASS).box(-.139f, i * .014f - .053f, z, .016f, .01f, .013f)
+                        }
                         // Copper traces fan out from a socket to the memory and expansion slots.
                         val copper = ink(ColorToken.COPPER)
                         repeat(20) { i ->
@@ -104,13 +135,17 @@ object Exhibits {
                         }
                     }
                     "cpu" -> {
-                        for (i in 0..9)for (j in 0..9) {
+                        for (i in 0..9) for (j in 0..9) {
                             ink(
                                 ColorToken.BRASS,
                             ).box((i - 4.5f) * .007f, (j - 4.5f) * .007f, -face, .003f, .003f, .006f)
                         }
                         ink(dark).box(0f, 0f, z, .065f, .065f, .004f)
                         ink(ColorToken.BRASS).box(0f, 0f, z + .003f, .044f, .044f, .003f)
+                        ink(ColorToken.COPPER).box(0f, 0f, z + .009f, .079f, .078f, .009f)
+                        repeat(19) { i ->
+                            ink(ColorToken.METAL).box(i * .004f - .036f, 0f, z + .028f, .0018f, .074f, .03f)
+                        }
                     }
                     "psu" -> repeat(14) {
                         ink(dark).box(it * .014f - .09f, 0f, z, .007f, .056f, .006f)

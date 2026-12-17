@@ -1,7 +1,6 @@
 package com.lennie.exploded.state
 
 import com.lennie.exploded.domain.Afterglow
-import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
 import com.lennie.exploded.domain.FaultLab
 import com.lennie.exploded.domain.MotionEngine
@@ -9,6 +8,8 @@ import com.lennie.exploded.domain.PartMesh
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.Primitive
 import com.lennie.exploded.domain.RepairPhase
+import com.lennie.exploded.domain.RotorMeshes
+import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.domain.ViewMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
@@ -47,15 +48,44 @@ class WorkbenchTest {
                 assertTrue(parts.size in 2..4)
                 val poses = PoseEngine.poses(d.scene, ViewMode.Free(1f))
                 assertEquals(parts.size, poses.map { it.position }.distinct().size)
+                val home = PoseEngine.poses(d.scene, ViewMode.Free(0f))
+                fun gap(i: Int, j: Int, open: Boolean): Float {
+                    val centers = if (open) poses else home
+                    val vector = centers[i].position - centers[j].position
+                    val a = requireNotNull(parts[i].params.size)
+                    val b = requireNotNull(parts[j].params.size)
+                    return listOf(vector.x, vector.y, vector.z).mapIndexed { k, x ->
+                        abs(x) - .5f * (a[k] + b[k])
+                    }.max()
+                }
+                for (i in parts.indices) {
+                    val others = parts.indices.filter { it != i }
+                    val clearance = others.minOf { gap(i, it, false) }
+                    val separated = others.minOf { gap(i, it, true) }
+                    assertTrue("${d.key} part $i is disconnected", clearance <= .006f)
+                    assertTrue("${d.key} part $i still overlaps", separated >= -.001f)
+                }
+                val animation = d.drawing
+                fun tracers(phase: Float) = animation.markers(home, phase, null)
+                assertTrue(d.key, animation.animate(home, .17f) != home || tracers(0f) != tracers(.17f))
+                for (sample in 0..20) {
+                    val phase = sample / 20f
+                    assertTrue(tracers(phase).all { it.length().isFinite() })
+                    animation.animate(poses, phase).forEach {
+                        assertTrue(it.position.length().isFinite())
+                        assertTrue(abs(it.rotation.rotate(Vec3(1f, 0f, 0f)).length() - 1f) < .001f)
+                    }
+                }
                 store.detailSpread(.42f)
                 store.toggleDetailFocus()
                 store.detailSpread(.66f)
                 for ((index, part) in parts.withIndex()) {
-                    val layers = DetailMeshes.layers(part)
+                    val layers = d.drawing.layers(part)
                     assertTrue(part.name, layers.isNotEmpty())
                     for (mesh in layers.values) {
                         assertTrue(mesh.vertices.size in 3..65535)
                         assertTrue(mesh.vertices.all { it.length().isFinite() })
+                        assertTrue(mesh.normals.all { abs(it.length() - 1f) < .001f })
                         assertTrue(mesh.indices.all { it in mesh.vertices.indices })
                     }
                     store.selectPart(part.id)
@@ -190,14 +220,18 @@ class WorkbenchTest {
     fun uploadedGeometryHasFiniteNormalsAndValidTriangleIndices() {
         subjects.map(TestSpecs::load).forEach { spec ->
             spec.parts.forEach parts@{ p ->
-                val shapes = when (p.primitive) {
-                    Primitive.BOX -> Exhibits.layers(spec.id, p).values
-                    Primitive.CYLINDER, Primitive.GEAR, Primitive.CONE -> listOf(PartMesh.build(spec.id, p))
-                    else -> return@parts
+                val shapes = if (spec.id == "jet_engine" || (spec.id == "computer" && p.id == "fan")) {
+                    RotorMeshes.layers(spec.id, p).values
+                } else {
+                    when (p.primitive) {
+                        Primitive.BOX -> Exhibits.layers(spec.id, p).values
+                        Primitive.CYLINDER, Primitive.GEAR, Primitive.CONE -> listOf(PartMesh.build(spec.id, p))
+                        else -> return@parts
+                    }
                 }
                 assertTrue(shapes.isNotEmpty())
                 shapes.forEach {
-                    assertTrue(it.vertices.isNotEmpty())
+                    assertTrue(it.vertices.size in 3..65535)
                     assertEquals(it.vertices.size, it.normals.size)
                     assertEquals(0, it.indices.size % 3)
                     assertTrue(it.indices.all { index -> index in it.vertices.indices })

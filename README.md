@@ -1,8 +1,23 @@
 # Exploded
 
+A spatial workbench by **Christopher Guerrero** for PICO.
+
 Take apart a jet engine, follow a load across the Golden Gate Bridge, inspect a running PC, solo a bass line, and check a paper's claim against the music you just heard. All five experiences run offline in a native PICO spatial app.
 
-![Golden Gate Bridge in the PICO emulator](docs/views/golden_gate.png)
+![Turbofan in the PICO emulator](docs/views/jet_engine.png)
+
+## Watch it work
+
+Open **Jet engine → Parts → Inside** beside **Concentric shafts**. Choose **Rolling bearing → Go deeper**. Press **Assemble** while it runs. The inner race drives the ball cage while the outer ring stays still. Use **Pause** to examine a contact point. Touch **1×** for quarter speed and **0.25×** to return to normal speed.
+
+| Exploded | Assembled |
+| --- | --- |
+| [![Separated bearing components](docs/views/bearing.png)](docs/views/bearing.png) | [![Bearing in operation](docs/views/bearing_closed.png)](docs/views/bearing_closed.png) |
+| [![Fan blades, attachment and disk](docs/views/fan_open.png)](docs/views/fan_open.png) | [![Fan rotor](docs/views/fan_closed.png)](docs/views/fan_closed.png) |
+
+On the bridge, seat the [main cable inside its clamp](docs/views/clamp.png). For the computer, look at the [processor](docs/views/processor.png), [heat sink](docs/views/package.png) and [logic gate](docs/views/gate.png). The teal dots show an illustrative path for air, load, heat or signal transfer. In a static section they guide your eye across the interfaces.
+
+Song detail views start quietly unless music is already running. **Run** plays just that stem. The cursor follows the sixteenth-note clock. Short waveform plots magnify the signal for inspection. The paper uses a slower scan to compare aligned counts, sets and histograms. Reduced motion starts the detail views paused.
 
 ## Open a component
 
@@ -64,7 +79,7 @@ The first build downloads dependencies. No account or API key is needed to run t
 
 ## Verify the build
 
-With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last three commands use PICO CLI to exercise the app and capture spatial screenshots. Start each on **Explore** with the jet selected and the app freshly launched.
+With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last four commands use PICO CLI to exercise the app and capture spatial screenshots. Start each on **Explore** with the jet selected and the app freshly launched.
 
 ```sh
 scripts/check.sh
@@ -73,6 +88,7 @@ adb shell am instrument -w com.lennie.exploded.test/androidx.test.runner.Android
 scripts/workbench-smoke.sh
 scripts/lab-smoke.sh
 scripts/depth-smoke.sh
+scripts/motion-smoke.sh
 ```
 
 See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope of the original prototype.
@@ -81,10 +97,10 @@ See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope o
 
 - [app](app/src/main/java/com/lennie/exploded) contains the spatial scene, Compose panels, state, Room persistence and audio playback.
 - [domain](domain/src/main/kotlin/com/lennie/exploded/domain) contains the mesh builders, score and synthesizer, fault scenarios and scene validation.
-- [Anatomy.kt](domain/src/main/kotlin/com/lennie/exploded/domain/Anatomy.kt), ComputerSections.kt and ScoreSections.kt define the five component trees. DetailMeshes.kt builds the selected diagram on demand.
+- [Anatomy.kt](domain/src/main/kotlin/com/lennie/exploded/domain/Anatomy.kt), ComputerSections.kt and ScoreSections.kt define the five component trees. [DetailMeshes.kt](domain/src/main/kotlin/com/lennie/exploded/domain/DetailMeshes.kt) constructs the local frame, mesh bounds and moving guides. Propulsion.kt, BridgeSections.kt, Electronics.kt and SignalDrawings.kt define the assemblies and plots.
 - [scripts/exhibits.py](scripts/exhibits.py) and [scripts/gen_curated.py](scripts/gen_curated.py) define the bundled content. Run `python3 scripts/gen_curated.py` to regenerate the curated directory after editing its sources.
 - [schema](schema) contains the shared scene format and validation fixtures.
 
 ## Credits and licensing
 
-The original Exploded prototype by Lennie Guerrero credits Claude. OpenAI Codex (GPT-6) assisted with this rebuild, including implementation, test development and emulator verification. The original MIT notice is preserved in [LICENSE-MIT](LICENSE-MIT). The rebuild uses the repository's [Apache 2.0 license](LICENSE). Third-party dependencies retain their own licenses.
+Exploded was created by Christopher Guerrero. The original prototype credits Claude. OpenAI Codex (GPT-6) assisted with this rebuild, including implementation, test development and emulator verification. The corrected MIT attribution appears in [LICENSE-MIT](LICENSE-MIT). The rebuild uses the repository's [Apache 2.0 license](LICENSE). Third-party dependencies retain their own licenses.

@@ -23,7 +23,7 @@ class PartMesh {
         }
     }
 
-    private fun quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3) {
+    internal fun quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3) {
         triangle(a, b, c)
         triangle(c, d, a)
     }

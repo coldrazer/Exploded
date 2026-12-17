@@ -538,6 +538,7 @@ private fun SettingsTab(state: UiState, store: ExplodedStore) {
         modifier = Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
+        SectionTitle("Exploded   /   Christopher Guerrero")
         if (state.generationConfigured) {
             // Explanation depth (add-on 5)
             SectionTitle("Explain it for")

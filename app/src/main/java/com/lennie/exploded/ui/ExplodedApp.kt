@@ -77,10 +77,13 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
             ViewMode.Free(d.spread),
             selected = d.scene.parts[d.selected].id,
             close = d.close,
+            detail = d,
+            motionOn = d.running,
+            motionSpeed = if (d.slow) .25f else 1f,
             spread = d.zoom,
             colorblind = state.a11y.colorblind,
             reducedMotion = state.reducedMotion,
-            animate = d.spread == 0f || d.spread == 1f || d.spread == .92f,
+            animate = d.spread == 0f || d.spread == 1f || d.spread == .88f,
         )
     }
     val preview = state.streamPreview
@@ -130,12 +133,13 @@ fun ExplodedApp(store: ExplodedStore) {
     val sounds = remember { Sounds() }
     val song = remember { SongPlayer() }
     var songSlot by remember { mutableIntStateOf(-1) }
-    val playing = state.detail == null && state.model?.id == "song" && state.view.motionOn && !state.muted &&
+    val solo = state.detail?.key?.substringAfter("song_")?.substringBefore('_') ?: state.selectedPartId
+    val playing = state.model?.id == "song" && (state.detail?.running ?: state.view.motionOn) && !state.muted &&
         state.freeExplore && state.streamPreview == null
-    val mix = state.experiment?.score ?: remember(state.selectedPartId) {
-        Score(
-            solo = Afterglow.pattern.keys.indexOf(state.selectedPartId).takeIf { it >= 0 },
-        )
+    val mix = if (state.detail == null && state.experiment != null) {
+        state.bench.score
+    } else {
+        remember(solo) { Score(solo = Afterglow.pattern.keys.indexOf(solo).takeIf { it >= 0 }) }
     }
     LaunchedEffect(mix) { song.mix = mix }
     LaunchedEffect(mix.tracks, playing) { if (playing) song.prepare(mix) }
@@ -210,7 +214,7 @@ fun ExplodedApp(store: ExplodedStore) {
         if (!sceneReady || !director.update(inputs)) return@LaunchedEffect
         if (scene.primary.failedParts > 0) store.reportSkipped(scene.primary.failedParts)
         do {
-            val more = withFrameNanos { director.frame(it) }
+            val more = withFrameNanos { director.frame(it, songSlot) }
             if (latest.detail == null && latest.view.labels && latest.experiment == null) revision++
         } while (more)
     }
