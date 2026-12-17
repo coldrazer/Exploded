@@ -25,3 +25,7 @@ Choose an overlay under Tools. Thermal colors use the cycle model. Pressure, cur
 ### 6. contextual spatial instructor
 
 Open Instructor from Tools or a detail. Ask about the last handled component, review highlights, and start its motion. The configured proxy supplies AI responses. Offline mode uses authored notes. Dictate uses a system recognition activity when available. Confirm the transcript before sending it. Read aloud needs a TTS engine. This emulator had neither speech service. The AI response path was tested with a fake provider.
+
+### 7. reversible visual time controls
+
+In Tools or an open component, choose Time control. Scrub the 240-step cycle, freeze, reverse, advance by one frame or use 0.01× playback. Mark A and B, then jump between the two poses. The song uses a silent visual cursor and the paper advances through its sections. Exit time control to return to normal playback.

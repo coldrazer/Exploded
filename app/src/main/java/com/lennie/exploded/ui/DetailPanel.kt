@@ -32,6 +32,7 @@ internal fun DetailPanel(state: UiState, store: ExplodedStore) {
     }
     key(d.key) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            TimePanel(state, store)
             InstructorPanel(state, store)
             LensPanel(d)
             if (!d.close) TrayPanel()

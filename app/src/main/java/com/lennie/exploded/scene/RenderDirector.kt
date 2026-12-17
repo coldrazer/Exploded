@@ -11,6 +11,7 @@ import com.lennie.exploded.domain.PartPose
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.SceneSpec
 import com.lennie.exploded.domain.StreamPreview
+import com.lennie.exploded.domain.TimeDial
 import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.domain.ViewMode
 
@@ -44,6 +45,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spread: Float = 0f,
         val close: Boolean = false,
         val detail: Detail? = null,
+        val dial: TimeDial? = null,
         val overlay: Field? = null,
         val cascade: Cascade? = null,
         val physical: Boolean = false,
@@ -58,6 +60,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     private var pendingTransition = false
     private var transitionStartNs: Long? = null
     private var motionStartNs: Long? = null
+    var currentCycle = 0f
+        private set
     private var elapsed = 0f
     private val phases = mutableMapOf<String, Float>()
     private val orientations = mutableMapOf<String, Pair<Float, Float>>()
@@ -93,6 +97,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spec = next.spec ?: return false
         val oldId = scene.primary.spec?.id
         val switching = oldId != spec.id
+        if (switching) currentCycle = 0f
         if (switching && spec.id.startsWith("detail/") && oldId != null) {
             orientations[oldId] = scene.primary.orientation
         }
@@ -175,11 +180,16 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         }
         val rest = poses
         val d = i.detail
-        val moving = i.motionOn && (spec.motion != null || d != null)
+        val dial = i.dial
+        val manual = dial?.cycle(nowNs, d?.drawing?.seconds ?: 1f / MotionEngine.CYCLES_PER_SECOND)
+        val moving = if (dial != null)dial.speed != 0f else i.motionOn && (spec.motion != null || d != null)
         if (d != null) {
             val drawing = d.drawing
             var phase = phases[d.key] ?: 0f
-            if (moving) {
+            if (manual != null) {
+                phase = manual
+                phases[d.key] = phase
+            } else if (moving) {
                 val delta = motionStartNs?.let { ((nowNs - it) / 1e9f).coerceIn(0f, .1f) } ?: 0f
                 motionStartNs = nowNs
                 phase = (phase + delta * i.motionSpeed / drawing.seconds) % 1f
@@ -188,8 +198,19 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
                 }
                 phases[d.key] = phase
             }
+            currentCycle = phase
             scene.primary.fitDrawing(poses, d.selected.takeIf { d.close })
             poses = drawing.animate(poses, phase)
+        } else if (manual != null) {
+            currentCycle = manual
+            poses = MotionEngine.apply(spec, poses, manual, i.stopped)
+            if (spec.id == "song")scene.primary.playhead((manual * 16).toInt(), i.spread)
+            if (spec.id == "paper") {
+                val reading = (manual * poses.size).toInt()
+                poses = poses.mapIndexed { index, p ->
+                    if (index == reading) p.copy(position = p.position + Vec3(0f, .06f, .08f)) else p
+                }
+            }
         } else if (moving) {
             val dt = motionStartNs?.let { ((nowNs - it) / 1e9f).coerceIn(0f, .1f) } ?: 0f
             motionStartNs = nowNs
@@ -197,13 +218,14 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             // Accumulate phase instead of multiplying the full run time by each new speed.
             if (dt == 0f) elapsed = 0f
             elapsed += dt * speed
+            currentCycle = MotionEngine.cyclesAt(elapsed) % 1f
             poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt(elapsed, 1f), i.stopped)
         }
         i.cascade?.let { poses = it.deform(poses, if (i.reducedMotion) 0f else nowNs.rem(10000000000L) * 1e-9f) }
         poses = hands?.apply(poses, rest, nowNs) ?: poses
         if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
         if (d == null) {
-            val phase = if (i.reducedMotion)0f else (nowNs % 3000000000L) / 3000000000f
+            val phase = manual ?: if (i.reducedMotion)0f else (nowNs % 3000000000L) / 3000000000f
             scene.primary.showMarkers(i.overlay?.markers(poses, phase).orEmpty(), null, false)
         }
         displayed = poses
@@ -211,7 +233,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         scene.primary.applyPoses(poses, looks(i, targets), i.colorblind, hands, i.overlay)
         i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
         val vibration = i.cascade?.let { it.subject == "jet_engine" && it.step > 1 && !i.reducedMotion } == true
-        return i.overlay != null && !i.reducedMotion || transitioning || moving || vibration || hands?.settling == true
+        val flow = i.overlay != null && !i.reducedMotion && manual == null
+        return flow || transitioning || moving || vibration || hands?.settling == true
     }
 
     /** Looks are decided on the target poses so a spinning part doesn't flicker in and out of the cut. */

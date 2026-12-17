@@ -80,6 +80,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
             close = d.close,
             highlight = state.lesson.highlights,
             detail = d,
+            dial = state.dial,
             physical = state.physical,
             handsEnabled = state.directHands, depth = state.trail.size, layoutRevision = state.layoutRevision,
             motionOn = d.running,
@@ -108,6 +109,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         pulls = if (free && preview == null) state.view.pulls else emptyMap(),
         selected = station?.id ?: state.selectedPartId,
         highlight = state.highlight + if (state.directHands) state.lesson.highlights else emptySet(),
+        dial = state.dial,
         overlay = state.field,
         cascade = state.simulation,
         failed = state.simulation?.damaged ?: state.failedParts,
@@ -142,7 +144,7 @@ fun ExplodedApp(store: ExplodedStore) {
     val song = remember { SongPlayer() }
     var songSlot by remember { mutableIntStateOf(-1) }
     val solo = state.detail?.key?.substringAfter("song_")?.substringBefore('_') ?: state.selectedPartId
-    val requested = state.simulation != null || (state.detail?.running ?: state.view.motionOn)
+    val requested = state.dial == null && (state.simulation != null || (state.detail?.running ?: state.view.motionOn))
     val playing = state.model?.id == "song" && requested && !state.muted &&
         state.freeExplore && state.streamPreview == null
     val mix = state.simulation?.mix() ?: if (state.detail == null && state.experiment != null) {
@@ -220,7 +222,15 @@ fun ExplodedApp(store: ExplodedStore) {
         fitInfo
     }
 
-    LaunchedEffect(songSlot, state.explode, playing, state.reducedMotion, state.experiment != null) {
+    LaunchedEffect(
+        songSlot,
+        state.explode,
+        playing,
+        state.reducedMotion,
+        state.experiment != null,
+        state.dial != null,
+    ) {
+        if (state.dial != null)return@LaunchedEffect
         scene.primary.playhead(
             if (playing && !state.reducedMotion && state.experiment == null) songSlot else -1,
             state.explode,

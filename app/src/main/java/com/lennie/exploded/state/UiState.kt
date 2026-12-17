@@ -20,6 +20,7 @@ import com.lennie.exploded.domain.Leitner
 import com.lennie.exploded.domain.Part
 import com.lennie.exploded.domain.QuizItem
 import com.lennie.exploded.domain.SceneSpec
+import com.lennie.exploded.domain.TimeDial
 import com.lennie.exploded.domain.TourStop
 import com.lennie.exploded.domain.ViewMode
 
@@ -175,6 +176,7 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val timeline: TimeDial? = null,
     val instruction: Lesson = Lesson(),
     val handled: String? = null,
     val layer: String? = null,
@@ -227,6 +229,7 @@ data class UiState(
     val compare: CompareState = CompareState(),
 ) {
     val detail get() = trail.lastOrNull()
+    val dial get() = timeline?.takeIf { directHands && it.scene == (detail?.scene?.id ?: model?.id) }
     val field get() = layer?.takeIf {
         directHands && detail == null && it in Fields.options(model?.id.orEmpty())
     }?.let { Fields.field(it, bench) }

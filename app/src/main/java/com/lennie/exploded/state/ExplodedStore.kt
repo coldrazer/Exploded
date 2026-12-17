@@ -24,6 +24,7 @@ import com.lennie.exploded.domain.PromptRules
 import com.lennie.exploded.domain.QuizScoring
 import com.lennie.exploded.domain.RepairPhase
 import com.lennie.exploded.domain.StreamPreview
+import com.lennie.exploded.domain.TimeDial
 import com.lennie.exploded.domain.ViewMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -170,6 +171,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                timeline = null,
                 handled = null,
                 instruction = Lesson(),
                 layer = null,
@@ -264,6 +266,8 @@ class ExplodedStore(
     // ---- explode and steps ----
 
     fun simulate(value: Cascade?) = _state.update { it.copy(cascade = value) }
+
+    fun setDial(dial: TimeDial?) = _state.update { it.copy(timeline = dial) }
 
     fun setLayer(name: String?) = _state.update { it.copy(layer = name) }
 
