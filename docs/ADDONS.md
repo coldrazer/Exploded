@@ -21,3 +21,7 @@ Open **Parts tray** in Tools or a detail view. Sort loose pieces or the full ass
 ### 5. scientific visualization layers
 
 Choose an overlay under Tools. Thermal colors use the cycle model. Pressure, current, magnetism, load and evidence routes are illustrative. Markers follow moved parts. Spectrum samples the first active 64 ms of each original stem and colors by peak frequency weighted by mix level. Lab settings supply the numerical readouts. Tap the selected mode to clear.
+
+### 6. contextual spatial instructor
+
+Open Instructor from Tools or a detail. Ask about the last handled component, review highlights, and start its motion. The configured proxy supplies AI responses. Offline mode uses authored notes. Dictate uses a system recognition activity when available. Confirm the transcript before sending it. Read aloud needs a TTS engine. This emulator had neither speech service. The AI response path was tested with a fake provider.

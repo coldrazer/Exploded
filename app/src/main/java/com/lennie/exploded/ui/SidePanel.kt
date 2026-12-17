@@ -324,6 +324,7 @@ private fun ModelTab(state: UiState, store: ExplodedStore) {
                 return@Column
             }
         }
+        if (state.directHands) InstructorPanel(state, store)
         if (state.directHands) TrayPanel()
         ViewTools(state, store)
         FaultList(state, store)

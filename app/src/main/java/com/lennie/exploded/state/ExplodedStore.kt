@@ -95,6 +95,7 @@ class ExplodedStore(
         override fun open(model: LoadedModel) = show(model)
     }
 
+    val instructor = Instructor(host, ai, narrator)
     val parts = PartAiController(host, ai)
     val texts = TextController(host, ai, textStore, prefs)
     val learn = LearnController(host, learning, models)
@@ -169,6 +170,8 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                handled = null,
+                instruction = Lesson(),
                 layer = null,
                 cascade = null,
                 trail = emptyList(),
@@ -327,6 +330,9 @@ class ExplodedStore(
         if (!s.directHands || scene.id != sceneId) return
         val index = scene.parts.indexOfFirst { it.id == partId }
         if (index < 0) return
+        if (action in setOf(HandAssembly.Action.PARK, HandAssembly.Action.TURN, HandAssembly.Action.SNAP)) {
+            if (detail == null) _state.update { it.copy(handled = partId) } else focusInside(index)
+        }
         when (action) {
             HandAssembly.Action.OPEN -> if (detail == null) {
                 if (s.selectedPartId != partId) selectPart(partId)
@@ -427,7 +433,7 @@ class ExplodedStore(
         val next = if (s.selectedPartId == part?.id) null else part?.id
         if (next != s.selectedPartId) parts.reset()
         _state.update {
-            it.copy(selectedPartId = next, panel = if (next != null) SidePanel.LAB else it.panel)
+            it.copy(handled = null, selectedPartId = next, panel = if (next != null) SidePanel.LAB else it.panel)
         }
         if (part != null) _sounds.tryEmit(SoundEvent(SoundKind.SELECT, part.colorToken))
     }

@@ -175,6 +175,8 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val instruction: Lesson = Lesson(),
+    val handled: String? = null,
     val layer: String? = null,
     val cascade: Cascade? = null,
     val physical: Boolean = false,

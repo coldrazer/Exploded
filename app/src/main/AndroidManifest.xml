@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <queries>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
     <application
         android:name=".platform.SpatialApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,6 +25,7 @@
             android:name="com.pico.spatial.SPATIAL_APP"
             android:value="true" />
 
+        <activity android:name=".platform.DictationActivity" android:exported="false" />
         <activity
             android:name=".platform.LaunchActivity"
             android:exported="true"

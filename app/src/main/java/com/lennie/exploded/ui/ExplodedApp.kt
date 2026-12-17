@@ -40,6 +40,7 @@ import com.lennie.exploded.scene.SceneController
 import com.lennie.exploded.state.ExplodedStore
 import com.lennie.exploded.state.Tabletop
 import com.lennie.exploded.state.UiState
+import com.lennie.exploded.state.lesson
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.ViewCoordinateSpace
 import com.pico.spatial.core.math.Vector3
@@ -77,6 +78,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
             ViewMode.Free(d.spread),
             selected = d.scene.parts[d.selected].id,
             close = d.close,
+            highlight = state.lesson.highlights,
             detail = d,
             physical = state.physical,
             handsEnabled = state.directHands, depth = state.trail.size, layoutRevision = state.layoutRevision,
@@ -105,7 +107,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         mode = if (preview != null) ViewMode.Free(0.5f) else state.mode,
         pulls = if (free && preview == null) state.view.pulls else emptyMap(),
         selected = station?.id ?: state.selectedPartId,
-        highlight = state.highlight,
+        highlight = state.highlight + if (state.directHands) state.lesson.highlights else emptySet(),
         overlay = state.field,
         cascade = state.simulation,
         failed = state.simulation?.damaged ?: state.failedParts,
