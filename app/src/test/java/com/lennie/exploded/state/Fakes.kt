@@ -267,6 +267,7 @@ fun TestScope.harness(
         narrator = narrator,
         prefs = prefs,
         clock = clock,
+        missionClock = clock,
         undoWindowMs = 5_000L,
         newKey = { "key-${++key}" },
     )

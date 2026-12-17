@@ -23,7 +23,11 @@ data class Mission(
     fun expired(now: Long) = !complete && timed && remaining(now) == 0L
 
     fun handle(part: String, action: HandAssembly.Action, now: Long): Mission {
-        if (repaired || expired(now))return this
+        if (complete || expired(now) || action == HandAssembly.Action.NONE) return this
+        if (repaired) {
+            if (part != case.target || action !in setOf(HandAssembly.Action.PARK, HandAssembly.Action.TURN)) return this
+            return copy(repaired = false, lifted = true, feedback = "Seat the piece again before answering.")
+        }
         if (part != case.target) {
             return copy(
                 mistakes = mistakes + 1,

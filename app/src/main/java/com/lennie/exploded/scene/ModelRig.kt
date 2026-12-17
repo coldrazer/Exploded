@@ -7,6 +7,7 @@ import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
 import com.lennie.exploded.domain.Field
 import com.lennie.exploded.domain.Fit
+import com.lennie.exploded.domain.Gauge
 import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.Part
 import com.lennie.exploded.domain.PartMesh
@@ -104,6 +105,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         val entity: Entity,
         val meshEntities: Map<Entity, ColorToken>,
         val geometry: List<MeshResource>,
+        val bounds: Gauge.Bounds?,
         var socket: Entity? = null,
         var tint: String? = null,
         var look: Look? = null,
@@ -327,6 +329,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         }
     }
 
+    fun bounds(id: String) = nodes[id]?.bounds
+
     fun anchor(id: String): Vec3? = current[id]?.minus(fit.center)
 
     fun snapshot(): Map<String, Vec3> = HashMap(current)
@@ -457,6 +461,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         val meshEntities = mutableMapOf<Entity, ColorToken>()
 
         val geometry = mutableListOf<MeshResource>()
+        val meshes = mutableListOf<PartMesh>()
         fun meshChild(mesh: MeshResource, token: ColorToken = part.colorToken) {
             val child = Entity()
             child.components.set(ModelComponent(mesh, bank.material(token, Look.NORMAL, false)))
@@ -474,7 +479,9 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         fun radial() {
             val model = spec?.id.orEmpty()
             if (model == "jet_engine" || (model == "computer" && part.id == "fan")) {
-                RotorMeshes.layers(model, part).forEach { (finish, mesh) ->
+                val layers = RotorMeshes.layers(model, part)
+                meshes.addAll(layers.values)
+                layers.forEach { (finish, mesh) ->
                     val key = "$model:${part.id}:$finish"
                     meshChild(bank.mesh(key) { upload(key, mesh) }, finish)
                 }
@@ -499,6 +506,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                     } else {
                         Exhibits.layers(model, part)
                     }
+                    meshes.addAll(layers.values)
                     layers.forEach { (token, layer) ->
                         val key = "$model:${part.id}:$p:$token"
                         meshChild(bank.mesh(key) { upload(key, layer) }, token)
@@ -583,7 +591,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         entity.components.set(CollisionComponent(collisionShape = shapes, physicsMaterial = bank.physics))
         entity.components.set(InteractableComponent())
         entity.components.set(HoverEffectComponent())
-        return PartNode(part, entity, meshEntities, geometry)
+        return PartNode(part, entity, meshEntities, geometry, Gauge.bounds(meshes))
     }
 
     /** Params are guaranteed by SpecValidator; a gap here means an unvalidated spec slipped through. */

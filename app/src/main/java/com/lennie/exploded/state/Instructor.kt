@@ -2,7 +2,9 @@ package com.lennie.exploded.state
 
 import com.lennie.exploded.data.AiResult
 import com.lennie.exploded.data.AiService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 data class Lesson(
@@ -44,18 +46,28 @@ class Instructor internal constructor(
         task = host.scope.launch {
             val answer = if (ai.configured) {
                 val context = spec.copy(
+                    title = spec.title.take(60),
+                    summary = spec.summary.take(400),
+                    steps = spec.steps.take(12).map { it.copy(caption = it.caption.take(160)) },
                     parts = spec.parts.map {
                         it.copy(
-                            failureEffect = it.failureEffect.ifBlank { "See the surrounding assembly." },
+                            failureEffect = it.failureEffect.take(280).ifBlank { "See the surrounding assembly." },
                             function = it.function.take(280), name = it.name.take(40),
                         )
                     },
                 )
                 val prompt = "At ${s.texts.depth.name.lowercase()} level. " + query
-                (ai.ask(context, part.id, prompt.take(200)) as? AiResult.Ok)?.value
+                try {
+                    (ai.ask(context, part.id, prompt.take(200)) as? AiResult.Ok)?.value
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    null
+                }
             } else {
                 null
             }
+            ensureActive()
             val offline = when {
                 listOf("remove", "fail", "break").any { query.contains(it, true) } ->
                     part.failureEffect.ifBlank { s.detail?.node?.text ?: spec.summary }

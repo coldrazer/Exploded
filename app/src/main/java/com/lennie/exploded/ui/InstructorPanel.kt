@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.lennie.exploded.domain.TimeDial
 import com.lennie.exploded.platform.DictationActivity
 import com.lennie.exploded.state.ExplodedStore
 import com.lennie.exploded.state.UiState
@@ -74,9 +75,14 @@ internal fun InstructorPanel(s: UiState, store: ExplodedStore) {
         Type(if (l.generated)"AI explanation" else "From the model notes", 22, Ocean)
         Body(l.text)
         Key("Show motion") {
-            if (s.detail != null) {
-                if (s.detail?.running == false)store.playDetail()
-            } else if (!s.view.motionOn)store.view.toggleMotion()
+            if (s.detail == null && s.model?.id == "paper") {
+                store.setDial(TimeDial("paper", 0f, System.nanoTime(), 1f))
+            } else {
+                store.setDial(null)
+                if (s.detail != null) {
+                    if (s.detail?.running == false) store.playDetail()
+                } else if (!s.view.motionOn) store.view.toggleMotion()
+            }
         }
     }
 }

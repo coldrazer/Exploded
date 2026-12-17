@@ -89,8 +89,12 @@ internal fun DetailControls(state: UiState, store: ExplodedStore, reset: () -> U
         Key("Next") { store.focusInside((d.selected + 1) % count) }
         if (d.focus.children.isNotEmpty()) Key("Go deeper", primary = true, onClick = store::descend)
         Key(if (d.close) "Show all" else "Isolate", selected = d.close, onClick = store::toggleDetailFocus)
-        Key(if (d.running) "Pause" else "Run", selected = d.running) { store.playDetail() }
-        if (!d.key.startsWith("song_")) {
+        if (state.dial == null) {
+            Key(if (d.running) "Pause" else "Run", selected = d.running) { store.playDetail() }
+        } else {
+            Key("Resume controls") { store.setDial(null) }
+        }
+        if (state.dial == null && !d.key.startsWith("song_")) {
             Key(if (d.slow) "0.25×" else "1×", selected = d.slow) { store.playDetail(speed = true) }
         }
         Key("Reset", onClick = reset)

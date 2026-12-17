@@ -114,8 +114,10 @@ private fun FreeControls(state: UiState, spec: SceneSpec, store: ExplodedStore, 
         Key("Explode", primary = true) { store.snap(1f) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (spec.id == "song") {
-            Key(if (state.muted) "Unmute" else if (v.motionOn) "Stop" else "Play song", primary = true) {
+        if (state.dial != null) {
+            Key("Resume controls") { store.setDial(null) }
+        } else if (spec.id == "song") {
+            Key(if (state.muted) "Unmute" else if (state.songRequested) "Stop" else "Play song", primary = true) {
                 if (state.muted) store.toggleMute() else store.view.toggleMotion()
             }
             if (state.selectedPartId != null) Key("Full mix", onClick = store::clearSelection)

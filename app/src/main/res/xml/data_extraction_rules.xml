@@ -2,8 +2,12 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="exploded_install.xml" />
+        <exclude domain="file" path="imports" />
+        <exclude domain="external" path="imports" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="exploded_install.xml" />
+        <exclude domain="file" path="imports" />
+        <exclude domain="external" path="imports" />
     </device-transfer>
 </data-extraction-rules>

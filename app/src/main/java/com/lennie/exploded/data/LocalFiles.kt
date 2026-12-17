@@ -62,14 +62,20 @@ object LocalFiles {
                 require(file.length() <= 8192) { "Use a short parts list." }
                 UserAsset.fromText(file.readText())
             }
-            "wav" -> AudioImport.wave(file.readBytes(), file.absolutePath)
+            "wav" -> AudioImport.wave(file.readBytes())
             "pdf" -> ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
                 PdfRenderer(fd).use { pdf ->
                     require(pdf.pageCount in 1..32) { "Use up to 32 pages." }
                     UserAsset.paper(
                         List(pdf.pageCount) { i ->
                             pdf.openPage(i).use { p ->
-                                p.textContents.joinToString(" ") { it.text }.take(3000)
+                                buildString {
+                                    for (block in p.textContents) {
+                                        if (length >= 3000) break
+                                        if (isNotEmpty()) append(' ')
+                                        append(block.text.take(3000 - length))
+                                    }
+                                }
                             }
                         },
                     )

@@ -1,7 +1,9 @@
 package com.lennie.exploded.ui
 
 import android.content.Intent
-import android.media.MediaPlayer
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.lennie.exploded.data.LocalFiles
+import com.lennie.exploded.domain.AudioImport
 import com.lennie.exploded.domain.UserAsset
 import com.lennie.exploded.platform.ImportActivity
 import com.lennie.exploded.state.ExplodedStore
@@ -53,8 +56,8 @@ internal fun StudioPanel(s: UiState, store: ExplodedStore) {
             val part = parts[index]
             Type(part.name, 28, Ocean, true)
             Body(part.function)
-            if (asset.source != null) {
-                if (s.muted) Body("Muted in settings") else PlayWindow(requireNotNull(asset.source), index, s.audition)
+            asset.audio?.let { audio ->
+                if (s.muted) Body("Muted in settings") else PlayWindow(audio, index, s.audition)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
@@ -68,32 +71,44 @@ internal fun StudioPanel(s: UiState, store: ExplodedStore) {
 }
 
 @Composable
-private fun PlayWindow(path: String, index: Int, revision: Int) {
+private fun PlayWindow(clip: AudioImport.Clip, index: Int, revision: Int) {
     var error by remember(revision) { mutableStateOf(false) }
-    LaunchedEffect(path, index, revision) {
-        val player = MediaPlayer()
+    LaunchedEffect(clip, index, revision) {
         try {
-            player.setOnErrorListener { _, _, _ ->
-                error = true
-                true
-            }
-            withContext(Dispatchers.IO) {
-                player.setDataSource(path)
-                player.prepare()
-            }
-            val duration = player.duration.toLong()
-            player.seekTo(duration * index / 8, MediaPlayer.SEEK_CLOSEST)
-            player.start()
-            delay(duration / 8)
+            withContext(Dispatchers.IO) { audition(clip, index) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             error = true
-        } finally {
-            player.release()
         }
     }
-    if (error)Body("Audio unavailable. The spectrum remains interactive.")
+    if (error) Body("Audio unavailable. The spectrum remains interactive.")
+}
+
+// Static PCM bounds playback to precisely the analyzed frames, including very short clips.
+private suspend fun audition(clip: AudioImport.Clip, index: Int) {
+    val data = clip.window(index)
+    val mask = if (clip.channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
+    val player = AudioTrack.Builder()
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+        .setAudioFormat(
+            AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(clip.rate).setChannelMask(mask).build(),
+        )
+        .setTransferMode(AudioTrack.MODE_STATIC)
+        .setBufferSizeInBytes(data.size).build()
+    try {
+        check(player.write(data, 0, data.size) == data.size)
+        player.play()
+        val frames = data.size / (2 * clip.channels)
+        delay(frames * 1000L / clip.rate)
+        repeat(50) {
+            if (player.playbackHeadPosition >= frames) return
+            delay(10)
+        }
+    } finally {
+        player.release()
+    }
 }
 
 @Composable
@@ -114,8 +129,9 @@ private fun StudioInbox(s: UiState, store: ExplodedStore) {
     LaunchedEffect(opening) {
         val file = opening ?: return@LaunchedEffect
         error = null
+        val request = store.beginImport()
         try {
-            store.displayAsset(withContext(Dispatchers.IO) { LocalFiles.read(file) })
+            store.displayAsset(withContext(Dispatchers.IO) { LocalFiles.read(file) }, request)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -134,7 +150,8 @@ private fun StudioInbox(s: UiState, store: ExplodedStore) {
         if (picker) {
             Key("Choose file", primary = true) {
                 context.startActivity(
-                    Intent(context, ImportActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    Intent(context, ImportActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra("request", store.beginImport()),
                 )
             }
         }
@@ -152,7 +169,7 @@ private fun StudioInbox(s: UiState, store: ExplodedStore) {
     )
     Key(if (text.isBlank())"Example stack" else "Build stack", primary = true) {
         runCatching { UserAsset.fromText(text.ifBlank { "Base, spacer, lens, cap" }) }
-            .onSuccess(store::displayAsset).onFailure { error = "Use 2–24 comma-separated parts." }
+            .onSuccess { store.displayAsset(it) }.onFailure { error = "Use 2–24 comma-separated parts." }
     }
     if (s.generationConfigured) {
         Key("Describe to AI") {

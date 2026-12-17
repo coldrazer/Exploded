@@ -27,10 +27,19 @@ class ImportActivity : Activity() {
         if (requestCode == 1 && resultCode == RESULT_OK && uri != null) {
             val app = applicationContext
             val graph = AppGraph.get()
+            val request = intent.getLongExtra("request", -1)
             graph.scope.launch {
                 try {
-                    val asset = withContext(Dispatchers.IO) { LocalFiles.read(LocalFiles.copy(app, uri)) }
-                    graph.store.displayAsset(asset)
+                    val asset = withContext(Dispatchers.IO) {
+                        val copy = LocalFiles.copy(app, uri)
+                        try {
+                            LocalFiles.read(copy)
+                        } catch (e: Exception) {
+                            copy.delete()
+                            throw e
+                        }
+                    }
+                    graph.store.displayAsset(asset, request)
                 } catch (e: Exception) {
                     Toast.makeText(app, "Cannot open file. Check format and size.", Toast.LENGTH_LONG).show()
                 } finally {

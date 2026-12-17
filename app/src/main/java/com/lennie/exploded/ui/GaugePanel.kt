@@ -28,7 +28,8 @@ import java.util.Locale
 @Composable
 internal fun GaugePanel(s: UiState, store: ExplodedStore) {
     val spec = s.lessonScene ?: return
-    val director = LocalTray.current?.director ?: return
+    val tray = LocalTray.current ?: return
+    val director = tray.director
     val ruler = s.ruler
     Key(if (ruler == null)"Measure" else "Exit measure", selected = ruler != null) {
         store.measure(if (ruler == null)Gauge(spec.id) else null)
@@ -42,6 +43,7 @@ internal fun GaugePanel(s: UiState, store: ExplodedStore) {
             delay(150)
         }
     }
+    val boxes = parts.map { tray.scene.primary.bounds(it.id) ?: Gauge.Bounds(Vec3.ZERO, Gauge.size(it)) }
     var unit by remember { mutableStateOf("mm") }
     val real = RealScale.info(spec, 1f, 1f)?.lifeScale
     val scale = if (unit == "in")39.37008f else if (unit == "mm")1000f else 1f
@@ -53,14 +55,20 @@ internal fun GaugePanel(s: UiState, store: ExplodedStore) {
     }
     Type("Diagram units · $unit", 22, Muted)
     Type(parts.joinToString(" → ") { it.name }, 24, bold = true)
-    parts.firstOrNull()?.let {
-        val size = Gauge.size(it)
+    boxes.firstOrNull()?.let {
+        val size = it.size
         Body("A bounds  ${length(size.x)} × ${length(size.y)} × ${length(size.z)}")
     }
     if (poses.size >= 2 && parts.size >= 2) {
         val dist = (poses[1].position - poses[0].position).length()
-        val gap = Gauge.gap(poses[0], poses[1], Gauge.size(parts[0]), Gauge.size(parts[1]))
-        Body("Centers  ${length(dist)}    ·    Projected box gap  ${length(gap)}")
+        val a = boxes[0].at(poses[0])
+        val b = boxes[1].at(poses[1])
+        val gap = if ((a.position - b.position).length() < 1e-6f) {
+            "same center"
+        } else {
+            length(Gauge.gap(a, b, boxes[0].size, boxes[1].size))
+        }
+        Body("Centers  ${length(dist)}    ·    Projected box gap  $gap")
         if (real != null)Type("Scaled center estimate  ${length(dist * real)} $unit", 21, Muted)
         if (poses.size == 3) {
             val angle = Gauge.angle(poses[0].position, poses[1].position, poses[2].position)
@@ -70,7 +78,7 @@ internal fun GaugePanel(s: UiState, store: ExplodedStore) {
     val d = s.detail ?: return
     val part = parts.firstOrNull() ?: spec.parts[d.selected]
     var cut by remember(part.id) { mutableFloatStateOf(.5f) }
-    val span = Gauge.size(part)
+    val span = tray.scene.primary.bounds(part.id)?.size ?: Gauge.size(part)
     val lines = remember(part.id, cut) {
         d.drawing.layers(part).values.flatMap { Gauge.section(it, span.z * (cut - .5f)) }
     }

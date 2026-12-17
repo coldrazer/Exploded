@@ -101,7 +101,10 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spec = next.spec ?: return false
         val oldId = scene.primary.spec?.id
         val switching = oldId != spec.id
-        if (switching) currentCycle = 0f
+        if (switching) {
+            currentCycle = 0f
+            elapsed = 0f
+        }
         if (switching && spec.id.startsWith("detail/") && oldId != null) {
             orientations[oldId] = scene.primary.orientation
         }
@@ -160,7 +163,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
                 pendingTransition = false
             }
         }
-        if (!next.motionOn) motionStartNs = null
+        if (!next.motionOn || next.dial != null) motionStartNs = null
         return true
     }
 
@@ -186,7 +189,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val rest = poses
         val d = i.detail
         val dial = i.dial
-        val manual = dial?.cycle(nowNs, d?.drawing?.seconds ?: 1f / MotionEngine.CYCLES_PER_SECOND)
+        val manual = dial?.cycle(nowNs, d?.drawing?.seconds ?: TimeDial.duration(spec.id))
         val moving = if (dial != null)dial.speed != 0f else i.motionOn && (spec.motion != null || d != null)
         if (d != null) {
             val drawing = d.drawing
@@ -208,7 +211,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             poses = drawing.animate(poses, phase)
         } else if (manual != null) {
             currentCycle = manual
-            poses = MotionEngine.apply(spec, poses, manual, i.stopped)
+            elapsed = manual * TimeDial.duration(spec.id)
+            poses = MotionEngine.apply(spec, poses, manual * TimeDial.turns(spec.id), i.stopped)
             if (spec.id == "song")scene.primary.playhead((manual * 16).toInt(), i.spread)
             if (spec.id == "paper") {
                 val reading = (manual * poses.size).toInt()
@@ -221,11 +225,11 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             motionStartNs = nowNs
             val speed = if (i.reducedMotion) i.motionSpeed * REDUCED_SPEED else i.motionSpeed
             // Accumulate phase instead of multiplying the full run time by each new speed.
-            if (dt == 0f) elapsed = 0f
             elapsed += dt * speed
-            currentCycle = MotionEngine.cyclesAt(elapsed) % 1f
+            currentCycle = (MotionEngine.cyclesAt(elapsed) / TimeDial.turns(spec.id)) % 1f
             poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt(elapsed, 1f), i.stopped)
         }
+        if (spec.id == "song" && manual == null && audioSlot >= 0) currentCycle = audioSlot / 16f
         i.cascade?.let { poses = it.deform(poses, if (i.reducedMotion) 0f else nowNs.rem(10000000000L) * 1e-9f) }
         poses = hands?.apply(poses, rest, nowNs) ?: poses
         if (i.gauge != null) {

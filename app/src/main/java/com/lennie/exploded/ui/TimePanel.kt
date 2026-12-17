@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.lennie.exploded.domain.MotionEngine
 import com.lennie.exploded.domain.TimeDial
 import com.lennie.exploded.state.ExplodedStore
 import com.lennie.exploded.state.UiState
@@ -27,12 +26,12 @@ internal fun TimePanel(s: UiState, store: ExplodedStore) {
         store.setDial(if (dial == null)TimeDial(scene.id, rig.currentCycle, System.nanoTime()) else null)
     }
     if (dial == null)return
-    val seconds = s.detail?.drawing?.seconds ?: 1f / MotionEngine.CYCLES_PER_SECOND
+    val seconds = s.detail?.drawing?.seconds ?: TimeDial.duration(scene.id)
     var t by remember(dial) { mutableFloatStateOf(dial.position) }
     LaunchedEffect(dial) {
         while (dial.speed != 0f) withFrameNanos { t = dial.cycle(it, seconds) }
     }
-    Type("Frame ${(t * 240).toInt() + 1} / 240   ·   ${dial.speed}×", 24, Ocean, true)
+    Type("Frame ${TimeDial.frame(t) + 1} / 240   ·   ${dial.speed}×", 24, Ocean, true)
     Slider(value = t, onValueChange = {
         store.setDial(dial.seek(it.coerceAtMost(.99999f)))
     }, modifier = Modifier.fillMaxWidth())

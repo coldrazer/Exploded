@@ -9,7 +9,22 @@ data class Gauge(val scene: String, val ids: List<String> = emptyList()) {
         val points = ids.mapNotNull { id -> poses.find { it.partId == id }?.position }
         return points.zipWithNext().flatMap { (a, b) -> List(16) { Vec3.lerp(a, b, it / 15f) } }
     }
+    data class Bounds(val center: Vec3, val size: Vec3) {
+        fun at(pose: PartPose) = pose.copy(position = pose.position + pose.rotation.rotate(center))
+    }
+
     companion object {
+        fun bounds(meshes: Collection<PartMesh>): Bounds? {
+            var lo = Vec3(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE)
+            var hi = lo * -1f
+            for (mesh in meshes)for (p in mesh.vertices) {
+                lo = Vec3(minOf(lo.x, p.x), minOf(lo.y, p.y), minOf(lo.z, p.z))
+                hi = Vec3(maxOf(hi.x, p.x), maxOf(hi.y, p.y), maxOf(hi.z, p.z))
+            }
+            if (lo.x > hi.x) return null
+            return Bounds((lo + hi) * .5f, hi - lo)
+        }
+
         fun size(part: Part): Vec3 {
             val p = part.params
             p.size?.let { return Vec3.of(it) }

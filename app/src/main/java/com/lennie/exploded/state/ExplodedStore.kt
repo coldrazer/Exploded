@@ -60,6 +60,7 @@ class ExplodedStore(
     private val prefs: Preferences,
     private val clock: () -> Long = System::currentTimeMillis,
     private val undoWindowMs: Long = 5_000L,
+    private val missionClock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val newKey: () -> String = { UUID.randomUUID().toString() },
 ) {
     private val _state = MutableStateFlow(
@@ -272,7 +273,9 @@ class ExplodedStore(
 
     // ---- explode and steps ----
 
-    fun simulate(value: Cascade?) = _state.update { it.copy(cascade = value) }
+    fun simulate(value: Cascade?) = _state.update {
+        it.copy(cascade = value, timeline = null, gauge = null)
+    }
 
     fun measure(gauge: Gauge?) = _state.update { it.copy(gauge = gauge) }
 
@@ -348,29 +351,48 @@ class ExplodedStore(
                 layer = null,
                 gauge = null,
                 timeline = null,
-                mission = Mission(id, timed, clock()),
+                mission = Mission(id, timed, missionClock()),
             )
         }
     }
     fun exitMission() = _state.update { it.copy(mission = null) }
     fun answerMission(option: Int) {
         val active = _state.value.training ?: return
-        val next = active.assess(option, clock())
-        if (next.complete) {
+        val next = active.assess(option, missionClock())
+        if (next.complete && !active.complete) {
             prefs.awards = prefs.awards + next.badge
             host.sound(SoundKind.SUCCESS)
         }
         _state.update { it.copy(mission = next, awards = prefs.awards) }
     }
-    fun missionTime() = clock()
+    fun missionTime() = missionClock()
 
     fun studio(open: Boolean) {
         _state.update {
-            it.copy(studio = open, asset = null, assetPart = null, gauge = null, timeline = null, layer = null)
+            it.copy(
+                studio = open,
+                importRequest = it.importRequest + 1,
+                asset = null,
+                assetPart = null,
+                gauge = null,
+                timeline = null,
+                layer = null,
+            )
         }
     }
-    fun displayAsset(asset: UserAsset) {
-        _state.update { if (it.studio) it.copy(asset = asset, assetPart = null, assetSpread = 0f) else it }
+    fun beginImport(): Long {
+        _state.update { it.copy(importRequest = it.importRequest + 1) }
+        return _state.value.importRequest
+    }
+
+    fun displayAsset(asset: UserAsset, request: Long = beginImport()) {
+        _state.update {
+            if (it.studio && it.importRequest == request) {
+                it.copy(asset = asset, assetPart = null, assetSpread = 0f, importRequest = request + 1)
+            } else {
+                it
+            }
+        }
     }
     fun choosePiece(id: String) {
         _state.update { s ->
@@ -389,6 +411,7 @@ class ExplodedStore(
     }
 
     fun onModelGesture(sceneId: String, partId: String, action: HandAssembly.Action) {
+        if (action == HandAssembly.Action.NONE) return
         val s = _state.value
         if (s.studio) {
             if (s.asset?.spec?.id == sceneId) choosePiece(partId)
@@ -396,9 +419,9 @@ class ExplodedStore(
         }
         val detail = s.detail
         val scene = detail?.scene ?: s.model?.spec ?: return
-        if (!s.directHands || scene.id != sceneId) return
+        if (!s.directHands || scene.id != sceneId || scene.parts.none { it.id == partId }) return
         s.training?.let { mission ->
-            val next = mission.handle(partId, action, clock())
+            val next = mission.handle(partId, action, missionClock())
             _state.update { it.copy(mission = next) }
             if (next.repaired && !mission.repaired)host.sound(SoundKind.PLACE)
             return
@@ -440,6 +463,9 @@ class ExplodedStore(
         val content = Anatomy.section(model.id, part) ?: return
         _state.update {
             it.copy(
+                handled = partId,
+                timeline = null,
+                gauge = null,
                 trail = listOf(
                     Detail(
                         "${model.id}_$partId",
@@ -462,7 +488,7 @@ class ExplodedStore(
         val d = _state.value.detail ?: return
         if (d.focus.children.isEmpty()) return
         val next = Detail("${d.key}_${d.selected}", d.focus, running = d.running, slow = d.slow)
-        _state.update { it.copy(trail = it.trail + next) }
+        _state.update { it.copy(trail = it.trail + next, timeline = null, gauge = null) }
         host.sound(SoundKind.STEP)
     }
 
@@ -486,7 +512,13 @@ class ExplodedStore(
         )
     }
 
-    fun backInside(level: Int) = _state.update { s -> s.copy(trail = s.trail.take(level.coerceIn(0, s.trail.size))) }
+    fun backInside(level: Int) = _state.update { s ->
+        s.copy(
+            trail = s.trail.take(level.coerceIn(0, s.trail.size)),
+            timeline = null,
+            gauge = null,
+        )
+    }
 
     fun selectPart(partId: String?) {
         val s = _state.value
@@ -514,7 +546,11 @@ class ExplodedStore(
         val next = if (s.selectedPartId == part?.id) null else part?.id
         if (next != s.selectedPartId) parts.reset()
         _state.update {
-            it.copy(handled = null, selectedPartId = next, panel = if (next != null) SidePanel.LAB else it.panel)
+            it.copy(
+                handled = part?.id ?: it.handled,
+                selectedPartId = next,
+                panel = if (next != null) SidePanel.LAB else it.panel,
+            )
         }
         if (part != null) _sounds.tryEmit(SoundEvent(SoundKind.SELECT, part.colorToken))
     }
@@ -714,6 +750,7 @@ class ExplodedStore(
     fun showPanel(panel: SidePanel) {
         if (panel != SidePanel.LEARN)exitMission()
         measure(null)
+        setDial(null)
         if (_state.value.cascade != null) simulate(null)
         if (_state.value.detail != null) backInside(0)
         if (panel == SidePanel.EXPERIMENT) {
@@ -758,13 +795,24 @@ class ExplodedStore(
     fun reportSkipped(count: Int) = host.toast("The renderer skipped $count parts. Try another model.")
 
     fun audioUnavailable() {
-        _state.update { it.copy(view = it.view.copy(motionOn = false)) }
+        pauseSong()
         host.toast("Audio output unavailable. Try playing again.")
     }
 
     fun pauseSong() {
-        if (_state.value.model?.id == "song") {
-            _state.update { it.copy(view = it.view.copy(motionOn = false)) }
+        instructor.stop()
+        tour.pause()
+        _state.update { s ->
+            val quiet = if (s.asset?.audio != null) s.copy(assetPart = null) else s
+            if (s.model?.id == "song") {
+                quiet.copy(
+                    cascade = null,
+                    view = s.view.copy(motionOn = false),
+                    trail = s.trail.map { it.copy(running = false) },
+                )
+            } else {
+                quiet
+            }
         }
     }
 

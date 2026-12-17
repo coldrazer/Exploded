@@ -1,5 +1,65 @@
 # Exploded audit
 
+## Version 2.5.1 • Integrated workbench
+
+Reviewed 17 December 2026. The audit covered the [ten additions](ADDONS.md) from `de046da` through `8b59bea`, their interaction with existing controls, the optional Worker and the packaged Android app. Version code 9 keeps the existing application ID and supports an in-place upgrade from 2.5.0.
+
+### Standards
+
+The review found six issues. The highest priority was keeping personal imports out of Android backups.
+
+| Area | Resolution |
+| --- | --- |
+| Local file privacy | Exclude internal and external import folders in legacy backup, cloud backup and device transfer. Check the compiled policies in both APKs. Existing backups are unchanged. |
+| Canceled gestures | Ignore canceled releases and unknown part IDs before dispatch. A canceled pointer no longer selects a Studio clip or counts as an Academy miss. |
+| Frame accuracy | Step through integer indices. The previous float accumulation displayed the wrong index at step 44. Verify every frame in both directions, including wraparound. |
+| Picker lifetime | Accept only the current request, invalidate it on navigation or replacement and remove invalid picker copies. |
+| Playback lifetime | Use a single song playback decision for the dock and player. Stop solo playback, fault audio, narration and Studio previews on backgrounding. Release the manual transport when leaving its controls. |
+| Lens sample count | Render 48 samples for the one-millisecond reference at 48 kHz. |
+
+### Spec
+
+The [workbench guide](ADDONS.md) review identified eight issues. The local file and frame accuracy issues above also affected the stated behavior.
+
+| User action | Resolution |
+| --- | --- |
+| Return from a detail and ask Instructor | Retain the last opened component. Constrain text to the Worker contract and use offline notes on a failed request. |
+| Ask Instructor to show the paper in motion | Start the paper's visual sequence. The paper has no mechanical driver. |
+| Scrub the bridge, jet or song | Cover the truck's full return trip and both complete spool cycles. Match the song cursor to a 96 BPM bar. |
+| Measure a detailed component | Accumulate local bounds from the same mesh vertices the renderer uploads. Account for offset centers in clearance calculations. Mark coincident centers explicitly. |
+| Unseat a repaired part before answering | Require reseating before an award. The 60-second test uses a monotonic clock. The deadline and the millisecond before it are tested separately. |
+| Audition a WAV interval | Play only the selected PCM frames, eliminating asynchronous seek and stop races. The waveform and preview use the same frame boundaries. |
+
+The import review also corrected triangle winding under mirrored glTF parents, enforced declared buffer bounds, rejected incomplete PCM frames and bounded PDF preview concatenation.
+
+### Verification
+
+[Integration tests](../app/src/test/java/com/lennie/exploded/state/IntegrationAuditTest.kt) exercise switching tools on all five subjects. Six test cases were first run against the unpatched logic and failed. All passed after correction. The [import tests](../app/src/test/java/com/lennie/exploded/state/ImportTest.kt) cover embedded glTF, GLB, transformed meshes, malformed data, WAV samples, paper roles and local lists.
+
+The [quality checks](../scripts/check.sh) passed, including fixture regeneration, offline evaluation, Kotlin style, TypeScript, Android lint, compilation and source checks. The app tests also passed on the release variant. Both lint reports were clean. npm audit reported zero known vulnerabilities in the installed Worker dependency tree. Gradle emitted an Android SDK metadata version warning.
+
+Both arm64 APKs passed ZIP integrity checks. The debug APK passed v2 signature verification and matched the installed package by SHA-256 (`d142ac7074fcfc8b5ab3b736a95636895a86f3bbfe5d7a8e7bfacf01a6eb8708`). The release APK is unsigned. The packaged manifests retained the original app-scoped receiver, network and network-state permissions. Cleartext traffic remains disabled.
+
+| Suite | Passed |
+| --- | ---: |
+| Domain JVM | 216 |
+| App JVM | 113 |
+| Worker | 149 |
+| Android instrumentation | 14 |
+| Total, counting each app test once | 492 |
+
+The [Studio instrumentation tests](../app/src/androidTest/java/com/lennie/exploded/data/StudioDeviceTest.kt) exercise backup policies, transparent photo pixels and PDF text extraction. On the emulator, the default PICO font embedded null character mappings for some letters in the generated test PDF. A second PDF reader confirmed the incomplete text. The fixture now uses a searchable monospace font and includes a page without text. PDFs need a usable text layer for heading detection.
+
+### PICO emulator
+
+The PICO 6.3.2 emulator on Android API 36 ran [motion and deep navigation](../scripts/motion-smoke.sh), [all five labs](../scripts/lab-smoke.sh) and [workbench repair](../scripts/workbench-smoke.sh) in one app process. The first baseline attempt lost the Go deeper control. The complete 2.5.1 run passed all 131 actions with zero part failures at renderer checkpoints. Across 87 memory samples, Android reported proportional set size between 143.2 and 168.6 MiB.
+
+On fresh launches, the [gesture walkthrough](../scripts/hands-smoke.sh) verified opening two levels, moving up, pulling, turning and snapping. The new [add-on walkthrough](../scripts/addons-smoke.sh) passed 42 actions and captured 11 checkpoints, covering all ten additions without replacing a saved tray or earning a badge. A separate Studio pass rejected a malformed GLB and opened a two-part GLB and eight-window WAV. Both rendered with zero failed parts. The automation exercises semantic actions and simulated inputs. It cannot establish physical tracking quality.
+
+### Remaining limits
+
+Physical headset reach, dual-hand accuracy, audio quality, frame timing and thermal behavior need hardware validation. Instructor was verified offline and with a fake provider. Live Worker, speech recognition, TTS, release signing and distribution were outside this run. The field diagrams and failure models are educational approximations. Imported PDFs have no OCR and photo relief represents brightness.
+
 ## Version 2.4.0 • Direct manipulation
 
 Reviewed 17 December 2026 against the 2.3.0 checkpoint `bbbae15`. The review covered input routing, positioning, nested navigation, animation, model loading, recovery, persistence, package contents, build configuration and the optional Worker. The five exhibits run offline.

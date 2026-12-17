@@ -7,11 +7,11 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /** Local-only geometry, separate from the generated model and sharing contracts. */
-class UserAsset(val spec: SceneSpec, val shapes: Map<String, PartMesh>, val source: String? = null) {
+class UserAsset(val spec: SceneSpec, val shapes: Map<String, PartMesh>, val audio: AudioImport.Clip? = null) {
     data class Piece(val name: String, val mesh: PartMesh, val note: String, val color: ColorToken? = null)
     companion object {
         private val paints = listOf(ColorToken.METAL, ColorToken.COPPER, ColorToken.ACCENT, ColorToken.CERAMIC)
-        fun build(title: String, description: String, pieces: List<Piece>, source: String? = null): UserAsset {
+        fun build(title: String, description: String, pieces: List<Piece>, audio: AudioImport.Clip? = null): UserAsset {
             require(pieces.size in 1..32) { "Choose a model with 1–32 components." }
             val points = pieces.flatMap { it.mesh.vertices }
             require(points.size in 3..240000 && points.all { it.maxAbs() < 1e7f }) { "Invalid or excessive geometry." }
@@ -58,7 +58,7 @@ class UserAsset(val spec: SceneSpec, val shapes: Map<String, PartMesh>, val sour
                     emptyList(),
                 ),
                 shapes,
-                source,
+                audio,
             )
         }
 

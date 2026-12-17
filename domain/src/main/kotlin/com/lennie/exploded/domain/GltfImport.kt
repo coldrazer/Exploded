@@ -58,14 +58,20 @@ object GltfImport {
         require(
             doc.items("buffers").size == 1 && doc.items("skins").isEmpty(),
         ) { "Use one embedded buffer and static meshes." }
+        val buffer = doc.items("buffers").single().jsonObject
+        val length = buffer.num("byteLength")
+        require(length > 0)
         val data = if (binary) {
+            require("uri" !in buffer)
             chunk(0x004e4942)
         } else {
-            val uri = doc.items("buffers")[0].jsonObject.label("uri")
+            val uri = buffer.label("uri")
             require(uri.startsWith("data:") && uri.contains(";base64,")) { "Embed data in the glTF or use GLB." }
             Base64.getDecoder().decode(uri.substringAfter(";base64,"))
         }
-        return Reader(doc, ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN)).load()
+        require(data.size >= length && data.size - length <= if (binary)3 else 0)
+        val payload = ByteBuffer.wrap(data, 0, length).order(ByteOrder.LITTLE_ENDIAN)
+        return Reader(doc, payload).load()
     }
 
     private class Reader(val doc: JsonObject, val data: ByteBuffer) {
@@ -112,11 +118,16 @@ object GltfImport {
             }
         }
 
-        fun transform(node: JsonObject): (Vec3) -> Vec3 {
+        // A negative determinant reverses triangle winding, including on parent nodes.
+        private class Transform(val mirrored: Boolean, val apply: (Vec3) -> Vec3)
+
+        private fun transform(node: JsonObject): Transform {
             val m = node.array("matrix")
             if (m.isNotEmpty()) {
-                require(m.size == 16)
-                return { p ->
+                require(m.size == 16 && m.all { it.isFinite() })
+                fun col(i: Int) = Vec3(m[i], m[i + 1], m[i + 2])
+                val determinant = col(0) dot (col(4) cross col(8))
+                return Transform(determinant < 0f) { p ->
                     fun row(i: Int) = p.x * m[i] + p.y * m[i + 4] + p.z * m[i + 8] + m[i + 12]
                     Vec3(row(0), row(1), row(2))
                 }
@@ -124,15 +135,17 @@ object GltfImport {
             val t = node.array("translation").let { if (it.isEmpty())Vec3.ZERO else Vec3.of(it) }
             val s = node.array("scale").let { if (it.isEmpty())Vec3(1f, 1f, 1f) else Vec3.of(it) }
             val r = node.array("rotation")
-            val q = if (r.isEmpty())Quat4.IDENTITY else Quat4(r[0], r[1], r[2], r[3])
-            return { p -> q.rotate(Vec3(p.x * s.x, p.y * s.y, p.z * s.z)) + t }
+            require(r.isEmpty() || r.size == 4 && r.sumOf { (it * it).toDouble() } in .99..1.01)
+            val q = if (r.isEmpty()) Quat4.IDENTITY else Quat4(r[0], r[1], r[2], r[3])
+            return Transform(s.x * s.y * s.z < 0f) { p -> q.rotate(Vec3(p.x * s.x, p.y * s.y, p.z * s.z)) + t }
         }
 
-        fun visit(index: Int, parent: (Vec3) -> Vec3, depth: Int) {
+        fun visit(index: Int, parent: (Vec3) -> Vec3, depth: Int, mirrored: Boolean = false) {
             require(depth <= 32 && seen.size < 512 && seen.add(index))
             val node = doc.items("nodes")[index].jsonObject
             val local = transform(node)
-            val world = { v: Vec3 -> parent(local(v)) }
+            val world = { v: Vec3 -> parent(local.apply(v)) }
+            val flip = mirrored xor local.mirrored
             if ("mesh" in node) {
                 val mesh = doc.items("meshes")[node.num("mesh")].jsonObject
                 for (raw in mesh.items("primitives")) {
@@ -147,8 +160,8 @@ object GltfImport {
                     for (i in 0 until count step 3) {
                         fun point(j: Int) = world(points.vertex(indices?.index(j) ?: j))
                         val a = point(i)
-                        val b = point(i + 1)
-                        val c = point(i + 2)
+                        val b = point(i + if (flip) 2 else 1)
+                        val c = point(i + if (flip) 1 else 2)
                         require(maxOf(a.maxAbs(), b.maxAbs(), c.maxAbs()) < 1e7f)
                         val normal = ((b - a) cross (c - a)).normalized()
                         if (normal == Vec3.ZERO) continue
@@ -163,7 +176,7 @@ object GltfImport {
                     pieces.add(UserAsset.Piece(title, shape, "Node $index · ${shape.indices.size / 3} triangles"))
                 }
             }
-            node.items("children").forEach { visit(it.jsonPrimitive.int, world, depth + 1) }
+            node.items("children").forEach { visit(it.jsonPrimitive.int, world, depth + 1, flip) }
         }
         fun load(): UserAsset {
             val scene = doc.items("scenes")[doc.num("scene")].jsonObject

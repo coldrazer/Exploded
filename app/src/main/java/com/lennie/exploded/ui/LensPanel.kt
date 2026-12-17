@@ -76,7 +76,7 @@ internal fun LensPanel(d: Detail) {
                 if (level >= 2) drawPath(path, Ink.copy(alpha = .45f), style = line)
             }
         } else if (d.key.startsWith("song_")) {
-            for (i in -24..24) {
+            for (i in -24 until 24) {
                 val base = origin + Offset(i * w / 48, 0f)
                 val sample = base + Offset(0f, InspectionLens.wave(i) * w * .24f)
                 drawLine(Foam, base, sample, w * .003f)

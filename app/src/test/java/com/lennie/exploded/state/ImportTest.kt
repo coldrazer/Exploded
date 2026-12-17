@@ -48,6 +48,10 @@ class ImportTest {
         val uri = "data:application/octet-stream;base64," + Base64.getEncoder().encodeToString(vertices)
         val embedded = header + ""","uri":"$uri"}]}"""
         assertEquals(parts, GltfImport.read(embedded.toByteArray()).spec.parts)
+        val mirrored = GltfImport.read(embedded.replace("[2,1,1]", "[-2,1,1]").toByteArray())
+        assertTrue(mirrored.shapes.values.all { it.normals.first().z > 0f })
+        val short = embedded.replace("36", "35")
+        assertTrue(runCatching { GltfImport.read(short.toByteArray()) }.isFailure)
         for (input in listOf(
             embedded.replace(uri, "file:///external.bin"),
             embedded.replace("[1,2]", "[0]"),
@@ -64,11 +68,17 @@ class ImportTest {
             .putInt(16).putShort(1).putShort(1).putInt(8000).putInt(16000).putShort(2)
             .putShort(16).putInt(0x61746164).putInt(16000)
         repeat(8000) { wav.putShort((sin(PI * it / 8) * 16000).toInt().toShort()) }
-        val asset = AudioImport.wave(wav.array(), "test")
+        val asset = AudioImport.wave(wav.array())
         assertEquals(8, asset.shapes.size)
         assertTrue(asset.spec.parts.all { "500 Hz" in it.function })
+        val clip = requireNotNull(asset.audio)
+        for (i in 0..7) {
+            val first = 44 + 2000 * i
+            assertTrue(clip.window(i).contentEquals(wav.array().copyOfRange(first, first + 2000)))
+        }
+        assertTrue(runCatching { clip.window(8) }.isFailure)
         wav.putShort(34, 8)
-        assertTrue(runCatching { AudioImport.wave(wav.array(), "test") }.isFailure)
+        assertTrue(runCatching { AudioImport.wave(wav.array()) }.isFailure)
     }
 
     @Test fun paperAndListLimits() {

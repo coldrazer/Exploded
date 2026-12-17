@@ -94,7 +94,7 @@ The first build downloads dependencies. No account or API key is needed to run t
 
 ## Verify the build
 
-With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last five commands use PICO CLI. The hand check requires the default PICO 6.3 emulator window with the debug APK. Set ANDROID_SERIAL to the intended emulator when more than one device is connected. Start each on **Explore** with the jet selected and the app freshly launched.
+With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last six commands use PICO CLI. Run the add-on check on an offline build because it exercises the instructor. The hand check requires the default PICO 6.3 emulator window with the debug APK. Set ANDROID_SERIAL to the intended emulator when more than one device is connected. Start each on **Explore** with the jet selected and the app freshly launched.
 
 ```sh
 scripts/check.sh
@@ -105,6 +105,7 @@ scripts/lab-smoke.sh
 scripts/depth-smoke.sh
 scripts/motion-smoke.sh
 scripts/hands-smoke.sh
+scripts/addons-smoke.sh
 ```
 
 See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope of the original prototype.

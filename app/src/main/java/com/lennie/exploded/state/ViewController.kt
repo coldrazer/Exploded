@@ -14,7 +14,14 @@ class ViewController internal constructor(
     fun toggleMotion() {
         val spec = host.current.model?.spec ?: return
         if (spec.motion == null && spec.id != "song") return
-        host.update { it.copy(view = it.view.copy(motionOn = !it.view.motionOn)) }
+        host.update {
+            val fault = it.simulation
+            if (spec.id == "song" && fault != null) {
+                it.copy(cascade = fault.copy(audible = !fault.audible))
+            } else {
+                it.copy(timeline = null, view = it.view.copy(motionOn = !it.view.motionOn))
+            }
+        }
     }
 
     fun setMotionSpeed(speed: Float) {

@@ -180,6 +180,7 @@ data class CompareState(
 data class UiState(
     val bench: Bench = Bench(),
     val studio: Boolean = false,
+    val importRequest: Long = 0,
     val asset: UserAsset? = null,
     val assetPart: String? = null,
     val assetSpread: Float = .45f,
@@ -245,7 +246,11 @@ data class UiState(
         directHands && it.scene == (detail?.scene?.id ?: model?.id) &&
             (detail != null && detail?.close != true || panel == SidePanel.MODEL && detail == null)
     }
-    val dial get() = timeline?.takeIf { directHands && it.scene == (detail?.scene?.id ?: model?.id) }
+    val dial get() = timeline?.takeIf {
+        directHands && (detail != null || panel == SidePanel.MODEL) && it.scene == (detail?.scene?.id ?: model?.id)
+    }
+    val songRequested get() = dial == null && !studio && model?.id == "song" && freeExplore &&
+        streamPreview == null && (simulation?.audible ?: detail?.running ?: view.motionOn)
     val field get() = layer?.takeIf {
         directHands && detail == null && it in Fields.options(model?.id.orEmpty())
     }?.let { Fields.field(it, bench) }

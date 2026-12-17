@@ -3,7 +3,7 @@ package com.lennie.exploded.domain
 import kotlin.math.sin
 
 /** Reversible, qualitative cause-and-effect demonstrations. Never edits the source scene. */
-data class Cascade(val subject: String, val step: Int = 0, val running: Boolean = false) {
+data class Cascade(val subject: String, val step: Int = 0, val running: Boolean = false, val audible: Boolean = true) {
     data class Path(val trigger: String, val ids: List<String>, val effects: List<String>)
     val path get() = cases.getValue(subject)
     val damaged get() = path.ids.take(step)

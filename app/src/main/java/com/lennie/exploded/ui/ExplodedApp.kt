@@ -157,19 +157,19 @@ fun ExplodedApp(store: ExplodedStore) {
     val song = remember { SongPlayer() }
     var songSlot by remember { mutableIntStateOf(-1) }
     val solo = state.detail?.key?.substringAfter("song_")?.substringBefore('_') ?: state.selectedPartId
-    val requested = state.dial == null && (state.simulation != null || (state.detail?.running ?: state.view.motionOn))
-    val playing = !state.studio && state.model?.id == "song" && requested && !state.muted &&
-        state.freeExplore && state.streamPreview == null
+    val playing = state.songRequested && !state.muted
     val mix = state.simulation?.mix() ?: if (state.detail == null && state.experiment != null) {
         state.bench.score
     } else {
         remember(solo) { Score(solo = Afterglow.pattern.keys.indexOf(solo).takeIf { it >= 0 }) }
     }
-    LaunchedEffect(state.simulation) {
+    LaunchedEffect(state.simulation?.subject, state.simulation?.step, state.simulation?.running) {
         val fault = state.simulation ?: return@LaunchedEffect
         if (fault.running) {
             delay(1800)
-            if (latest.simulation == fault) store.simulate(fault.seek(fault.step + 1, true))
+            latest.simulation?.takeIf { it.subject == fault.subject && it.step == fault.step && it.running }?.let {
+                store.simulate(it.seek(it.step + 1, true))
+            }
         }
     }
     LaunchedEffect(mix) { song.mix = mix }
