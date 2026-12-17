@@ -19,11 +19,22 @@ On the bridge, seat the [main cable inside its clamp](docs/views/clamp.png). For
 
 Song detail views start quietly unless music is already running. **Run** plays just that stem. The cursor follows the sixteenth-note clock. Short waveform plots magnify the signal for inspection. The paper uses a slower scan to compare aligned counts, sets and histograms. Reduced motion starts the detail views paused.
 
-## Open a component
+## Explore with your hands
 
-Choose **Parts → Inside** beside a component, or select the piece in space and choose **Explode inside**. The **Inside** button in Lab opens the current station. Pick any element marked **›** and press **Go deeper** to open its own 3D diagram. Use **Up one level** to retrace your path or **Whole model** to return to the exhibit.
+In **Explore**, pinch a visible piece and release to open it. Keep pinching components in each new 3D view. At the end of a path the side panel describes the selected element. For example, pinch the **fan**, then the **blade section**, then **camber**.
 
-Drag to turn and tilt. **Isolate** hides the neighbors and turns the assembly slider into a zoom control. **Show all** restores the spread. The side panel explains the selected element and marks the end of each path.
+| Gesture | Result |
+| --- | --- |
+| Pinch and pull | Detach the piece. Release away from the translucent copy to leave it there. |
+| Twist while holding | Rotate the piece independently. With a controller or gaze pointer, pause for half a second before dragging to turn it in place. |
+| Bring the piece to its translucent copy | Release when **Release to snap** appears. The piece aligns with the assembled position and resumes its motion. |
+| Hold a loose piece still for about a second and release | Snap it home from anywhere. |
+| Hold a seated piece still for about a second and release | Go up one level. At the top, select the part for inspection. |
+| Drag an empty area of the grid | Turn the assembly. Detail views also support tilt. |
+
+A parent view remembers its pieces while you explore inside them. **Assemble**, **Explode** or the spread slider reapplies the layout at that level. **Reset** clears manual placements and restores the view. **Isolate** centers one piece for turning and zooming. **Show all** restores its neighbors.
+
+**Parts → Inside** and **Go deeper** remain available. Lab, diagnosis, walkthroughs, comparison, tabletop, rebuild challenges and the Tools pull mode retain their dedicated controls. The **Inside** button in Lab opens the current station.
 
 | Subject | Example path | Deepest diagram |
 | --- | --- | ---: |
@@ -51,7 +62,7 @@ The [lab guide](docs/LABS.md) explains what the instruments measure and how to r
 
 ## Try the five views
 
-Choose a subject in **Explore**. Drag the slider between **Assemble** and **Explode**, then select a piece in space or open **Parts**. Click a subject below for a capture from the emulator.
+Choose a subject in **Explore**. Drag the slider between **Assemble** and **Explode**, then pinch a piece in space or open **Parts**. Click a subject below for a capture from the emulator.
 
 | Subject | Pieces | Try this |
 | --- | ---: | --- |
@@ -79,7 +90,7 @@ The first build downloads dependencies. No account or API key is needed to run t
 
 ## Verify the build
 
-With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last four commands use PICO CLI to exercise the app and capture spatial screenshots. Start each on **Explore** with the jet selected and the app freshly launched.
+With Python 3, Node.js 24 and npm installed, run the following from the project root. The first command also assembles the test APK. The last five commands use PICO CLI. The hand check requires the default PICO 6.3 emulator window with the debug APK. Set ANDROID_SERIAL to the intended emulator when more than one device is connected. Start each on **Explore** with the jet selected and the app freshly launched.
 
 ```sh
 scripts/check.sh
@@ -89,11 +100,14 @@ scripts/workbench-smoke.sh
 scripts/lab-smoke.sh
 scripts/depth-smoke.sh
 scripts/motion-smoke.sh
+scripts/hands-smoke.sh
 ```
 
 See the [rebuild audit](docs/AUDIT.md) for results, known limits and the scope of the original prototype.
 
 ## Source guide
+
+- [HandAssembly.kt](domain/src/main/kotlin/com/lennie/exploded/domain/HandAssembly.kt) handles grip ownership, orientation and seating. [PartGestures.kt](app/src/main/java/com/lennie/exploded/ui/PartGestures.kt) receives spatial pointer events from PICO.
 
 - [app](app/src/main/java/com/lennie/exploded) contains the spatial scene, Compose panels, state, Room persistence and audio playback.
 - [domain](domain/src/main/kotlin/com/lennie/exploded/domain) contains the mesh builders, score and synthesizer, fault scenarios and scene validation.

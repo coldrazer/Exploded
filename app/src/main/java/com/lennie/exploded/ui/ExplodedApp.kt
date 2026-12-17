@@ -78,6 +78,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
             selected = d.scene.parts[d.selected].id,
             close = d.close,
             detail = d,
+            handsEnabled = state.directHands, depth = state.trail.size, layoutRevision = state.layoutRevision,
             motionOn = d.running,
             motionSpeed = if (d.slow) .25f else 1f,
             spread = d.zoom,
@@ -96,6 +97,7 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         else -> null
     }
     return RenderDirector.Inputs(
+        handsEnabled = state.directHands, layoutRevision = state.layoutRevision,
         bench = lab, spread = state.explode,
         spec = preview ?: state.model?.spec,
         mode = if (preview != null) ViewMode.Free(0.5f) else state.mode,
@@ -164,6 +166,8 @@ fun ExplodedApp(store: ExplodedStore) {
     var sceneReady by remember { mutableStateOf(false) }
     // Bumped whenever entity positions change so the SpatialView update lambda re-places panels.
     var revision by remember { mutableIntStateOf(0) }
+    var handRevision by remember { mutableIntStateOf(0) }
+    var feedback by remember(state.detail?.key, state.model?.id, state.directHands) { mutableStateOf<String?>(null) }
     var widthPx by remember { mutableIntStateOf(0) }
     var stageOpen by remember { mutableStateOf(false) }
 
@@ -210,7 +214,7 @@ fun ExplodedApp(store: ExplodedStore) {
         scene.instruments.playhead(if (playing && !state.reducedMotion) songSlot else -1)
     }
     val inputs = remember(state, lifeScale) { renderInputs(state, lifeScale) }
-    LaunchedEffect(inputs, sceneReady) {
+    LaunchedEffect(inputs, sceneReady, handRevision) {
         if (!sceneReady || !director.update(inputs)) return@LaunchedEffect
         if (scene.primary.failedParts > 0) store.reportSkipped(scene.primary.failedParts)
         do {
@@ -254,7 +258,15 @@ fun ExplodedApp(store: ExplodedStore) {
                 .fillMaxSize()
                 .depth(1280.dp)
                 .onSizeChanged { widthPx = it.width }
-                .pointerInput(scene) {
+                .pointerInput(scene, inputs.spec?.id, state.directHands, inputs.close, inputs.layoutRevision) {
+                    if (!state.directHands) return@pointerInput
+                    detectPartGestures(context, scene, director, inputs, store, { songSlot }) { message, redraw ->
+                        feedback = message
+                        if (redraw) handRevision++
+                    }
+                }
+                .pointerInput(scene, state.directHands) {
+                    if (state.directHands) return@pointerInput
                     detectSpatialTapGesture(
                         context,
                         TargetEntity.any { e -> scene.partIdFor(e) != null || scene.instruments.index(e) != null },
@@ -263,7 +275,8 @@ fun ExplodedApp(store: ExplodedStore) {
                         if (cell != null) store.probe(cell) else store.selectPart(scene.partIdFor(tap.targetEntity))
                     }
                 }
-                .pointerInput(scene) {
+                .pointerInput(scene, state.directHands) {
+                    if (state.directHands) return@pointerInput
                     // Pull mode drags a part along its explode axis (add-on 7); otherwise drags turn the model.
                     var dragPart: String? = null
                     var pullStart = 0f
@@ -317,6 +330,7 @@ fun ExplodedApp(store: ExplodedStore) {
                         scene.setBounds(
                             if (hz > 0.05f) minOf(hx, hy, hz) else minOf(hx, hy),
                             widthPx,
+                            hx,
                         )
                     }
                 }
@@ -363,6 +377,8 @@ fun ExplodedApp(store: ExplodedStore) {
                 AttachmentPanel(PANEL_CONTROLS) {
                     ControlsStrip(state, store, onResetView = {
                         scene.resetRotation()
+                        director.resetHands()
+                        handRevision++
                         revision++
                     })
                 }
@@ -371,7 +387,14 @@ fun ExplodedApp(store: ExplodedStore) {
                         SidePanelContent(state, store)
                     }
                 }
-                AttachmentPanel(PANEL_BOARD) { DrawingBoard(state, songSlot) }
+                AttachmentPanel(PANEL_BOARD) {
+                    DrawingBoard(state, songSlot, feedback) { dx, dy ->
+                        scene.rotateBy(dx * DRAG_RADIANS_PER_PX)
+                        scene.primary.tilt(dy * DRAG_RADIANS_PER_PX)
+                        if (latest.view.cutaway != null) director.frame(System.nanoTime())
+                        revision++
+                    }
+                }
                 AttachmentPanel(PANEL_SCALE) {
                     if (state.view.lifeSize) shownInfo?.let { ScaleCard(it) }
                 }

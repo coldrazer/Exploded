@@ -3,6 +3,7 @@ package com.lennie.exploded.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -98,11 +100,14 @@ internal fun Key(
 
 /** A recessed registration grid keeps fine edges legible against different room backgrounds. */
 @Composable
-internal fun DrawingBoard(state: UiState, slot: Int) {
+internal fun DrawingBoard(state: UiState, slot: Int, feedback: String?, orbit: (Float, Float) -> Unit) {
     val spec = state.detail?.scene ?: state.streamPreview ?: state.shownSpec
     Box(
         Modifier.width(1220.dp).height(1010.dp).clip(RoundedCornerShape(48.dp))
-            .background(Brush.radialGradient(listOf(Color(0xFF325565), Color(0xFF102633)))),
+            .background(Brush.radialGradient(listOf(Color(0xFF325565), Color(0xFF102633))))
+            .pointerInput(state.directHands) {
+                if (state.directHands) detectDragGestures { _, delta -> orbit(delta.x, delta.y) }
+            },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val tick = size.width / 24
@@ -144,7 +149,7 @@ internal fun DrawingBoard(state: UiState, slot: Int) {
                 else -> "Drag to rotate    /    Select a part to inspect"
             }
         }
-        Type(note, 26, Foam, true, Modifier.align(Alignment.BottomCenter).padding(bottom = 46.dp))
+        Type(feedback ?: note, 26, Foam, true, Modifier.align(Alignment.BottomCenter).padding(bottom = 46.dp))
         Column(
             Modifier.padding(horizontal = 46.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -231,6 +236,7 @@ internal fun LabTab(state: UiState, store: ExplodedStore) {
             else -> {
                 Type("Pull it apart", 39, bold = true)
                 Type("By Christopher Guerrero", 24, Muted, false)
+                if (state.directHands) Type("Pinch to open   /   Pull to move   /   Twist to turn", 21, Ocean, true)
                 subjects.forEachIndexed { i, (id, title, subtitle) ->
                     val active = id == state.model?.id
                     Row(
@@ -250,7 +256,10 @@ internal fun LabTab(state: UiState, store: ExplodedStore) {
                     }
                 }
                 if (state.showOnboarding) {
-                    Body("Drag to rotate. Select a part in 3D or use Parts below.", secondary = true)
+                    Body(
+                        "Pinch a part to open it. Pull to move, twist to turn. Drag the grid to orbit.",
+                        secondary = true,
+                    )
                     Key("Got it", onClick = store::dismissOnboarding)
                 } else {
                     Body(spec.summary, secondary = true)

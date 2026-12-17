@@ -173,6 +173,7 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val layoutRevision: Long = 0,
     val trail: List<Detail> = emptyList(),
     val library: List<LibraryRow> = emptyList(),
     val libraryLoaded: Boolean = false,
@@ -219,6 +220,7 @@ data class UiState(
     val compare: CompareState = CompareState(),
 ) {
     val detail get() = trail.lastOrNull()
+    val directHands get() = canDrill && (detail != null || experiment == null && !view.pullMode)
     val canDrill get() = model?.id in Bench.subjects && freeExplore && diagnosis == null &&
         streamPreview == null && compare.other == null && view.tabletop == Tabletop.OFF
     val visibleLibrary: List<LibraryRow> get() = library.filterNot { it.id in pendingDeletes }

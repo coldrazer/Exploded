@@ -6,6 +6,7 @@ import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
 import com.lennie.exploded.domain.Fit
+import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.Part
 import com.lennie.exploded.domain.PartMesh
 import com.lennie.exploded.domain.PartPose
@@ -101,6 +102,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         val part: Part,
         val entity: Entity,
         val meshEntities: Map<Entity, ColorToken>,
+        val geometry: List<MeshResource>,
+        var socket: Entity? = null,
         var look: Look? = null,
         var colorblind: Boolean = false,
     )
@@ -259,8 +262,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         }
     }
 
-    /** Guides share a mesh and move with the model. No mesh uploads during playback. */
-    fun frameDrawing(poses: List<PartPose>, phase: Float, focus: Int?) {
+    /** Fit the authored assembly, independent of where the hands put its pieces. */
+    fun fitDrawing(poses: List<PartPose>, focus: Int?) {
         val design = drawing ?: return
         val displacement = poses.indices.maxOf { i ->
             (poses[i].position - Vec3.of(design.scene.parts[i].position)).length()
@@ -284,6 +287,11 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             val desired = halfExtent * factor / extent.coerceAtLeast(.01f)
             if (scaleOverride != desired) scaleOverride = desired
         }
+    }
+
+    /** Anchor guides to the displayed poses, including any free or reattached pieces. */
+    fun drawGuides(poses: List<PartPose>, phase: Float, focus: Int?) {
+        val design = drawing ?: return
         val positions = design.markers(poses, phase, focus)
         while (guides.size < positions.size) {
             val mesh = bank.mesh("guide") { MeshResource.createSphere(radius = .5f) }
@@ -345,6 +353,10 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             cursor = null
         }
         nodes.values.forEach { node ->
+            node.socket?.let {
+                root.removeChild(it)
+                it.destroy()
+            }
             root.removeChild(node.entity)
             node.entity.destroy()
         }
@@ -369,12 +381,44 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         root.destroy()
     }
 
+    val handFrame get() = HandAssembly.Frame(
+        Quat4.axisAngle(Vec3(1f, 0f, 0f), pitch) * Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians + assemblyYaw),
+        shownScale,
+        fit.center,
+        halfExtent,
+    )
+
+    /** Non-interactive copies share the real meshes so openings and small fittings line up. */
+    fun sockets(hands: HandAssembly?) {
+        nodes.forEach { (id, node) ->
+            val pose = hands?.socket(id)
+            if (pose == null || isolated != null) {
+                if (node.socket?.enabled == true) node.socket?.enabled = false
+                return@forEach
+            }
+            val ghost = node.socket ?: Entity().also { group ->
+                node.geometry.forEach { mesh ->
+                    val child = Entity()
+                    child.components.set(ModelComponent(mesh, bank.helper("#56E9D8", .28f)))
+                    group.addChild(child)
+                }
+                root.addChild(group)
+                node.socket = group
+            }
+            ghost.enabled = true
+            val p = pose.position - fit.center
+            ghost.components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(p.x, p.y, p.z))
+                setQuaternion(pose.rotation.toSdk())
+            }
+        }
+    }
+
     private fun applyRootTransform() {
         val s = shownScale
         root.components[TransformComponent::class.java]?.apply {
             setPosition(Vector3(offset.x, offset.y, offset.z))
-            val yaw = Quat4.axisAngle(Vec3(0f, 1f, 0f), yawRadians + assemblyYaw)
-            setQuaternion((Quat4.axisAngle(Vec3(1f, 0f, 0f), pitch) * yaw).toSdk())
+            setQuaternion(handFrame.orientation.toSdk())
             setScaleVector(Vector3(s, s, s))
         }
     }
@@ -386,11 +430,13 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         val p = part.params
         val meshEntities = mutableMapOf<Entity, ColorToken>()
 
+        val geometry = mutableListOf<MeshResource>()
         fun meshChild(mesh: MeshResource, token: ColorToken = part.colorToken) {
             val child = Entity()
             child.components.set(ModelComponent(mesh, bank.material(token, Look.NORMAL, false)))
             entity.addChild(child)
             meshEntities[child] = token
+            geometry.add(mesh)
         }
 
         fun upload(key: String, shape: PartMesh): MeshResource {
@@ -486,10 +532,28 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 )
             }
         }
-        entity.components.set(CollisionComponent(collisionShape = listOf(collider), physicsMaterial = bank.physics))
+        // Spanning boxes across hollow structures would intercept pinches through empty space.
+        val openFrame = when (spec?.id) {
+            "golden_gate" -> part.id !in setOf("deck", "truck", "truss")
+            "jet_engine" -> part.id == "nacelle"
+            "computer" -> part.id == "cover"
+            else -> false
+        }
+        val shapes = mutableListOf<ShapeResource>()
+        if (openFrame) {
+            try {
+                geometry.forEach { shapes.add(ShapeResource.createStaticMesh(it)) }
+            } catch (e: ResourceLoadingException) {
+                shapes.forEach { it.close() }
+                shapes.clear()
+                Log.w(TAG, "Falling back to simple collider for ${part.id}", e)
+            }
+        }
+        if (shapes.isEmpty()) shapes.add(collider) else collider.close()
+        entity.components.set(CollisionComponent(collisionShape = shapes, physicsMaterial = bank.physics))
         entity.components.set(InteractableComponent())
         entity.components.set(HoverEffectComponent())
-        return PartNode(part, entity, meshEntities)
+        return PartNode(part, entity, meshEntities, geometry)
     }
 
     /** Params are guaranteed by SpecValidator; a gap here means an unvalidated spec slipped through. */

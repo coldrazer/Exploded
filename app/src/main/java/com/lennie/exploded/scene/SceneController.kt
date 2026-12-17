@@ -67,9 +67,9 @@ class SceneController(private val workbench: Boolean = false) {
      * [halfExtentMeters] from converting the view's corner into entity space; [widthPx] from layout.
      * Their ratio turns drag pixels into meters, without needing a density-to-meters API.
      */
-    fun setBounds(halfExtentMeters: Float, widthPx: Int) {
+    fun setBounds(halfExtentMeters: Float, widthPx: Int, halfWidth: Float = halfExtentMeters) {
         if (!halfExtentMeters.isFinite() || halfExtentMeters <= 0f) return
-        if (widthPx > 0) metersPerPx = 2f * halfExtentMeters / widthPx
+        if (widthPx > 0) metersPerPx = 2f * halfWidth / widthPx
         if (abs(halfExtentMeters - halfExtent) < 1e-4f) return
         halfExtent = halfExtentMeters
         layout()

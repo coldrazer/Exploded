@@ -17,6 +17,7 @@ import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FaultLab
 import com.lennie.exploded.domain.GeometryLint
+import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.PromptRules
 import com.lennie.exploded.domain.QuizScoring
@@ -260,7 +261,14 @@ class ExplodedStore(
         if (challenge.active) return
         if (_state.value.tour != null) tour.stop()
         val f = PoseEngine.sanitizeFraction(value)
-        _state.update { it.copy(explode = f, mode = ViewMode.Free(f), animate = false) }
+        _state.update {
+            it.copy(
+                explode = f,
+                mode = ViewMode.Free(f),
+                animate = false,
+                layoutRevision = it.layoutRevision + 1,
+            )
+        }
     }
 
     fun snap(fraction: Float) {
@@ -302,6 +310,31 @@ class ExplodedStore(
     }
 
     // ---- selection ----
+
+    fun onModelGesture(sceneId: String, partId: String, action: HandAssembly.Action) {
+        val s = _state.value
+        val detail = s.detail
+        val scene = detail?.scene ?: s.model?.spec ?: return
+        if (!s.directHands || scene.id != sceneId) return
+        val index = scene.parts.indexOfFirst { it.id == partId }
+        if (index < 0) return
+        when (action) {
+            HandAssembly.Action.OPEN -> if (detail == null) {
+                if (s.selectedPartId != partId) selectPart(partId)
+                openInside(partId)
+            } else {
+                focusInside(index)
+                if (detail.node.children[index].children.isEmpty()) {
+                    host.toast("Finest level · " + scene.parts[index].name)
+                } else {
+                    descend()
+                }
+            }
+            HandAssembly.Action.UP -> if (detail != null) backInside(s.trail.size - 1) else selectPart(partId)
+            HandAssembly.Action.SNAP -> host.sound(SoundKind.PLACE, scene.parts[index].colorToken)
+            else -> Unit
+        }
+    }
 
     fun openInside(partId: String) {
         val s = _state.value
@@ -351,7 +384,10 @@ class ExplodedStore(
     fun detailSpread(value: Float) = _state.update { s ->
         val d = s.detail ?: return@update s
         val f = PoseEngine.sanitizeFraction(value)
-        s.copy(trail = s.trail.dropLast(1) + if (d.close) d.copy(zoom = f) else d.copy(spread = f))
+        s.copy(
+            layoutRevision = if (d.close) s.layoutRevision else s.layoutRevision + 1,
+            trail = s.trail.dropLast(1) + if (d.close) d.copy(zoom = f) else d.copy(spread = f),
+        )
     }
 
     fun backInside(level: Int) = _state.update { s -> s.copy(trail = s.trail.take(level.coerceIn(0, s.trail.size))) }

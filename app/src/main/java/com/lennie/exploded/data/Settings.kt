@@ -7,9 +7,19 @@ import com.lennie.exploded.domain.Depth
 import com.lennie.exploded.domain.Language
 import com.lennie.exploded.state.Preferences
 
-/** Small persisted preferences. The install token is low-value (rate-limit identity only), so app-private prefs suffice. */
+/** Preferences that can travel with the user. Keep the installation identity out of backups. */
 class Settings(context: Context) : TokenStore, Preferences {
     private val prefs: SharedPreferences = context.getSharedPreferences("exploded", Context.MODE_PRIVATE)
+
+    private val identity = context.getSharedPreferences("exploded_install", Context.MODE_PRIVATE)
+
+    init {
+        // Upgrades retain their rate-limit identity without copying it into future backups.
+        prefs.getString(KEY_TOKEN, null)?.let { previous ->
+            if (!identity.contains(KEY_TOKEN)) identity.edit { putString(KEY_TOKEN, previous) }
+            prefs.edit { remove(KEY_TOKEN) }
+        }
+    }
 
     override var solved: Set<String>
         get() = prefs.getStringSet("solved", emptySet()).orEmpty().toSet()
@@ -51,9 +61,9 @@ class Settings(context: Context) : TokenStore, Preferences {
         get() = prefs.getBoolean(KEY_LABELS, false)
         set(value) = prefs.edit { putBoolean(KEY_LABELS, value) }
 
-    override fun token(): String? = prefs.getString(KEY_TOKEN, null)
+    override fun token(): String? = identity.getString(KEY_TOKEN, null)
 
-    override fun saveToken(token: String?) = prefs.edit {
+    override fun saveToken(token: String?) = identity.edit {
         if (token == null) remove(KEY_TOKEN) else putString(KEY_TOKEN, token)
     }
 

@@ -3,6 +3,7 @@ package com.lennie.exploded.scene
 import com.lennie.exploded.domain.Cutaway
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Emphasis
+import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.MotionEngine
 import com.lennie.exploded.domain.PartPose
 import com.lennie.exploded.domain.PoseEngine
@@ -41,6 +42,9 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spread: Float = 0f,
         val close: Boolean = false,
         val detail: Detail? = null,
+        val handsEnabled: Boolean = false,
+        val depth: Int = 0,
+        val layoutRevision: Long = 0,
     )
 
     private var inputs: Inputs? = null
@@ -52,6 +56,30 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     private var elapsed = 0f
     private val phases = mutableMapOf<String, Float>()
     private val orientations = mutableMapOf<String, Pair<Float, Float>>()
+
+    private val levels = mutableMapOf<Int, HandAssembly>()
+    var hands: HandAssembly? = null
+        private set
+    private var displayed = emptyList<PartPose>()
+    fun shown(id: String) = displayed.find { it.partId == id }
+
+    fun resetHands() {
+        levels.clear()
+        hands = null
+    }
+
+    private fun updateHands(next: Inputs, spec: SceneSpec) {
+        val previous = inputs
+        if (!next.handsEnabled) return resetHands()
+        if (next.depth == 0 && previous?.depth == 0 && previous.spec?.id != spec.id) resetHands()
+        levels.keys.removeAll { it > next.depth }
+        val layoutChanged = previous?.mode != next.mode || previous.layoutRevision != next.layoutRevision
+        if (previous?.depth == next.depth && layoutChanged) levels.remove(next.depth)
+        val saved = levels[next.depth]?.takeIf { it.spec == spec }
+        val current = saved ?: HandAssembly(spec).also { levels[next.depth] = it }
+        if (current !== hands) hands?.cancel()
+        hands = current
+    }
 
     /** Applies new inputs. Returns true when at least one frame is needed. */
     suspend fun update(next: Inputs): Boolean {
@@ -84,6 +112,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             if (!spec.id.startsWith("detail/")) orientations.clear()
         }
         scene.instruments.update(spec.id, next.bench, next.spread, next.colorblind)
+        updateHands(next, spec)
         inputs = next
         val base = PoseEngine.poses(spec, next.mode, next.pulls)
         val newTargets = if (spec.id == "golden_gate" && next.bench != null) {
@@ -138,6 +167,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             }
             if (t >= 1f) transitionStartNs = null else transitioning = true
         }
+        val rest = poses
         val d = i.detail
         val moving = i.motionOn && (spec.motion != null || d != null)
         if (d != null) {
@@ -152,7 +182,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
                 }
                 phases[d.key] = phase
             }
-            scene.primary.frameDrawing(poses, phase, d.selected.takeIf { d.close })
+            scene.primary.fitDrawing(poses, d.selected.takeIf { d.close })
             poses = drawing.animate(poses, phase)
         } else if (moving) {
             val dt = motionStartNs?.let { ((nowNs - it) / 1e9f).coerceIn(0f, .1f) } ?: 0f
@@ -163,9 +193,13 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             elapsed += dt * speed
             poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt(elapsed, 1f), i.stopped)
         }
+        poses = hands?.apply(poses, rest, nowNs) ?: poses
+        if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
+        displayed = poses
+        scene.primary.sockets(hands)
         scene.primary.applyPoses(poses, looks(i, targets), i.colorblind)
         i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
-        return transitioning || moving
+        return transitioning || moving || hands?.settling == true
     }
 
     /** Looks are decided on the target poses so a spinning part doesn't flicker in and out of the cut. */
@@ -175,6 +209,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         return poses.associate { p ->
             p.partId to when {
                 i.bench?.isolate == true || i.close -> Look.NORMAL
+                hands?.held(p.partId) == true -> Look.SELECTED
                 p.partId == i.selected -> Look.SELECTED
                 p.partId in failed -> Look.FAILED
                 p.partId in cut -> Look.CUT

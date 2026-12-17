@@ -33,7 +33,7 @@ internal fun DetailPanel(state: UiState, store: ExplodedStore) {
     key(d.key) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Type(state.model?.spec?.title.orEmpty(), 25, Ocean, true)
-            Type("Drag to rotate and tilt", 21, Muted)
+            Type("Pinch to open   /   Hold to go up   /   Drag grid to orbit", 21, Muted)
             if (depth > 1) Type(state.trail.dropLast(1).joinToString("   ›   ") { it.node.title }, 23, Muted)
             Type(d.node.title, 38, bold = true)
             Type(d.node.text, 24, Muted)
