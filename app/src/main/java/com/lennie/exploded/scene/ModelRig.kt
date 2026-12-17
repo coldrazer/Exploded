@@ -114,6 +114,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     private val nodes = LinkedHashMap<String, PartNode>()
     private val entityToPart = HashMap<Long, String>()
     private val current = HashMap<String, Vec3>()
+    var imported: Map<String, PartMesh> = emptyMap()
     var drawing: DetailMeshes? = null
     private val guides = mutableListOf<Entity>()
     private var assemblyYaw = 0f
@@ -143,7 +144,9 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         }
     private var halfExtent = SceneController.DEFAULT_HALF_EXTENT
 
-    val shownScale: Float get() = scaleOverride ?: fit.scale
+    // Leave a margin around user content for the title and the control rail.
+    val shownScale: Float get() = scaleOverride ?: fit.scale * importScale
+    private var importScale = 1f
 
     fun setHalfExtent(h: Float) {
         halfExtent = h
@@ -215,6 +218,12 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             pitch = drawing?.pitch ?: 0f
         }
         spec = newSpec
+        importScale = if (imported.isEmpty()) {
+            1f
+        } else {
+            val span = PoseEngine.assembledSize(newSpec)
+            if (span.y > span.x * .88f) .55f else .72f
+        }
         fit = PoseEngine.fit(newSpec, halfExtent)
         val modelExtent = 1f / PoseEngine.fit(newSpec, 1f).scale
         val minCollider = modelExtent * 0.03f
@@ -480,7 +489,11 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 val s = need(p.size, "size")
                 val model = spec?.id.orEmpty()
                 val detail = model.startsWith("detail/")
-                if (detail || model in setOf("paper", "golden_gate", "song", "computer")) {
+                val custom = imported[part.id]
+                if (custom != null) {
+                    val key = "$model:${part.id}"
+                    meshChild(bank.mesh(key) { upload(key, custom) })
+                } else if (detail || model in setOf("paper", "golden_gate", "song", "computer")) {
                     val layers = if (detail) {
                         requireNotNull(drawing).layers(part)
                     } else {

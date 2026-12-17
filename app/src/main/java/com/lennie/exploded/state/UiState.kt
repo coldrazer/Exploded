@@ -24,6 +24,7 @@ import com.lennie.exploded.domain.QuizItem
 import com.lennie.exploded.domain.SceneSpec
 import com.lennie.exploded.domain.TimeDial
 import com.lennie.exploded.domain.TourStop
+import com.lennie.exploded.domain.UserAsset
 import com.lennie.exploded.domain.ViewMode
 
 /** Side panel tabs. */
@@ -178,6 +179,11 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val studio: Boolean = false,
+    val asset: UserAsset? = null,
+    val assetPart: String? = null,
+    val assetSpread: Float = .45f,
+    val audition: Int = 0,
     val mission: Mission? = null,
     val awards: Set<String> = emptySet(),
     val gauge: Gauge? = null,
@@ -246,7 +252,11 @@ data class UiState(
     val simulation get() = cascade?.takeIf {
         canDrill && panel == SidePanel.MODEL && detail == null && it.subject == model?.id
     }
-    val directHands get() = simulation == null && canDrill && (detail != null || experiment == null && !view.pullMode)
+    val directHands get() = if (studio) {
+        asset != null
+    } else {
+        simulation == null && canDrill && (detail != null || experiment == null && !view.pullMode)
+    }
     val canDrill get() = model?.id in Bench.subjects && freeExplore && diagnosis == null &&
         streamPreview == null && compare.other == null && view.tabletop == Tabletop.OFF
     val visibleLibrary: List<LibraryRow> get() = library.filterNot { it.id in pendingDeletes }

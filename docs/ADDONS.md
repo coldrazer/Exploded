@@ -37,3 +37,15 @@ Choose Measure in Tools or in a detail. Pinch two centers for a dotted ruler and
 ### 9. Academy repair missions and badges
 
 Learn contains a guided repair and a 60-second test per subject. Detach the faulty piece, snap it back and answer the assessment. Guided mode identifies the part. Badges persist on the device alongside the existing rebuild scores and spaced review. These are practice achievements.
+
+### 10. local model creation and file imports
+
+Choose **Tools → Create model** while freely exploring a curated subject. Select a file in the system picker, or copy it to `/sdcard/Android/data/com.lennie.exploded/files/imports/` and choose **Refresh**. Picker selections are copied to this device folder. Files stay local. Reopen a file from the inbox to start over. Each file is limited to 16 MiB.
+
+- **GLB or glTF 2.0** opens the default scene with hierarchy transforms, one embedded buffer, up to 32 triangle primitives and 80,000 triangles. Each primitive becomes a grabbable part with a workbench finish. Use static geometry without skins, external resources or compression. Texture and animation playback are outside this importer.
+- **PDF** maps up to 32 pages into suggested claims, evidence, interpretation and context using heading keywords. Pinch to see the opening text. This requires a text layer for meaningful results. The app does no OCR or claim verification.
+- **PCM WAV** splits 16-bit mono or stereo audio into eight selectable windows. The preview plays the selected interval. Peak and frequency analysis use the first channel, with a 256-sample spectrum at the start of each interval.
+- **PNG or JPEG** creates a coarse relief from up to four brightness bands. This illustrates visible tonal regions only. It cannot infer hidden geometry.
+- **Text** builds an illustrative stack of 2–24 named pieces from typed input or a comma- or line-separated TXT file up to 8 KiB. For a natural-language request, **Describe to AI** opens Build when a proxy is configured.
+
+Select a piece by pinching it, or use **Next part** and **Previous**. Pull, turn and snap parts or move the spread slider. **Exit studio** restores the original subject. Local imports have one selectable level. Nested lessons are authored for the five curated subjects.

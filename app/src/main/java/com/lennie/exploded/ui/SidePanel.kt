@@ -68,6 +68,10 @@ fun SidePanelContent(state: UiState, store: ExplodedStore) {
         modifier = Modifier.fillMaxSize().padding(Space.lg),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
+        if (state.studio) {
+            StudioPanel(state, store)
+            return@Column
+        }
         if (state.detail != null) {
             DetailPanel(state, store)
             return@Column
@@ -300,6 +304,7 @@ private fun ModelTab(state: UiState, store: ExplodedStore) {
             Banner("Open a model from the Library first.")
             return@Column
         }
+        if (state.directHands) Key("Create model", Modifier.fillMaxWidth()) { store.studio(true) }
         Key("More models", Modifier.fillMaxWidth(), primary = true) { store.showPanel(SidePanel.LIBRARY) }
         if (state.generationConfigured) {
             Key("Build with AI", Modifier.fillMaxWidth()) { store.showPanel(SidePanel.BUILD) }

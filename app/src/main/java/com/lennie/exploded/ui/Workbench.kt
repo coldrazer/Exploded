@@ -101,7 +101,7 @@ internal fun Key(
 /** A recessed registration grid keeps fine edges legible against different room backgrounds. */
 @Composable
 internal fun DrawingBoard(state: UiState, slot: Int, feedback: String?, orbit: (Float, Float) -> Unit) {
-    val spec = state.detail?.scene ?: state.streamPreview ?: state.shownSpec
+    val spec = state.asset?.spec ?: state.detail?.scene ?: state.streamPreview ?: state.shownSpec
     Box(
         Modifier.width(1220.dp).height(1010.dp).clip(RoundedCornerShape(48.dp))
             .background(Brush.radialGradient(listOf(Color(0xFF325565), Color(0xFF102633))))
@@ -129,7 +129,9 @@ internal fun DrawingBoard(state: UiState, slot: Int, feedback: String?, orbit: (
         }
         val subject = spec?.id
         val selected = spec?.parts?.find { it.id == state.selectedPartId }
-        val note = state.field?.legend ?: state.simulation?.message ?: state.detail?.let {
+        val note = state.asset?.let { a ->
+            a.spec.parts.find { it.id == state.assetPart }?.name ?: "Pinch to inspect    /    Pull to separate"
+        } ?: state.field?.legend ?: state.simulation?.message ?: state.detail?.let {
             "${it.selected + 1} / ${it.node.children.size}     ${it.focus.title}"
         } ?: state.experiment?.let {
             labNote(subject, it, songSlot = slot)
@@ -156,6 +158,7 @@ internal fun DrawingBoard(state: UiState, slot: Int, feedback: String?, orbit: (
         ) {
             val count = spec?.parts?.size ?: 0
             val status = when {
+                state.asset != null -> "LOCAL STUDIO"
                 state.stepIndex != null -> "STEP ${(state.stepIndex ?: 0) + 1} / ${spec?.steps?.size}"
                 state.streamPreview != null -> "BUILDING"
                 state.diagnosis?.phase == RepairPhase.RESTORED -> "RESTORED"

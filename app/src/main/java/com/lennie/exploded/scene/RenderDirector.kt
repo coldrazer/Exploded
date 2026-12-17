@@ -13,6 +13,7 @@ import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.SceneSpec
 import com.lennie.exploded.domain.StreamPreview
 import com.lennie.exploded.domain.TimeDial
+import com.lennie.exploded.domain.UserAsset
 import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.domain.ViewMode
 
@@ -54,6 +55,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val handsEnabled: Boolean = false,
         val depth: Int = 0,
         val layoutRevision: Long = 0,
+        val asset: UserAsset? = null,
     )
 
     private var inputs: Inputs? = null
@@ -103,6 +105,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         if (switching && spec.id.startsWith("detail/") && oldId != null) {
             orientations[oldId] = scene.primary.orientation
         }
+        scene.primary.imported = next.asset?.shapes.orEmpty()
         scene.primary.drawing = next.detail?.drawing
         if (next.detail == null) phases.clear()
         if (scene.primary.spec != spec || prev?.spec != spec || !scene.primary.ready) {

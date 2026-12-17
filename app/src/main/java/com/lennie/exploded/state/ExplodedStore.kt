@@ -27,6 +27,7 @@ import com.lennie.exploded.domain.QuizScoring
 import com.lennie.exploded.domain.RepairPhase
 import com.lennie.exploded.domain.StreamPreview
 import com.lennie.exploded.domain.TimeDial
+import com.lennie.exploded.domain.UserAsset
 import com.lennie.exploded.domain.ViewMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -174,6 +175,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                studio = false, asset = null, assetPart = null,
                 mission = null,
                 gauge = null,
                 timeline = null,
@@ -362,8 +364,36 @@ class ExplodedStore(
     }
     fun missionTime() = clock()
 
+    fun studio(open: Boolean) {
+        _state.update {
+            it.copy(studio = open, asset = null, assetPart = null, gauge = null, timeline = null, layer = null)
+        }
+    }
+    fun displayAsset(asset: UserAsset) {
+        _state.update { if (it.studio) it.copy(asset = asset, assetPart = null, assetSpread = 0f) else it }
+    }
+    fun choosePiece(id: String) {
+        _state.update { s ->
+            if (s.asset?.spec?.parts?.any { it.id == id } == true) {
+                s.copy(
+                    assetPart = id,
+                    audition = s.audition + 1,
+                )
+            } else {
+                s
+            }
+        }
+    }
+    fun spreadAsset(amount: Float) {
+        _state.update { it.copy(assetSpread = amount.coerceIn(0f, 1f), layoutRevision = it.layoutRevision + 1) }
+    }
+
     fun onModelGesture(sceneId: String, partId: String, action: HandAssembly.Action) {
         val s = _state.value
+        if (s.studio) {
+            if (s.asset?.spec?.id == sceneId) choosePiece(partId)
+            return
+        }
         val detail = s.detail
         val scene = detail?.scene ?: s.model?.spec ?: return
         if (!s.directHands || scene.id != sceneId) return

@@ -6,6 +6,10 @@ Take apart a jet engine, follow a load across the Golden Gate Bridge, inspect a 
 
 ![Turbofan in the PICO emulator](docs/views/jet_engine.png)
 
+## New in 2.5
+
+The [workbench guide](docs/ADDONS.md) covers all ten additions. Start with **Tools → Create model** to pull apart your own files, or try **Learn → Guided repair** to diagnose and reassemble a curated model.
+
 ## Watch it work
 
 Open **Jet engine → Parts → Inside** beside **Concentric shafts**. Choose **Rolling bearing → Go deeper**. Press **Assemble** while it runs. The inner race drives the ball cage while the outer ring stays still. Use **Pause** to examine a contact point. Touch **1×** for quarter speed and **0.25×** to return to normal speed.

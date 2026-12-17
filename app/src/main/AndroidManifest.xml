@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
@@ -25,6 +29,7 @@
             android:name="com.pico.spatial.SPATIAL_APP"
             android:value="true" />
 
+        <activity android:name=".platform.ImportActivity" android:exported="false" />
         <activity android:name=".platform.DictationActivity" android:exported="false" />
         <activity
             android:name=".platform.LaunchActivity"

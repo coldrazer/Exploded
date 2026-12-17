@@ -45,6 +45,26 @@ import kotlinx.coroutines.delay
 @Composable
 fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit) {
     Column(modifier = Modifier.panel(Sizes.controlsWidth), verticalArrangement = Arrangement.spacedBy(Space.md)) {
+        if (state.studio) {
+            if (state.asset == null) {
+                Body("Open a file or build a stack from the Studio panel.")
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                ) {
+                    Key("Assemble") { store.spreadAsset(0f) }
+                    Slider(
+                        value = state.assetSpread,
+                        onValueChange = store::spreadAsset,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Key("Separate") { store.spreadAsset(1f) }
+                    Key("Reset view") { onResetView() }
+                }
+            }
+            return@Column
+        }
         val model = state.model
         val running = state.generation as? Generation.Running
         val spec = state.shownSpec ?: model?.spec

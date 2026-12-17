@@ -72,6 +72,17 @@ const val TABLETOP_STAGE = "tabletop"
 
 /** Everything the frame loop needs from state, so it restarts only when one of these changes. */
 fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
+    state.asset?.let {
+        return RenderDirector.Inputs(
+            it.spec,
+            ViewMode.Free(state.assetSpread),
+            asset = it,
+            selected = state.assetPart,
+            handsEnabled = true,
+            reducedMotion = state.reducedMotion,
+            layoutRevision = state.layoutRevision,
+        )
+    }
     state.detail?.let { d ->
         return RenderDirector.Inputs(
             d.scene,
@@ -147,7 +158,7 @@ fun ExplodedApp(store: ExplodedStore) {
     var songSlot by remember { mutableIntStateOf(-1) }
     val solo = state.detail?.key?.substringAfter("song_")?.substringBefore('_') ?: state.selectedPartId
     val requested = state.dial == null && (state.simulation != null || (state.detail?.running ?: state.view.motionOn))
-    val playing = state.model?.id == "song" && requested && !state.muted &&
+    val playing = !state.studio && state.model?.id == "song" && requested && !state.muted &&
         state.freeExplore && state.streamPreview == null
     val mix = state.simulation?.mix() ?: if (state.detail == null && state.experiment != null) {
         state.bench.score
@@ -185,7 +196,9 @@ fun ExplodedApp(store: ExplodedStore) {
     // Bumped whenever entity positions change so the SpatialView update lambda re-places panels.
     var revision by remember { mutableIntStateOf(0) }
     var handRevision by remember { mutableIntStateOf(0) }
-    var feedback by remember(state.detail?.key, state.model?.id, state.directHands) { mutableStateOf<String?>(null) }
+    var feedback by remember(state.asset, state.detail?.key, state.model?.id, state.directHands) {
+        mutableStateOf<String?>(null)
+    }
     var widthPx by remember { mutableIntStateOf(0) }
     var stageOpen by remember { mutableStateOf(false) }
 
@@ -204,7 +217,7 @@ fun ExplodedApp(store: ExplodedStore) {
     val comparing = state.compare.other != null
     val fitScale = drawSpec?.let { PoseEngine.fit(it, scene.halfExtent * SceneController.FILL).scale }
     val maxShown = 2f * scene.halfExtent * SceneController.FILL
-    val fitInfo = if (state.detail == null && drawSpec != null && fitScale != null && !comparing) {
+    val fitInfo = if (!state.studio && state.detail == null && drawSpec != null && fitScale != null && !comparing) {
         RealScale.info(
             drawSpec,
             fitScale,
@@ -269,7 +282,8 @@ fun ExplodedApp(store: ExplodedStore) {
     }
 
     val shown = state.shownSpec ?: state.model?.spec
-    val labelIds = if (state.detail == null && state.view.labels && state.experiment == null && !comparing &&
+    val labelIds = if (!state.studio &&
+        state.detail == null && state.view.labels && state.experiment == null && !comparing &&
         state.streamPreview == null && shown != null
     ) {
         remember(shown.id, shown.parts.size) { LabelLayout.pick(shown, MAX_LABELS_SHOWN) }
@@ -292,8 +306,8 @@ fun ExplodedApp(store: ExplodedStore) {
                         if (redraw) handRevision++
                     }
                 }
-                .pointerInput(scene, state.directHands) {
-                    if (state.directHands) return@pointerInput
+                .pointerInput(scene, state.directHands, state.studio) {
+                    if (state.directHands || state.studio) return@pointerInput
                     detectSpatialTapGesture(
                         context,
                         TargetEntity.any { e -> scene.partIdFor(e) != null || scene.instruments.index(e) != null },
@@ -302,8 +316,8 @@ fun ExplodedApp(store: ExplodedStore) {
                         if (cell != null) store.probe(cell) else store.selectPart(scene.partIdFor(tap.targetEntity))
                     }
                 }
-                .pointerInput(scene, state.directHands) {
-                    if (state.directHands) return@pointerInput
+                .pointerInput(scene, state.directHands, state.studio) {
+                    if (state.directHands || state.studio) return@pointerInput
                     // Pull mode drags a part along its explode axis (add-on 7); otherwise drags turn the model.
                     var dragPart: String? = null
                     var pullStart = 0f
