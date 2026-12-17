@@ -5,6 +5,7 @@ import com.lennie.exploded.domain.Cutaway
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Emphasis
 import com.lennie.exploded.domain.Field
+import com.lennie.exploded.domain.Gauge
 import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.MotionEngine
 import com.lennie.exploded.domain.PartPose
@@ -45,6 +46,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spread: Float = 0f,
         val close: Boolean = false,
         val detail: Detail? = null,
+        val gauge: Gauge? = null,
         val dial: TimeDial? = null,
         val overlay: Field? = null,
         val cascade: Cascade? = null,
@@ -223,8 +225,10 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         }
         i.cascade?.let { poses = it.deform(poses, if (i.reducedMotion) 0f else nowNs.rem(10000000000L) * 1e-9f) }
         poses = hands?.apply(poses, rest, nowNs) ?: poses
-        if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
-        if (d == null) {
+        if (i.gauge != null) {
+            scene.primary.showMarkers(i.gauge.line(poses), null, false)
+        } else if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
+        if (d == null && i.gauge == null) {
             val phase = manual ?: if (i.reducedMotion)0f else (nowNs % 3000000000L) / 3000000000f
             scene.primary.showMarkers(i.overlay?.markers(poses, phase).orEmpty(), null, false)
         }
@@ -245,6 +249,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             p.partId to when {
                 i.bench?.isolate == true || i.close -> Look.NORMAL
                 hands?.held(p.partId) == true -> Look.SELECTED
+                i.gauge?.ids?.contains(p.partId) == true -> Look.CURRENT
                 p.partId == i.selected -> Look.SELECTED
                 p.partId in failed -> Look.FAILED
                 p.partId in cut -> Look.CUT

@@ -17,6 +17,7 @@ import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FaultLab
+import com.lennie.exploded.domain.Gauge
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.PoseEngine
@@ -171,6 +172,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                gauge = null,
                 timeline = null,
                 handled = null,
                 instruction = Lesson(),
@@ -267,6 +269,8 @@ class ExplodedStore(
 
     fun simulate(value: Cascade?) = _state.update { it.copy(cascade = value) }
 
+    fun measure(gauge: Gauge?) = _state.update { it.copy(gauge = gauge) }
+
     fun setDial(dial: TimeDial?) = _state.update { it.copy(timeline = dial) }
 
     fun setLayer(name: String?) = _state.update { it.copy(layer = name) }
@@ -332,6 +336,12 @@ class ExplodedStore(
         val detail = s.detail
         val scene = detail?.scene ?: s.model?.spec ?: return
         if (!s.directHands || scene.id != sceneId) return
+        if (action == HandAssembly.Action.OPEN) {
+            s.ruler?.let {
+                measure(it.pick(partId))
+                return
+            }
+        }
         val index = scene.parts.indexOfFirst { it.id == partId }
         if (index < 0) return
         if (action in setOf(HandAssembly.Action.PARK, HandAssembly.Action.TURN, HandAssembly.Action.SNAP)) {
@@ -635,6 +645,7 @@ class ExplodedStore(
     }
 
     fun showPanel(panel: SidePanel) {
+        measure(null)
         if (_state.value.cascade != null) simulate(null)
         if (_state.value.detail != null) backInside(0)
         if (panel == SidePanel.EXPERIMENT) {

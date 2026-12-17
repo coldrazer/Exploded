@@ -29,3 +29,7 @@ Open Instructor from Tools or a detail. Ask about the last handled component, re
 ### 7. reversible visual time controls
 
 In Tools or an open component, choose Time control. Scrub the 240-step cycle, freeze, reverse, advance by one frame or use 0.01× playback. Mark A and B, then jump between the two poses. The song uses a silent visual cursor and the paper advances through its sections. Exit time control to return to normal playback.
+
+### 8. spatial measurement tools
+
+Choose Measure in Tools or in a detail. Pinch two centers for a dotted ruler and projected bounding-box clearance. A third point gives angle ABC. The caliper reports local bounds. Negative projected gap means the boxes overlap on that axis. Values use diagram coordinates with separate scaled estimates when available. In a detail, move the section slider through the mesh to see its intersection contour.

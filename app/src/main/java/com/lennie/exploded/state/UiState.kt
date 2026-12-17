@@ -14,6 +14,7 @@ import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
 import com.lennie.exploded.domain.FailureChain
 import com.lennie.exploded.domain.Fields
+import com.lennie.exploded.domain.Gauge
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.Language
 import com.lennie.exploded.domain.Leitner
@@ -176,6 +177,7 @@ data class CompareState(
 
 data class UiState(
     val bench: Bench = Bench(),
+    val gauge: Gauge? = null,
     val timeline: TimeDial? = null,
     val instruction: Lesson = Lesson(),
     val handled: String? = null,
@@ -229,6 +231,10 @@ data class UiState(
     val compare: CompareState = CompareState(),
 ) {
     val detail get() = trail.lastOrNull()
+    val ruler get() = gauge?.takeIf {
+        directHands && it.scene == (detail?.scene?.id ?: model?.id) &&
+            (detail != null && detail?.close != true || panel == SidePanel.MODEL && detail == null)
+    }
     val dial get() = timeline?.takeIf { directHands && it.scene == (detail?.scene?.id ?: model?.id) }
     val field get() = layer?.takeIf {
         directHands && detail == null && it in Fields.options(model?.id.orEmpty())
