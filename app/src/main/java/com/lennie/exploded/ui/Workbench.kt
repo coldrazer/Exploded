@@ -129,7 +129,7 @@ internal fun DrawingBoard(state: UiState, slot: Int, feedback: String?, orbit: (
         }
         val subject = spec?.id
         val selected = spec?.parts?.find { it.id == state.selectedPartId }
-        val note = state.detail?.let {
+        val note = state.simulation?.message ?: state.detail?.let {
             "${it.selected + 1} / ${it.node.children.size}     ${it.focus.title}"
         } ?: state.experiment?.let {
             labNote(subject, it, songSlot = slot)

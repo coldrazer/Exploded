@@ -106,9 +106,10 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
         pulls = if (free && preview == null) state.view.pulls else emptyMap(),
         selected = station?.id ?: state.selectedPartId,
         highlight = state.highlight,
-        failed = state.failedParts,
+        cascade = state.simulation,
+        failed = state.simulation?.damaged ?: state.failedParts,
         cutaway = if (free) state.view.cutaway else null,
-        stopped = state.diagnosis?.stopped.orEmpty(),
+        stopped = state.simulation?.damaged?.toSet() ?: state.diagnosis?.stopped.orEmpty(),
         motionOn = !(lab!=null && state.model?.id=="golden_gate") && state.view.motionOn && free && preview == null &&
             !(state.model?.id=="jet_engine" && lab!=null && lab.engine.thrust==null),
         motionSpeed = when {
@@ -138,12 +139,20 @@ fun ExplodedApp(store: ExplodedStore) {
     val song = remember { SongPlayer() }
     var songSlot by remember { mutableIntStateOf(-1) }
     val solo = state.detail?.key?.substringAfter("song_")?.substringBefore('_') ?: state.selectedPartId
-    val playing = state.model?.id == "song" && (state.detail?.running ?: state.view.motionOn) && !state.muted &&
+    val requested = state.simulation != null || (state.detail?.running ?: state.view.motionOn)
+    val playing = state.model?.id == "song" && requested && !state.muted &&
         state.freeExplore && state.streamPreview == null
-    val mix = if (state.detail == null && state.experiment != null) {
+    val mix = state.simulation?.mix() ?: if (state.detail == null && state.experiment != null) {
         state.bench.score
     } else {
         remember(solo) { Score(solo = Afterglow.pattern.keys.indexOf(solo).takeIf { it >= 0 }) }
+    }
+    LaunchedEffect(state.simulation) {
+        val fault = state.simulation ?: return@LaunchedEffect
+        if (fault.running) {
+            delay(1800)
+            if (latest.simulation == fault) store.simulate(fault.seek(fault.step + 1, true))
+        }
     }
     LaunchedEffect(mix) { song.mix = mix }
     LaunchedEffect(mix.tracks, playing) { if (playing) song.prepare(mix) }

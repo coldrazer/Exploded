@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.lennie.exploded.data.db.LibraryRow
 import com.lennie.exploded.data.db.ModelSource
 import com.lennie.exploded.domain.Badge
+import com.lennie.exploded.domain.Cascade
 import com.lennie.exploded.domain.Depth
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.Language
@@ -302,6 +303,26 @@ private fun ModelTab(state: UiState, store: ExplodedStore) {
         Key("More models", Modifier.fillMaxWidth(), primary = true) { store.showPanel(SidePanel.LIBRARY) }
         if (state.generationConfigured) {
             Key("Build with AI", Modifier.fillMaxWidth()) { store.showPanel(SidePanel.BUILD) }
+        }
+        val failure = state.simulation
+        if (state.canDrill && spec.id in Cascade.cases) {
+            if (failure == null) {
+                Key("Failure simulator", Modifier.fillMaxWidth()) { store.simulate(Cascade(spec.id)) }
+            } else {
+                SectionTitle(failure.path.trigger)
+                Body("Sequence ${failure.step} / 3   ·   Illustrative")
+                Body(failure.message)
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                    Key("Rewind") { store.simulate(failure.seek(failure.step - 1)) }
+                    Key("Advance") { store.simulate(failure.seek(failure.step + 1)) }
+                    Key(if (failure.running)"Pause fault" else "Run fault", primary = true) {
+                        val index = if (failure.step == 3) 0 else failure.step
+                        store.simulate(failure.seek(index, !failure.running))
+                    }
+                }
+                Key("Restore system") { store.simulate(null) }
+                return@Column
+            }
         }
         ViewTools(state, store)
         FaultList(state, store)

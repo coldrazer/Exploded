@@ -1,5 +1,6 @@
 package com.lennie.exploded.scene
 
+import com.lennie.exploded.domain.Cascade
 import com.lennie.exploded.domain.Cutaway
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Emphasis
@@ -42,6 +43,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val spread: Float = 0f,
         val close: Boolean = false,
         val detail: Detail? = null,
+        val cascade: Cascade? = null,
         val physical: Boolean = false,
         val handsEnabled: Boolean = false,
         val depth: Int = 0,
@@ -195,13 +197,15 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             elapsed += dt * speed
             poses = MotionEngine.apply(spec, poses, MotionEngine.cyclesAt(elapsed, 1f), i.stopped)
         }
+        i.cascade?.let { poses = it.deform(poses, if (i.reducedMotion) 0f else nowNs.rem(10000000000L) * 1e-9f) }
         poses = hands?.apply(poses, rest, nowNs) ?: poses
         if (d != null) scene.primary.drawGuides(poses, phases[d.key] ?: 0f, d.selected.takeIf { d.close })
         displayed = poses
         scene.primary.sockets(hands)
         scene.primary.applyPoses(poses, looks(i, targets), i.colorblind)
         i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
-        return transitioning || moving || hands?.settling == true
+        val vibration = i.cascade?.let { it.subject == "jet_engine" && it.step > 1 && !i.reducedMotion } == true
+        return transitioning || moving || vibration || hands?.settling == true
     }
 
     /** Looks are decided on the target poses so a spinning part doesn't flicker in and out of the cut. */

@@ -12,6 +12,7 @@ import com.lennie.exploded.data.TextStore
 import com.lennie.exploded.data.db.ModelSource
 import com.lennie.exploded.domain.Anatomy
 import com.lennie.exploded.domain.Bench
+import com.lennie.exploded.domain.Cascade
 import com.lennie.exploded.domain.ColorToken
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Diagnosis
@@ -168,6 +169,7 @@ class ExplodedStore(
         _state.update {
             it.copy(
                 model = model,
+                cascade = null,
                 trail = emptyList(),
                 diagnosis = fault?.let { case -> Diagnosis(case) },
                 panel = if (fault != null || it.panel in listOf(SidePanel.LEARN, SidePanel.EXPERIMENT)) {
@@ -256,6 +258,8 @@ class ExplodedStore(
     }
 
     // ---- explode and steps ----
+
+    fun simulate(value: Cascade?) = _state.update { it.copy(cascade = value) }
 
     fun togglePhysics() = _state.update { it.copy(physical = !it.physical) }
 
@@ -618,6 +622,7 @@ class ExplodedStore(
     }
 
     fun showPanel(panel: SidePanel) {
+        if (_state.value.cascade != null) simulate(null)
         if (_state.value.detail != null) backInside(0)
         if (panel == SidePanel.EXPERIMENT) {
             val current = _state.value
