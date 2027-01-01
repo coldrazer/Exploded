@@ -4,121 +4,232 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 
-/** Section through the suspended spans, with vertical exaggeration for a tabletop volume. */
+/** The suspended spans. Drawing dimensions are in millimetres in the tabletop model. */
 object SuspensionBridge {
-    private fun height(x: Float): Float {
-        val t = abs(x) / .275f
-        return if (t <= 1) .017f + .193f * t * t else .21f - (abs(x) - .275f) * 1.64f
+    const val YAW = .54f
+    const val PITCH = .24f
+    private val sides = listOf(-1, 1)
+
+    // Both halves share a teaching station, but move about their own centres.
+    fun pivot(id: String) = when (id) {
+        "towers", "saddles", "piers" -> .275f
+        "anchors" -> .421f
+        else -> 0f
     }
-    fun layers(id: String): Map<ColorToken, PartMesh> {
-        val meshes = mutableMapOf<ColorToken, PartMesh>()
-        fun ink(c: ColorToken) = meshes.getOrPut(c) { PartMesh() }
-        val red = ink(ColorToken.COPPER)
-        val trim = ink(ColorToken.ACCENT)
-        val white = ink(ColorToken.CERAMIC)
-        val grey = ink(ColorToken.DARK_METAL)
-        fun beam(mesh: PartMesh, x: Float, y: Float, u: Float, v: Float, z: Float, w: Float) {
-            mesh.box((x + u) / 2, (y + v) / 2, z, hypot(u - x, v - y) + w * .2f, w, w, atan2(v - y, u - x))
+
+    fun spacing(id: String) = if (id == "anchors") .156f else .465f
+
+    private val heights = mapOf(
+        "saddles" to .31f, "cables" to .255f, "towers" to .037f,
+        "hangers" to .088f, "truck" to -.032f, "deck" to -.096f,
+        "truss" to -.167f, "piers" to -.275f, "anchors" to -.292f,
+    )
+
+    fun arrange(spec: SceneSpec, poses: List<PartPose>): List<PartPose> = poses.mapIndexed { index, pose ->
+        val part = spec.parts[index]
+        val target = Vec3(0f, heights.getValue(part.id), 0f)
+        val exploded = Vec3.of(part.position) + Vec3.of(part.explodeAxis).normalized() * part.explodeDistance
+        pose.copy(position = pose.position + (target - exploded) * pose.explodeFraction)
+    }
+
+    fun scale(id: String, spread: Float): Vec3 {
+        val end = when (id) {
+            "towers" -> v(1.12, 1.28, 1.05)
+            "deck", "truss" -> v(.78, 1, 1)
+            "hangers" -> v(.78, .66, 1)
+            "cables" -> v(.78, .65, 1)
+            "truck" -> v(1.45, 1.45, 1.45)
+            "anchors" -> v(.88, .85, .88)
+            "piers" -> v(.92, .86, .86)
+            else -> v(1, 1, 1)
         }
-        val sides = listOf(-1f, 1f)
+        return Vec3.lerp(v(1, 1, 1), end, spread)
+    }
+
+    private fun height(x: Float): Float {
+        val t = abs(x) / 275f
+        return if (t <= 1) 17 + 193 * t * t else 210 - (abs(x) - 275) * 1.55f
+    }
+
+    fun layers(id: String, side: Int = 0): Map<ColorToken, PartMesh> = Piece().run {
         when (id) {
-            "truck" -> {
-                trim.box(-.007f, 0f, 0f, .034f, .023f, .025f)
-                white.box(.017f, -.003f, 0f, .014f, .016f, .025f)
-                grey.box(.02f, .002f, 0f, .012f, .008f, .026f)
-                with(Piece()) {
-                    for (x in listOf(-.017f, -.007f, .017f)) {
-                        grey.pipe(v(x, -.014, -.015), v(x, -.014, .015), .005, n = 14)
-                        white.pipe(v(x, -.014, -.016), v(x, -.014, .016), .002, n = 10)
-                    }
+            "deck" -> roadway()
+            "truck" -> vehicle(0, 0, 1f, true)
+            "truss" -> lattice()
+            "cables", "hangers" -> suspension(id == "cables")
+            else -> for (s in sides) {
+                if (side != 0 && side != s) continue
+                val x = if (side == 0) s * if (id == "anchors") 421 else 275 else 0
+                when (id) {
+                    "towers" -> tower(x)
+                    "saddles" -> saddle(x)
+                    "piers" -> pier(x)
+                    "anchors" -> anchorage(x, s)
                 }
-                for (s in sides) white.box(.024f, -.005f, .008f * s, .002f, .0025f, .005f)
-            }
-            "deck" -> {
-                grey.box(0f, 0f, 0f, .84f, .012f, .088f)
-                for (i in -2..2) repeat(32) {
-                    white.box((it - 15.5f) * .026f, .0065f, i * .014f, .013f, .001f, .0016f)
-                }
-                for (s in sides) {
-                    red.box(0f, .007f, s * .043f, .84f, .007f, .003f)
-                    red.box(0f, .016f, s * .043f, .84f, .002f, .002f)
-                    repeat(81) { red.box(it * .0104f - .416f, .012f, s * .043f, .0014f, .008f, .002f) }
-                    repeat(15) { i ->
-                        val x = i * .057f - .399f
-                        grey.box(x, .023f, s * .04f, .0014f, .032f, .0014f)
-                        white.box(x, .04f, s * .038f, .003f, .002f, .006f)
-                    }
-                }
-            }
-            "truss" -> for (s in sides) {
-                val z = s * .044f
-                sides.forEach { red.box(0f, it * .014f, z, .84f, .004f, .005f) }
-                repeat(42) {
-                    val x = it * .02f - .42f
-                    val y = if (it % 2 == 0) .014f else -.014f
-                    beam(trim, x, y, x + .02f, -y, z, .003f)
-                    if (it % 2 == 0) red.box(x, 0f, z, .003f, .029f, .004f)
-                }
-            }
-            "cables", "hangers" -> for (s in sides) {
-                val z = s * .046f
-                for ((start, end, count) in listOf(
-                    Triple(-.42f, -.275f, 8),
-                    Triple(-.275f, .275f, 32),
-                    Triple(.275f, .42f, 8),
-                )) {
-                    repeat(count) {
-                        val x = start + (end - start) * it / count
-                        val u = start + (end - start) * (it + 1) / count
-                        val y = height(x)
-                        if (id == "cables") {
-                            beam(trim, x, y - .10f, u, height(u) - .10f, z, .008f)
-                            red.box(x, y - .10f, z, .004f, .012f, .011f)
-                        } else if (y > -.021f) {
-                            red.box(x, (y - .024f) / 2 - .084f, z, .0024f, y + .024f, .0024f)
-                        }
-                    }
-                }
-            }
-            "towers" -> for (s in sides) {
-                val x = s * .275f
-                for (d in sides) {
-                    val z = d * .059f
-                    red.box(x, 0f, z, .03f, .36f, .027f)
-                    for (i in -1..1) trim.box(x + i * .010f, 0f, z + d * .014f, .003f, .352f, .003f)
-                    red.box(x, -.151f, z, .036f, .057f, .036f)
-                    trim.box(x, .174f, z, .035f, .014f, .032f)
-                }
-                for (i in 0..5) {
-                    val y = -.126f + i * .058f
-                    red.box(x, y, 0f, .025f, .012f, .12f)
-                    trim.box(x, y - .006f, 0f, .027f, .003f, .12f)
-                    for (d in sides) {
-                        red.box(x, y - .012f, d * .038f, .022f, .012f, .02f)
-                        grey.box(x, y, d * .02f, .026f, .004f, .016f)
-                    }
-                }
-            }
-            "saddles" -> for (s in sides) for (d in sides) {
-                grey.box(s * .275f, 0f, d * .048f, .038f, .016f, .03f)
-                ink(ColorToken.BRASS).box(s * .275f, .009f, d * .048f, .024f, .011f, .025f)
-            }
-            "piers", "anchors" -> for (s in sides) {
-                val pier = id == "piers"
-                val x = s * if (pier) .275f else .421f
-                white.box(x, 0f, 0f, .056f, .09f, .163f)
-                grey.box(x, -.041f, 0f, .074f, .018f, .18f)
-                grey.box(x, .043f, 0f, .063f, .014f, .168f)
-                repeat(5) { grey.box(x, it * .014f - .027f, 0f, .0565f, .001f, .164f) }
-                if (pier) {
-                    for (d in sides) {
-                        red.box(x, .054f, d * .059f, .043f, .012f, .042f)
-                        grey.box(x, .051f, d * .059f, .05f, .006f, .05f)
-                    }
-                }
-                if (!pier) for (d in sides) red.box(x, .05f, d * .047f, .026f, .017f, .025f)
             }
         }
-        return meshes.filterValues { it.indices.isNotEmpty() }
+        layers.values.forEach { mesh -> mesh.vertices.replaceAll { it * .001f } }
+        layers.filterValues { it.indices.isNotEmpty() }
+    }
+
+    private fun Piece.vehicle(x: Int, z: Int, size: Float, truck: Boolean) {
+        val y = if (truck) 0f else 6 + 19 * size
+        val paint = if (truck || x % 2 == 0) white else if (x % 3 == 0) hot else steel
+        if (truck) {
+            white.slab(-8, 2, 0, 34, 23, 22)
+            gold.slab(-8, -8, 0, 35, 2, 23)
+            white.slab(17, -3, 0, 14, 16, 21)
+            black.slab(18, 0, 0, 13, 7, 22)
+            for (s in sides) white.slab(24, -7, s * 7, 2, 3, 4)
+        } else {
+            paint.slab(x, y - 10 * size, z, 48 * size, 12 * size, 22 * size)
+            black.slab(x, y, z, 26 * size, 9 * size, 21 * size)
+            paint.slab(x, y + 5 * size, z, 24 * size, 2 * size, 21 * size)
+        }
+        for (wheel in if (truck) listOf(-17, -6, 17) else listOf(-15, 15)) {
+            val p = v(x + wheel * size, y - 14 * size, z)
+            black.pipe(p - axial * (12 * size), p + axial * (12 * size), 5 * size, n = 10)
+            if (truck) steel.pipe(p - axial * 13f, p + axial * 13f, 2, n = 10)
+        }
+    }
+
+    private fun Piece.roadway() {
+        iron.slab(0, 0, 0, 840, 12, 88)
+        for (i in -2..2) repeat(36) {
+            white.slab((it - 17.5f) * 23, 6.4, i * 12, 12, .8, 1)
+        }
+        for (s in sides) {
+            steel.slab(0, 7, s * 39, 840, 3, 7)
+            copper.slab(0, 7, s * 43, 840, 7, 3)
+            hot.slab(0, 15, s * 43, 840, 2, 2)
+            repeat(85) { copper.slab(it * 10 - 420, 12, s * 43, 1.2, 8, 2) }
+            repeat(14) { i ->
+                val x = i * 58 - 377
+                copper.slab(x, 21, s * 40, 1.6, 27, 1.6)
+                copper.slab(x, 34, s * 37, 2, 2, 8)
+                white.slab(x, 33, s * 34, 3, 2, 5)
+            }
+        }
+        for (x in listOf(-368, -223, -135, -65, 89, 180, 239, 355)) {
+            vehicle(x, if (x % 2 == 0) -26 else 26, .39f, false)
+        }
+    }
+
+    private fun Piece.lattice() {
+        for (s in sides) {
+            val z = s * 44
+            sides.forEach { copper.slab(0, it * 14, z, 840, 4, 5) }
+            repeat(42) {
+                val x = it * 20 - 420
+                val y = if (it % 2 == 0) 14f else -14f
+                hot.slab(x + 10, 0, z, hypot(20f, 28f), 3, 4, atan2(-2 * y, 20f))
+                if (it % 2 == 0) copper.slab(x, 0, z, 3, 29, 4)
+            }
+        }
+        repeat(22) { copper.slab(it * 40 - 420, 12, 0, 4, 5, 88) }
+    }
+
+    private fun Piece.suspension(cables: Boolean) {
+        for (s in sides) {
+            val z = s * 49
+            for ((start, end, count) in listOf(Triple(-421, -275, 12), Triple(-275, 275, 44), Triple(275, 421, 12))) {
+                repeat(count) { i ->
+                    val x = start + (end - start) * i.toFloat() / count
+                    val u = start + (end - start) * (i + 1f) / count
+                    val y = height(x)
+                    if (cables) {
+                        val a = v(x, y - 100, z)
+                        val b = v(u, height(u) - 100, z)
+                        val tangent = (b - a).normalized()
+                        hot.pipe(a, b, 3.6, n = 12)
+                        copper.pipe(a - tangent * 1.6f, a + tangent * 1.6f, 4.8, n = 8)
+                    } else if (abs(x) != 275f) {
+                        copper.pipe(v(x, -108, z), v(x, y - 84, z), 1.15, n = 6)
+                        hot.slab(x, -106, z, 3, 6, 4)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun Piece.tower(x: Int) {
+        for (d in sides) {
+            val z = d * 59
+            repeat(4) { tier ->
+                val y = tier * 90 - 135
+                val w = 34 - 3 * tier
+                copper.slab(x, y, z, w, 90, 25 - tier)
+                for (rib in -1..1) {
+                    hot.slab(x + rib * (w / 2 - 2), y, z + d * (13 - tier * .5), 2, 90, 2)
+                    for (s in sides) hot.slab(x + s * w * .5, y, z + rib * 8, 2, 90, 2)
+                }
+                hot.slab(x, y + 43, z, w + 2, 4, 27 - tier)
+            }
+            copper.slab(x, -162, z, 39, 36, 36)
+            hot.slab(x, 174, z, 32, 9, 30)
+        }
+        // Leave the traffic opening clear between the lower and upper portals.
+        for (y in listOf(-117, -101, -4, 52, 108, 164)) {
+            copper.slab(x, y, 0, 19, 17, 102)
+            for (s in sides) {
+                hot.slab(x, y + s * 8, 0, 23, 3, 102)
+                copper.slab(x, y - 11, s * 42, 21, 10, 12)
+            }
+            repeat(13) { hot.slab(x, y, it * 7 - 42, 21, 14, 1.6) }
+        }
+    }
+
+    private fun Piece.saddle(x: Int) {
+        for (d in sides) {
+            val z = d * 49
+            copper.slab(x, 0, z, 36, 5, 24)
+            hot.pipe(v(x, 2, z - 9), v(x, 2, z + 9), 11, 5, 18)
+            for (s in sides) gold.slab(x + s * 14, 4, z, 3, 4, 18)
+        }
+    }
+
+    private fun Piece.pier(x: Int) {
+        fun oval(r: Int, y: Int, h: Int, mesh: PartMesh) {
+            val first = mesh.vertices.size
+            mesh.pipe(v(x, y, 0), v(x, y + h, 0), r, n = 40)
+            for (i in first until mesh.vertices.size) {
+                val a = mesh.vertices[i]
+                val n = mesh.normals[i]
+                mesh.vertices[i] = a.copy(z = a.z * 2.1f)
+                mesh.normals[i] = n.copy(z = n.z / 2.1f).normalized()
+            }
+        }
+        oval(44, -50, 88, steel)
+        oval(46, 38, 7, white)
+        oval(46, -50, 9, iron)
+        for (d in sides) copper.slab(x, 48, d * 59, 44, 8, 42)
+    }
+
+    private fun Piece.anchorage(x: Int, side: Int) {
+        val origin = v(x, 0, 0)
+        // Battered concrete faces with projecting caps and inset vertical ribs.
+        val bottom = listOf(v(-44, -49, 82), v(44, -49, 82), v(44, -49, -82), v(-44, -49, -82))
+        val top = bottom.map { v(it.x * .61f, 43, it.z * .81f) }
+        for (i in bottom.indices) {
+            val j = (i + 1) % 4
+            steel.quad(origin + bottom[i], origin + bottom[j], origin + top[j], origin + top[i])
+            for (k in 0..4) {
+                val t = k / 5f
+                white.pipe(
+                    origin + Vec3.lerp(bottom[i], bottom[j], t),
+                    origin + Vec3.lerp(top[i], top[j], t),
+                    1.4,
+                    n = 6,
+                )
+            }
+        }
+        white.slab(x, -49, 0, 91, 5, 168)
+        white.slab(x, 43, 0, 57, 4, 138)
+        for (d in sides) {
+            val z = d * 49
+            copper.slab(x, 48, z, 30, 9, 24)
+            hot.pipe(v(x, 51, z - 9), v(x, 51, z + 9), 10, 4, 16)
+            for (i in -1..1) copper.pipe(v(x, 52, z + i * 5), v(x - side * 9, 66, z + i * 2), 1.5, n = 6)
+        }
     }
 }
