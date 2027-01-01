@@ -283,8 +283,21 @@ fun PartCard(state: UiState, part: Part?, stepNumber: Int?, store: ExplodedStore
         if (state.canDrill) {
             Key("Explode inside", Modifier.fillMaxWidth(), primary = true) { store.openInside(part.id) }
         }
-        if (spec?.id == "song") Type("SOLO    /    ${part.name}", 23, Ocean, true)
-        if (stepNumber != null) Type("Step $stepNumber", 22, Muted)
+        if (spec?.id == "song") {
+            val track = spec.parts.firstOrNull { it.id == part.id.substringBefore('_') }
+            Type("SOLO    /    ${track?.name ?: part.name}", 23, Ocean, true)
+        }
+        if (spec?.id == "paper") {
+            val section = spec.steps.indexOfFirst { part.id in it.partIds }
+            if (section >= 0) {
+                val ids = spec.steps[section].partIds
+                val figure = ids.indexOf(part.id)
+                val position = if (figure == 0) "Overview" else "Figure ${section + 1}.$figure"
+                Type("Section ${section + 1} of ${spec.steps.size}    /    $position", 22, Muted)
+            }
+        } else if (stepNumber != null) {
+            Type("Step $stepNumber", 22, Muted)
+        }
         if (spec != null && spec.id in setOf("paper", "golden_gate", "song")) {
             val i = spec.parts.indexOfFirst { it.id == part.id }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
