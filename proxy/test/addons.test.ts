@@ -318,6 +318,20 @@ describe("streaming build", () => {
     expect((h.calls[0]!.body.tools as Array<Record<string, unknown>>)[0]!.eager_input_streaming).toBe(true);
   });
 
+  it("ends a stalled stream and counts the tokens it already wrote", async () => {
+    const h = harness();
+    const t = await register(h);
+    h.deps.streamIdleMs = 20;
+    const half = streamReply("emit_scene_spec", spec()).raw.split("event: content_block_stop")[0]!;
+    h.deps.fetch = (async () =>
+      new Response(new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode(half)) }))) as typeof fetch;
+    const events = await readSse(await handle(postJson("/generate/stream", { prompt: "flashlight" }, t), h.env, h.deps));
+    expect(events.some((e) => e.event === "part")).toBe(true);
+    expect((events.at(-1)!.data as { code: string }).code).toBe("upstream_error");
+    const spend = JSON.parse((await h.kv.get("spend:2026-12-10"))!) as { usd: number };
+    expect(spend.usd).toBeGreaterThan(0.01);
+  });
+
   it("reports declines and upstream failures as error events", async () => {
     const h = harness();
     const t = await register(h);

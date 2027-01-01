@@ -213,6 +213,20 @@ describe("generate", () => {
     expect(h.calls).toHaveLength(1);
   });
 
+  it("does not repeat a request that timed out, and counts what it may have cost", async () => {
+    const h = harness();
+    const t = await register(h);
+    let calls = 0;
+    h.deps.fetch = (async () => {
+      calls++;
+      throw new DOMException("timed out", "TimeoutError");
+    }) as typeof fetch;
+    expect((await generate(h, t, "flashlight")).status).toBe(502);
+    expect(calls).toBe(1);
+    const spend = JSON.parse((await h.kv.get("spend:2026-12-10"))!) as { usd: number };
+    expect(spend.usd).toBeGreaterThan(0.2);
+  });
+
   it("asks again when output is cut off at max_tokens", async () => {
     const h = harness();
     const t = await register(h);

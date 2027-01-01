@@ -1,4 +1,4 @@
-import { addUsage, checkSpec, DECLINE_TOOL, effortParam, MAX_TOKENS, NO_USAGE, openMessages, runTool, SPEC_TOOL, SYSTEM_PROMPT, TOOL_CHOICE, type Deps, type Usage } from "./claude";
+import { addUsage, checkSpec, DECLINE_TOOL, effortParam, MAX_TOKENS, NO_USAGE, openMessages, runTool, SPEC_TOOL, STREAM_IDLE_MS, SYSTEM_PROMPT, TOOL_CHOICE, type Deps, type Usage } from "./claude";
 import type { Config } from "./env";
 import type { QualityReport } from "./geometry";
 import { PartShape, type SceneSpec } from "./schema";
@@ -108,6 +108,19 @@ export type StreamResult =
   | { kind: "failed"; usage: Usage }
   | { kind: "upstream_error"; status: number; usage: Usage };
 
+/** One read that gives up after [ms] of silence, so a stalled stream can't hold the request open. */
+async function readOrStall(reader: ReadableStreamDefaultReader<Uint8Array>, ms: number): Promise<ReadableStreamReadResult<Uint8Array>> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stalled = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("stream stalled")), ms);
+  });
+  try {
+    return await Promise.race([reader.read(), stalled]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Streams a generation from Claude, calling [onPart] for each part as it completes. Ends with a
  * validated spec (repairing once without streaming if needed) or a failure.
@@ -129,7 +142,7 @@ export async function streamGenerate(
     stream: true,
     messages: [{ role: "user", content: prompt }],
   });
-  if (!opened.ok) return { kind: "upstream_error", status: opened.status, usage: NO_USAGE };
+  if (!opened.ok) return { kind: "upstream_error", status: opened.status, usage: opened.usage };
   const body = opened.res.body;
   if (!body) return { kind: "upstream_error", status: 502, usage: NO_USAGE };
 
@@ -140,9 +153,19 @@ export async function streamGenerate(
   const decoder = new TextDecoder();
   const reader = body.getReader();
   let declined = false;
+  let received = 0;
+  // Output usage only arrives at the end of a stream. Estimate it for one that breaks off.
+  const soFar = (): Usage => ({ ...usage, outputTokens: Math.max(usage.outputTokens, Math.ceil(received / 3)) });
 
   for (;;) {
-    const { value, done } = await reader.read();
+    let next: ReadableStreamReadResult<Uint8Array>;
+    try {
+      next = await readOrStall(reader, deps.streamIdleMs ?? STREAM_IDLE_MS);
+    } catch {
+      reader.cancel().catch(() => undefined);
+      return { kind: "upstream_error", status: 504, usage: soFar() };
+    }
+    const { value, done } = next;
     if (done) break;
     for (const ev of sseParser.push(decoder.decode(value, { stream: true }))) {
       let data: Record<string, unknown>;
@@ -163,6 +186,7 @@ export async function streamGenerate(
       } else if (type === "content_block_delta") {
         const delta = data.delta as { type?: string; partial_json?: string } | undefined;
         const b = blocks.get(Number(data.index));
+        received += delta?.partial_json?.length ?? 0;
         if (b && delta?.type === "input_json_delta" && typeof delta.partial_json === "string") {
           for (const part of b.extractor.push(delta.partial_json)) {
             if (b.name === SPEC_TOOL.name && PartShape.safeParse(part).success) await onPart(part);

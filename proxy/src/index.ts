@@ -13,6 +13,8 @@ export const VERSION = "1.1.0";
 const SMALL_BODY = 4 * 1024;
 const CONTEXT_BODY = 32 * 1024;
 const SPEC_BODY = 80 * 1024;
+/** A repair round sends nothing for a while. A comment line keeps the app's connection from timing out. */
+const KEEPALIVE_MS = 15_000;
 const SHARE_TTL = 60 * 60 * 24 * 90;
 const SHARE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -241,6 +243,8 @@ async function handleGenerateStream(ctx: Ctx): Promise<Response> {
   const enc = new TextEncoder();
   const write = (event: string, data: unknown) => writer.write(enc.encode(sse(event, data)));
 
+  const keepalive = setInterval(() => void writer.write(enc.encode(": ping\n\n")).catch(() => undefined), KEEPALIVE_MS);
+
   const work = async () => {
     try {
       await write("started", { cached: hit !== null });
@@ -277,6 +281,7 @@ async function handleGenerateStream(ctx: Ctx): Promise<Response> {
         // Client went away.
       }
     } finally {
+      clearInterval(keepalive);
       try {
         await writer.close();
       } catch {

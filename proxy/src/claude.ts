@@ -10,6 +10,8 @@ export interface Deps {
   uuid: () => string;
   /** Workers ExecutionContext.waitUntil, so a streaming response can finish its work. */
   waitUntil?: (p: Promise<unknown>) => void;
+  /** Longest silence allowed inside a streamed answer. */
+  streamIdleMs?: number;
 }
 
 export interface Usage {
@@ -96,7 +98,11 @@ interface MessagesResponse {
 
 export const RETRYABLE = new Set([408, 429, 500, 502, 503, 504, 529]);
 export const BACKOFF_MS = [500, 1500];
-const REQUEST_TIMEOUT_MS = 45_000;
+/** A whole answer that isn't streamed. A large spec takes longer than a minute to write. */
+const REQUEST_TIMEOUT_MS = 120_000;
+/** Opening a stream. Once it is open, only silence ends it (STREAM_IDLE_MS). */
+const STREAM_OPEN_MS = 45_000;
+export const STREAM_IDLE_MS = 45_000;
 /** Room for the model's thinking as well as the spec: both count toward the cap. */
 export const MAX_TOKENS = 16_000;
 
@@ -108,11 +114,25 @@ export function effortParam(config: Config): Record<string, unknown> {
   return config.effort ? { output_config: { effort: config.effort } } : {};
 }
 
-/** Opens a Messages API request with up to two retries on transient statuses. */
-export async function openMessages(config: Config, deps: Deps, body: Record<string, unknown>): Promise<{ ok: true; res: Response } | { ok: false; status: number }> {
+/** What a request that timed out may have cost. Its real usage never arrives, so count the most it can be. */
+function worstCase(body: Record<string, unknown>): Usage {
+  return { inputTokens: Math.ceil(JSON.stringify(body).length / 4), outputTokens: Number(body.max_tokens ?? 0) };
+}
+
+function isTimeout(e: unknown): boolean {
+  return e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+}
+
+/**
+ * Opens a Messages API request with up to two retries on transient statuses. A timeout is not
+ * retried: the first answer is already being written and paid for.
+ */
+export async function openMessages(config: Config, deps: Deps, body: Record<string, unknown>): Promise<{ ok: true; res: Response } | { ok: false; status: number; usage: Usage }> {
   let lastStatus = 0;
   for (let attempt = 0; attempt <= BACKOFF_MS.length; attempt++) {
     let res: Response;
+    const opening = new AbortController();
+    const timer = body.stream ? setTimeout(() => opening.abort(), STREAM_OPEN_MS) : undefined;
     try {
       res = await deps.fetch(`${config.anthropicBaseUrl}/v1/messages`, {
         method: "POST",
@@ -122,14 +142,17 @@ export async function openMessages(config: Config, deps: Deps, body: Record<stri
           "anthropic-version": "2023-06-01",
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: body.stream ? opening.signal : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
-    } catch {
+    } catch (e) {
+      if (isTimeout(e)) return { ok: false, status: 504, usage: worstCase(body) };
       lastStatus = 504;
       const wait = BACKOFF_MS[attempt];
       if (wait === undefined) break;
       await deps.sleep(wait);
       continue;
+    } finally {
+      clearTimeout(timer);
     }
     if (res.ok) return { ok: true, res };
     lastStatus = res.status;
@@ -137,16 +160,16 @@ export async function openMessages(config: Config, deps: Deps, body: Record<stri
     if (!RETRYABLE.has(res.status) || wait === undefined) break;
     await deps.sleep(wait);
   }
-  return { ok: false, status: lastStatus || 502 };
+  return { ok: false, status: lastStatus || 502, usage: NO_USAGE };
 }
 
-async function callMessages(config: Config, deps: Deps, body: Record<string, unknown>): Promise<{ ok: true; data: MessagesResponse } | { ok: false; status: number }> {
+async function callMessages(config: Config, deps: Deps, body: Record<string, unknown>): Promise<{ ok: true; data: MessagesResponse } | { ok: false; status: number; usage: Usage }> {
   const opened = await openMessages(config, deps, body);
   if (!opened.ok) return opened;
   try {
     return { ok: true, data: (await opened.res.json()) as MessagesResponse };
   } catch {
-    return { ok: false, status: 502 };
+    return { ok: false, status: 502, usage: worstCase(body) };
   }
 }
 
@@ -180,7 +203,13 @@ export async function runTool<T>(config: Config, deps: Deps, call: ToolCall<T>):
       tool_choice: TOOL_CHOICE,
       messages,
     });
-    if (!res.ok) return { kind: "upstream_error", status: res.status, usage };
+    if (!res.ok) {
+      return {
+        kind: "upstream_error",
+        status: res.status,
+        usage: { inputTokens: usage.inputTokens + res.usage.inputTokens, outputTokens: usage.outputTokens + res.usage.outputTokens },
+      };
+    }
     usage = addUsage(usage, res.data.usage);
     if (res.data.stop_reason === "refusal") return { kind: "declined", reason: "Request declined.", usage };
     const blocks = res.data.content ?? [];

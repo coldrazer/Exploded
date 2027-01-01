@@ -98,8 +98,12 @@ class ProxyClient(
     override val configured: Boolean = baseUrl.startsWith("https://") || baseUrl.startsWith("http://127.0.0.1") ||
         baseUrl.startsWith("http://localhost")
 
-    private val streamHttp: OkHttpClient by lazy {
-        http.newBuilder().callTimeout(STREAM_TIMEOUT_S, TimeUnit.SECONDS).build()
+    /** For calls that wait on the model. A plain request stays silent until the whole answer is written. */
+    private val modelHttp: OkHttpClient by lazy {
+        http.newBuilder()
+            .callTimeout(MODEL_TIMEOUT_S, TimeUnit.SECONDS)
+            .readTimeout(MODEL_TIMEOUT_S, TimeUnit.SECONDS)
+            .build()
     }
     private val json = Json {
         ignoreUnknownKeys = true
@@ -166,7 +170,8 @@ class ProxyClient(
         val token = tokens.token() ?: register() ?: return Http.Err(0, "register_failed", REGISTER_FAILED)
         val builder = Request.Builder().url("${baseUrl.trimEnd('/')}$path").header("Authorization", "Bearer $token")
         val request = if (body == null) builder.get().build() else builder.post(body.toRequestBody(mediaJson)).build()
-        http.newCall(request).execute().use { res ->
+        val client = if (path.startsWith("/share")) http else modelHttp
+        client.newCall(request).execute().use { res ->
             val text = res.body?.string().orEmpty()
             if (res.code == 401 && allowReRegister) {
                 tokens.saveToken(null)
@@ -237,7 +242,7 @@ class ProxyClient(
             .header("Accept", "text/event-stream")
             .post(body)
             .build()
-        val call = streamHttp.newCall(request)
+        val call = modelHttp.newCall(request)
         val cancel = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { res ->
@@ -508,7 +513,7 @@ class ProxyClient(
         const val NOT_CONFIGURED_MESSAGE = "AI answers aren't set up in this build."
         const val REGISTER_FAILED = "Couldn't register this device. Try again."
         private const val QUESTION_CAP = 200
-        private const val STREAM_TIMEOUT_S = 150L
+        private const val MODEL_TIMEOUT_S = 240L
         private const val TAG = "EXPLODED/net"
 
         fun defaultHttp(): OkHttpClient = OkHttpClient.Builder()
