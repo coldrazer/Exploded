@@ -6,7 +6,14 @@ internal fun musicSections(): Map<String, List<Element>> {
         "steps",
         "The 96 BPM grid places four sixteenth notes inside one quarter note.",
         item("Beat", "pulse", "60 seconds divided by 96 gives 625 ms per beat."),
-        item("Subdivision", "steps", "Divide 625 ms by four to place steps 156.25 ms apart."),
+        item(
+            "Subdivision",
+            "steps",
+            "Divide 625 ms by four to place steps 156.25 ms apart.",
+            item("Quarter notes", "pulse", "Four equally spaced pulses give the beat."),
+            item("Eighth notes", "pulse", "Add one pulse between adjacent beats to double the rate."),
+            item("Sixteenths", "grid", "All 16 slots are available for triggers, even when most are empty."),
+        ),
         item("Loop", "ring", "Sixteen steps make one 2.5 second bar. Four bars wrap after 10 seconds."),
     )
     val onset = item(
@@ -26,14 +33,28 @@ internal fun musicSections(): Map<String, List<Element>> {
         "wave",
         "Each sample evaluates a sinusoid at the current phase.",
         item("Frequency", "pulse", "A frequency of 440 Hz completes 440 cycles per second."),
-        item("Phase", "ring", "Each turn spans two pi radians. Uniform phase advance gives a constant pitch."),
+        item(
+            "Phase",
+            "ring",
+            "Each turn spans two pi radians. Compare the same sine wave at three starting angles.",
+            item("Zero degrees", "wave", "The trace begins at zero and rises."),
+            item("Quarter cycle", "wave", "A 90 degree offset starts at the positive peak."),
+            item("Half cycle", "wave", "An inverted copy cancels the original when both are added at equal gain."),
+        ),
         item("Amplitude", "wave", "Multiplying the sinusoid by a gain controls the sample magnitude."),
     )
     fun envelope(decay: Int) = item(
         "Amplitude envelope",
         "decay",
         "Exponential decay reduces amplitude to about 37% after ${1000 / decay} ms.",
-        item("Attack", "wave", "A short ramp reaches full gain at 2.5 ms to reduce abrupt edges."),
+        item(
+            "Attack",
+            "wave",
+            "Zoom into the first 10 ms to see how the fade softens an abrupt start.",
+            item("Input", "wave", "A test tone starting near its peak would jump suddenly from silence."),
+            item("Ramp", "decay", "The fade multiplier reaches one after 2.5 ms."),
+            item("Windowed tone", "wave", "The product begins smoothly at zero and then follows the input."),
+        ),
         item("Decay", "decay", "The gain follows exp(−$decay × time in seconds). The tail falls steeply at first."),
         item("Tail", "steps", "A final fade reaches zero at 0.6 s. A tail crossing the loop end wraps to its start."),
     )
@@ -98,119 +119,60 @@ internal fun musicSections(): Map<String, List<Element>> {
         item("Octave", "wave", "Adding 12 to the note number doubles the frequency."),
         item("Bar change", "steps", "A four-bar progression changes the pitch choices while the onset grid repeats."),
     )
-    return mapOf(
-        "kick" to listOf(onset, pitch, envelope(13), pan),
-        "hat" to listOf(onset, noise, envelope(45), pan),
-        "bass" to listOf(notes, harmonic(true), envelope(10), pan),
-        "lead" to listOf(notes, harmonic(false), envelope(7), pan),
+    val balance = item(
+        "Pan law",
+        "wave",
+        "The center sends a full copy to each channel. Moving the pan reduces one side.",
+        item("Left", "wave", "At hard left, the plotted left channel receives the full track."),
+        item("Half right", "wave", "Panning halfway right cuts the left amplitude in half."),
+        item("Right", "wave", "At hard right, the left channel is silent. Only the right channel receives this track."),
     )
-}
-
-internal fun paperSections(): Map<String, List<Element>> {
-    val unit = item(
-        "Unit of analysis",
+    val level = item(
+        "Gain stage",
         "steps",
-        "The observation is one sixteenth-note position within a bar.",
-        item("Bar", "page", "Four beats define a 2.5 second cycle at 96 BPM."),
-        item("Slot", "steps", "Number the 16 subdivisions from 1 to 16. The code uses 0 to 15."),
-        item(
-            "Onset",
-            "pulse",
-            "Count only the start of a note. Sound continuing from a previous step adds no new start.",
-        ),
+        "Gain multiplies every sample before the tracks are added.",
+        item("Mute", "grid", "A multiplier of zero removes the contribution without stopping the clock."),
+        item("Half level", "wave", "Half the sample amplitude is about six decibels lower."),
+        item("Unity", "wave", "A multiplier of one leaves this track unchanged."),
     )
-    val tracks = item(
-        "Track records",
-        "grid",
-        "Read the original score one instrument at a time.",
-        item("Kick and hat", "steps", "Kick starts on 1, 5, 9 and 13. Hat starts on 3, 7, 11 and 15."),
-        item("Bass", "bass", "The six bass starts fall on 1, 4, 7, 9, 12 and 15."),
-        item("Lead", "lead", "Melody starts fall on 3, 6, 10, 13 and 16."),
+    val limit = item(
+        "Output ceiling",
+        "wave",
+        "When the sum exceeds the PCM range the player clamps it.",
+        item("Headroom", "wave", "Space above the peak lets another signal add without clipping."),
+        item("Overload", "wave", "Peaks from several tracks can line up and exceed the range together."),
+        item("Clipped output", "wave", "Flattened peaks change the shape and introduce extra harmonics."),
     )
-    val count = item(
-        "Count starts",
+    val samples = item(
+        "Digital samples",
         "steps",
-        "Sum the four binary track rows column by column.",
-        tracks,
-        item("Totals", "chart", "The original rows contribute 4 + 4 + 6 + 5 = 19 starts."),
-        item(
-            "Overlap",
-            "grid",
-            "At slot 1 the kick and bass both start. This adds two events but only one occupied position.",
-        ),
+        "A continuous-looking trace consists of individual amplitude readings.",
+        clock,
+        item("Quantization", "grid", "Signed 16-bit PCM has 65,536 possible values for each channel."),
+        item("Interleaving", "steps", "The player writes left then right for each successive frame."),
     )
-    val coverage = item(
-        "Occupied slots",
-        "coverage",
-        "Reduce each column to a yes or no before counting.",
-        count,
-        item(
-            "Union",
-            "coverage",
-            "Mark a position occupied if any row starts there. This gives 13 distinct positions.",
-        ),
-        item("Complement", "gaps", "The remaining positions are 2, 8 and 14. Three divided by 16 gives 18.75%."),
+    val loop = item(
+        "Loop boundary",
+        "ring",
+        "The four-bar buffer wraps after ten seconds.",
+        clock,
+        item("Overlap", "wave", "A late note can still be ringing when the next bar starts."),
+        item("Wrap", "wave", "The end of a note crossing the fourth bar is added to the start of the buffer."),
     )
-    val claim = item(
-        "Testable statement",
-        "page",
-        "At least one sixteenth-note position has no new start.",
-        unit,
-        item("Prediction", "gaps", "The complement of the occupied set should contain at least one position."),
-        item(
-            "Falsifier",
-            "coverage",
-            "A pattern covering all 16 slots rejects this claim for that pattern. Try filling the gaps in Song Lab.",
-        ),
-    )
-    val nullModel =
-        item(
-            "Phase comparison",
-            "chart",
-            "A second question asks how unusual this amount of coverage is under independent shifts.",
-            item("Reference", "steps", "Lock the kick to the original grid so the overall phase stays fixed."),
-            item(
-                "Circular shifts",
-                "ring",
-                "Rotate the other three tracks independently by 0–15 steps. Their internal spacing is preserved.",
-            ),
-            item(
-                "Enumeration",
-                "grid",
-                "16 × 16 × 16 gives 4,096 alignments. Repeated alignments keep their multiplicity.",
-            ),
-        )
-    val tail = item(
-        "Upper tail",
-        "chart",
-        "Measure the share of alignments at least as dense as the observed pattern.",
-        nullModel,
-        coverage,
-        item(
-            "Interpretation",
-            "page",
-            "This comparison depends on the chosen phase model. It does not estimate how often all songs leave gaps.",
-        ),
-    )
-    val bias =
-        item(
-            "Limits of inference",
-            "page",
-            "Sound, notation and a listener’s experience answer different questions.",
-            item("Sustain", "decay", "An earlier note may ring across an empty grid slot."),
-            item("Resolution", "grid", "A coarser time grid can merge two separate starts into one occupied position."),
-            item(
-                "Scope",
-                "page",
-                "Repeating one pattern four times still gives only one example of a song.",
-            ),
-        )
-    return mapOf(
-        "question" to listOf(unit, claim, bias),
-        "hypothesis" to listOf(claim, coverage, nullModel),
-        "method" to listOf(unit, count, nullModel),
-        "data" to listOf(tracks, count, coverage),
-        "results" to listOf(count, coverage, tail),
-        "limits" to listOf(claim, bias, tail),
-    )
+    return buildMap {
+        for (track in Afterglow.pattern.keys) {
+            val timing = if (track == "kick" || track == "hat") onset else notes
+            val source = when (track) {
+                "kick" -> pitch
+                "hat" -> noise
+                else -> harmonic(track == "bass")
+            }
+            val shape = envelope(Afterglow.decay(track))
+            put(track, listOf(timing, source, shape, pan))
+            put("${track}_source", listOf(timing, source, samples))
+            put("${track}_env", listOf(onset, shape, loop))
+            put("${track}_mix", listOf(level, balance, pan))
+            put("${track}_out", listOf(pan, limit, samples, loop))
+        }
+    }
 }
