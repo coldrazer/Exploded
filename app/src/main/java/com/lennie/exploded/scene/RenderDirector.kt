@@ -2,6 +2,7 @@ package com.lennie.exploded.scene
 
 import com.lennie.exploded.domain.Cascade
 import com.lennie.exploded.domain.Cutaway
+import com.lennie.exploded.domain.Desktop
 import com.lennie.exploded.domain.Detail
 import com.lennie.exploded.domain.Emphasis
 import com.lennie.exploded.domain.Field
@@ -10,9 +11,12 @@ import com.lennie.exploded.domain.HandAssembly
 import com.lennie.exploded.domain.MotionEngine
 import com.lennie.exploded.domain.PartPose
 import com.lennie.exploded.domain.PoseEngine
+import com.lennie.exploded.domain.Quat4
 import com.lennie.exploded.domain.SceneSpec
 import com.lennie.exploded.domain.StreamPreview
+import com.lennie.exploded.domain.SuspensionBridge
 import com.lennie.exploded.domain.TimeDial
+import com.lennie.exploded.domain.Turbofan
 import com.lennie.exploded.domain.UserAsset
 import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.domain.ViewMode
@@ -73,6 +77,8 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
     private val levels = mutableMapOf<Int, HandAssembly>()
     var hands: HandAssembly? = null
         private set
+    private var exhibitSpread = 0f
+    private var startSpread = 0f
     private var displayed = emptyList<PartPose>()
     fun shown(id: String) = displayed.find { it.partId == id }
 
@@ -102,6 +108,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         val oldId = scene.primary.spec?.id
         val switching = oldId != spec.id
         if (switching) {
+            exhibitSpread = 0f
             currentCycle = 0f
             elapsed = 0f
         }
@@ -134,18 +141,24 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         updateHands(next, spec)
         inputs = next
         val base = PoseEngine.poses(spec, next.mode, next.pulls)
-        val newTargets = if (spec.id == "golden_gate" && next.bench != null) {
-            base.map { pose ->
-                if (pose.partId != "truck") {
-                    pose
-                } else {
-                    pose.copy(
-                        position = Vec3(
-                            (next.bench.bridge.position - 50) * .0055f,
-                            -.005f + .067f * next.spread,
-                            .13f * next.spread,
-                        ),
-                    )
+        val newTargets = if (spec.id == "jet_engine" && next.mode is ViewMode.Free) {
+            Turbofan.arrange(spec, base)
+        } else if (spec.id == "computer" && next.mode is ViewMode.Free) {
+            Desktop.arrange(spec, base)
+        } else if (spec.id == "golden_gate" && next.mode is ViewMode.Free) {
+            val arranged = SuspensionBridge.arrange(spec, base)
+            val load = next.bench?.bridge
+            if (load == null) {
+                arranged
+            } else {
+                arranged.map { pose ->
+                    if (pose.partId != "truck") {
+                        pose
+                    } else {
+                        pose.copy(
+                            position = pose.position.copy(x = (load.position - 50) * .0055f),
+                        )
+                    }
                 }
             }
         } else {
@@ -156,6 +169,7 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             val moves = newTargets.any { t -> current[t.partId]?.let { (it - t.position).length() > 1e-5f } ?: false }
             targets = newTargets
             if (moves && next.animate && !next.reducedMotion) {
+                startSpread = exhibitSpread
                 from = current
                 pendingTransition = true
             } else {
@@ -176,16 +190,42 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             pendingTransition = false
         }
         var poses = targets
+        val desktop = spec.id == "computer" && i.mode is ViewMode.Free
+        val bridge = spec.id == "golden_gate" && i.mode is ViewMode.Free
+        val jet = spec.id == "jet_engine" && i.mode is ViewMode.Free
+        val song = spec.id == "song" && i.mode is ViewMode.Free
+        val paper = spec.id == "paper" && i.mode is ViewMode.Free
+        val targetSpread = if (desktop || bridge || jet || song || paper) {
+            targets.firstOrNull()?.explodeFraction ?: 0f
+        } else {
+            0f
+        }
+        exhibitSpread = targetSpread
         var transitioning = false
         transitionStartNs?.let { start ->
             val t = ((nowNs - start).toFloat() / durationNs).coerceIn(0f, 1f)
             val e = PoseEngine.easeInOut(t)
+            exhibitSpread = startSpread + (targetSpread - startSpread) * e
             poses = targets.map { pose ->
                 val a = from[pose.partId] ?: pose.position
                 pose.copy(position = Vec3.lerp(a, pose.position, e))
             }
             if (t >= 1f) transitionStartNs = null else transitioning = true
         }
+        if (spec.id == "computer") {
+            scene.primary.frameExhibit(
+                if (desktop) Desktop.exhibitScale(exhibitSpread) else Desktop.displayScale(spec, poses),
+            )
+        }
+        if (spec.id == "golden_gate") scene.primary.frameBridge(exhibitSpread, bridge && i.cutaway == null)
+        if (spec.id == "jet_engine") {
+            scene.primary.jetSpread = exhibitSpread
+            scene.primary.frameExhibit(if (jet) 2.48f / (1f + .89f * exhibitSpread) else 1f)
+        }
+        if (spec.id == "song") {
+            scene.primary.frameExhibit(if (song) .93f - .16f * exhibitSpread else .73f)
+        }
+        if (spec.id == "paper") scene.primary.framePaper(exhibitSpread, paper)
         val rest = poses
         val d = i.detail
         val dial = i.dial
@@ -213,11 +253,11 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
             currentCycle = manual
             elapsed = manual * TimeDial.duration(spec.id)
             poses = MotionEngine.apply(spec, poses, manual * TimeDial.turns(spec.id), i.stopped)
-            if (spec.id == "song")scene.primary.playhead((manual * 16).toInt(), i.spread)
+            if (spec.id == "song")scene.primary.playhead((manual * 16).toInt())
             if (spec.id == "paper") {
                 val reading = (manual * poses.size).toInt()
                 poses = poses.mapIndexed { index, p ->
-                    if (index == reading) p.copy(position = p.position + Vec3(0f, .06f, .08f)) else p
+                    if (index == reading) p.copy(position = p.position + Vec3(0f, 0f, .06f)) else p
                 }
             }
         } else if (moving) {
@@ -231,6 +271,19 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         }
         if (spec.id == "song" && manual == null && audioSlot >= 0) currentCycle = audioSlot / 16f
         i.cascade?.let { poses = it.deform(poses, if (i.reducedMotion) 0f else nowNs.rem(10000000000L) * 1e-9f) }
+        if (paper && exhibitSpread > 0f) {
+            poses = poses.map { p ->
+                val yaw = if (p.position.x < 0) -5f else 5f
+                val tilt = Quat4.fromEulerDegrees(5f * exhibitSpread, yaw * exhibitSpread, 0f)
+                p.copy(rotation = tilt * p.rotation)
+            }
+        }
+        if (song && exhibitSpread > 0f) {
+            val tilt = Quat4.fromEulerDegrees(10f * exhibitSpread, -12f * exhibitSpread, 0f)
+            poses = poses.map { it.copy(rotation = tilt * it.rotation) }
+        }
+        if (jet) poses = Turbofan.present(poses, exhibitSpread)
+        if (desktop) poses = Desktop.present(poses, exhibitSpread)
         poses = hands?.apply(poses, rest, nowNs) ?: poses
         if (i.gauge != null) {
             scene.primary.showMarkers(i.gauge.line(poses), null, false)
@@ -241,7 +294,13 @@ class RenderDirector(private val scene: SceneController, private val durationNs:
         }
         displayed = poses
         scene.primary.sockets(hands)
-        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind, hands, i.overlay)
+        val fanTurns = when {
+            spec.id != "computer" || "fan" in i.stopped -> 0f
+            manual != null -> manual * TimeDial.turns(spec.id)
+            moving -> MotionEngine.cyclesAt(elapsed)
+            else -> 0f
+        }
+        scene.primary.applyPoses(poses, looks(i, targets), i.colorblind, hands, i.overlay, fanTurns)
         i.bench?.let { scene.instruments.trace(nowNs, it, moving && !i.reducedMotion) }
         val vibration = i.cascade?.let { it.subject == "jet_engine" && it.step > 1 && !i.reducedMotion } == true
         val flow = i.overlay != null && !i.reducedMotion && manual == null

@@ -27,16 +27,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lennie.exploded.audio.SongPlayer
 import com.lennie.exploded.audio.Sounds
-import com.lennie.exploded.domain.Afterglow
 import com.lennie.exploded.domain.LabelLayout
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.PullMath
 import com.lennie.exploded.domain.RealScale
 import com.lennie.exploded.domain.Score
+import com.lennie.exploded.domain.SongRack
 import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.domain.ViewMode
 import com.lennie.exploded.scene.RenderDirector
 import com.lennie.exploded.scene.SceneController
+import com.lennie.exploded.state.Backdrop
 import com.lennie.exploded.state.ExplodedStore
 import com.lennie.exploded.state.Tabletop
 import com.lennie.exploded.state.UiState
@@ -161,7 +162,7 @@ fun ExplodedApp(store: ExplodedStore) {
     val mix = state.simulation?.mix() ?: if (state.detail == null && state.experiment != null) {
         state.bench.score
     } else {
-        remember(solo) { Score(solo = Afterglow.pattern.keys.indexOf(solo).takeIf { it >= 0 }) }
+        remember(solo) { Score(solo = SongRack.solo(solo)) }
     }
     LaunchedEffect(state.simulation?.subject, state.simulation?.step, state.simulation?.running) {
         val fault = state.simulation ?: return@LaunchedEffect
@@ -189,6 +190,9 @@ fun ExplodedApp(store: ExplodedStore) {
         }
         while (playback.isActive) {
             songSlot = song.slot
+            if (latest.detail == null && latest.experiment == null && !latest.reducedMotion) {
+                scene.primary.meters(song.peaks(), song.mix)
+            }
             delay(32)
         }
     }
@@ -200,7 +204,7 @@ fun ExplodedApp(store: ExplodedStore) {
         mutableStateOf<String?>(null)
     }
     var widthPx by remember { mutableIntStateOf(0) }
-    var stageOpen by remember { mutableStateOf(false) }
+    var stageOpen by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(scene) {
         onDispose {
@@ -239,6 +243,7 @@ fun ExplodedApp(store: ExplodedStore) {
 
     LaunchedEffect(
         songSlot,
+        mix,
         state.explode,
         playing,
         state.reducedMotion,
@@ -248,13 +253,19 @@ fun ExplodedApp(store: ExplodedStore) {
         if (state.dial != null)return@LaunchedEffect
         scene.primary.playhead(
             if (playing && !state.reducedMotion && state.experiment == null) songSlot else -1,
-            state.explode,
+            mix,
         )
+        if (!playing || state.reducedMotion || state.experiment != null) {
+            scene.primary.meters(emptyList(), mix)
+        }
         scene.instruments.playhead(if (playing && !state.reducedMotion) songSlot else -1)
     }
+    var firstModelReady by remember { mutableStateOf(false) }
     val inputs = remember(state, lifeScale) { renderInputs(state, lifeScale) }
     LaunchedEffect(inputs, sceneReady, handRevision) {
         if (!sceneReady || !director.update(inputs)) return@LaunchedEffect
+        if (latest.roomWalk != null) scene.primary.root.enabled = false
+        firstModelReady = true
         if (scene.primary.failedParts > 0) store.reportSkipped(scene.primary.failedParts)
         do {
             val more = withFrameNanos { director.frame(it, songSlot) }
@@ -262,27 +273,28 @@ fun ExplodedApp(store: ExplodedStore) {
         } while (more)
     }
 
-    // Tabletop (add-on 10): the stage opens on request and closes when the mode ends.
-    LaunchedEffect(state.view.tabletop) {
-        when {
-            state.view.tabletop == Tabletop.SEARCHING && !stageOpen -> {
-                val result = try {
-                    context.openStage(TABLETOP_STAGE, StageStyle.Mixed)
-                } catch (e: IllegalStateException) {
-                    Log.w(TAG, "openStage failed: ${e.message}")
-                    null
-                }
-                if (result is OpenStageResult.Allowed) stageOpen = true else store.view.tabletopFailed()
-            }
-            state.view.tabletop == Tabletop.OFF && stageOpen -> {
-                closeStage()
-                stageOpen = false
-            }
+    val tabletop = state.view.tabletop != Tabletop.OFF
+    LaunchedEffect(tabletop, firstModelReady) {
+        if (!tabletop && !firstModelReady) return@LaunchedEffect
+        val target = if (tabletop) TABLETOP_STAGE else ENVIRONMENT_STAGE
+        if (stageOpen == target) return@LaunchedEffect
+        if (stageOpen != null) {
+            closeStage()
+            stageOpen = null
         }
+        val style = if (tabletop) StageStyle.Mixed else StageStyle.Full
+        val result = try {
+            context.openStage(target, style)
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "openStage failed", e)
+            null
+        }
+        Log.i(TAG, "Stage $target: $result")
+        if (result is OpenStageResult.Allowed) stageOpen = target else if (tabletop) store.view.tabletopFailed()
     }
 
     val shown = state.shownSpec ?: state.model?.spec
-    val labelIds = if (!state.studio &&
+    val labelIds = if (state.roomWalk == null && !state.studio &&
         state.detail == null && state.view.labels && state.experiment == null && !comparing &&
         state.streamPreview == null && shown != null
     ) {
@@ -385,9 +397,17 @@ fun ExplodedApp(store: ExplodedStore) {
                     }
                 }
                 val cx = h * .46f
-                place(PANEL_CONTROLS, true, cx, -h * .75f, h * .10f)
-                place(PANEL_NAV, true, -h * .92f, 0f, h * .10f)
-                place(PANEL_BOARD, true, cx, h * .19f, -h * .50f)
+                val walking = state.roomWalk != null
+                val clear = state.environment.backdrop(state.model?.id).walkable && state.freeExplore &&
+                    state.detail == null && !state.studio && state.experiment == null && !comparing
+                scene.primary.root.enabled = !walking && !scene.instruments.plotting
+                if (state.roomWalk?.room == Backdrop.ELECTRONICS) {
+                    place(PANEL_CONTROLS, true, -1.17f * h, 0f, .86f * h)
+                } else {
+                    place(PANEL_CONTROLS, true, if (walking) 0f else cx, -h * (if (walking) .91f else .75f), h * .10f)
+                }
+                place(PANEL_NAV, !walking, -h * .92f, 0f, h * .10f)
+                place(PANEL_BOARD, !walking && !clear, cx, h * .19f, -h * .50f)
                 place(PANEL_SCALE, state.view.lifeSize && shownInfo != null, h * .98f, h * .67f, h * .35f)
                 place(PANEL_CMP_A, comparing, 0f, h * .49f, 0f)
                 place(PANEL_CMP_B, comparing, h * .91f, h * .49f, 0f)
@@ -401,7 +421,14 @@ fun ExplodedApp(store: ExplodedStore) {
                             id,
                         )?.let { id to Vec3(it.x, it.y, it.z) }
                     }.toMap()
-                    val labels = LabelLayout.layout(anchors, scene.primary.offset, h * .66f, h * .085f, h * .52f)
+                    val labels = if (shown?.id in setOf("computer", "golden_gate", "jet_engine")) {
+                        // Keep tags in front of deep exhibits and their outermost parts.
+                        LabelLayout.layout(anchors, scene.primary.offset, h * .74f, h * .09f, h * .52f).map {
+                            it.copy(position = it.position.copy(z = h * .16f))
+                        }
+                    } else {
+                        LabelLayout.layout(anchors, scene.primary.offset, h * .66f, h * .085f, h * .52f)
+                    }
                     labels.forEach { l ->
                         place(
                             "$LABEL_PREFIX${l.partId}",

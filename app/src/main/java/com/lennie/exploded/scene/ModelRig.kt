@@ -2,7 +2,9 @@ package com.lennie.exploded.scene
 
 import android.util.Log
 import androidx.compose.runtime.withFrameNanos
+import com.lennie.exploded.domain.BridgeBay
 import com.lennie.exploded.domain.ColorToken
+import com.lennie.exploded.domain.Desktop
 import com.lennie.exploded.domain.DetailMeshes
 import com.lennie.exploded.domain.Exhibits
 import com.lennie.exploded.domain.Field
@@ -15,8 +17,13 @@ import com.lennie.exploded.domain.PartPose
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.Primitive
 import com.lennie.exploded.domain.Quat4
+import com.lennie.exploded.domain.ResearchPaper
 import com.lennie.exploded.domain.RotorMeshes
 import com.lennie.exploded.domain.SceneSpec
+import com.lennie.exploded.domain.Score
+import com.lennie.exploded.domain.SongRack
+import com.lennie.exploded.domain.SuspensionBridge
+import com.lennie.exploded.domain.Turbofan
 import com.lennie.exploded.domain.Vec3
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
@@ -35,13 +42,15 @@ import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
+import kotlinx.coroutines.CancellationException
 import kotlin.math.PI
 import kotlin.math.max
 
 /** GPU resources shared by every rig: one mesh per primitive size, one material per token, look and palette. */
 class ResourceBank {
     private val meshes = HashMap<String, MeshResource>()
-    private val materials = HashMap<Triple<ColorToken, Look, Boolean>, Material>()
+    private data class Key(val token: ColorToken, val look: Look, val accessible: Boolean, val model: String?)
+    private val materials = HashMap<Key, Material>()
 
     // PICO closes resources when the last entity using them is destroyed. Share a small,
     // explicitly owned material palette. Mesh lifetimes stay tied to the entities.
@@ -52,21 +61,65 @@ class ResourceBank {
 
     fun forgetMeshes() = meshes.clear()
 
-    fun material(token: ColorToken, look: Look, colorblind: Boolean): Material = materials.getOrPut(
-        Triple(token, look, colorblind),
-    ) {
-        val finish = Palette.finish(token, colorblind)
-        val opacity = Palette.opacity(finish, look)
-        val blending = if (opacity < 1f) BlendingMode.TRANSPARENT else BlendingMode.OPAQUE
-        PhysicallyBasedMaterial.create(blending).apply {
-            toGlobal()
-            setBaseColor(Color4.fromSRGBHex(finish.hex))
-            setRoughness(finish.roughness)
-            setMetallic(finish.metallic)
-            if (opacity < 1f) setOpacity(opacity)
-            Palette.glow(look, colorblind)?.let { g -> setEmissiveColor(Color4(g[0], g[1], g[2], 1f)) }
+    fun material(token: ColorToken, look: Look, colorblind: Boolean, model: String? = null): Material =
+        materials.getOrPut(
+            Key(token, look, colorblind, model),
+        ) {
+            val finish = when {
+                model == "jet_engine" && token == ColorToken.PLASTIC -> Finish("#08C4FF", .24f, .25f)
+                model == "paper" && !colorblind -> Palette.paperFinish(token)
+                model == "song" && colorblind -> Palette.finish(token, true).copy(opacity = 1f)
+                model == "song" -> Palette.rackFinish(token)
+                model == "computer" -> Palette.desktopFinish(token, colorblind)
+                model == "golden_gate" && !colorblind -> Palette.bridgeFinish(token)
+                else -> Palette.finish(token, colorblind)
+            }
+            val opacity = Palette.opacity(finish, look)
+            val blending = if (opacity < 1f) BlendingMode.TRANSPARENT else BlendingMode.OPAQUE
+            PhysicallyBasedMaterial.create(blending).apply {
+                toGlobal()
+                setBaseColor(Color4.fromSRGBHex(finish.hex))
+                setRoughness(finish.roughness)
+                setMetallic(finish.metallic)
+                if (opacity < 1f) setOpacity(opacity)
+                if (model == "paper" && !colorblind && look == Look.NORMAL) {
+                    when (token) {
+                        ColorToken.CERAMIC -> setEmissiveColor(Color4(.29f, .28f, .25f, 1f))
+                        ColorToken.COPPER -> setEmissiveColor(Color4(.002f, .08f, .07f, 1f))
+                        ColorToken.ACCENT -> setEmissiveColor(Color4(.25f, .03f, .002f, 1f))
+                        else -> Unit
+                    }
+                }
+                if (model == "song" && !colorblind && look == Look.NORMAL) {
+                    when (token) {
+                        ColorToken.ACCENT -> setEmissiveColor(Color4(.92f, .075f, .024f, 1f))
+                        ColorToken.GLASS -> setEmissiveColor(Color4(.01f, .65f, .98f, 1f))
+                        ColorToken.BRASS -> setEmissiveColor(Color4(.36f, .83f, .05f, 1f))
+                        ColorToken.COPPER -> setEmissiveColor(Color4(.49f, .14f, 1f, 1f))
+                        else -> Unit
+                    }
+                }
+                if ((model == "computer" || model == "jet_engine") && look == Look.NORMAL && !colorblind) {
+                    when (token) {
+                        ColorToken.ACCENT -> setEmissiveColor(
+                            if (model == "computer") Color4(0f, .72f, 1.15f, 1f) else Color4(.38f, .07f, 0f, 1f),
+                        )
+                        ColorToken.DARK_METAL -> setEmissiveColor(Color4(.017f, .023f, .03f, 1f))
+                        ColorToken.METAL -> setEmissiveColor(Color4(.065f, .07f, .08f, 1f))
+                        ColorToken.RUBBER -> setEmissiveColor(Color4(.008f, .01f, .014f, 1f))
+                        else -> Unit
+                    }
+                }
+                if (model == "golden_gate" && !colorblind && look == Look.NORMAL) {
+                    when (token) {
+                        ColorToken.COPPER -> setEmissiveColor(Color4(.19f, .017f, .003f, 1f))
+                        ColorToken.ACCENT -> setEmissiveColor(Color4(.38f, .056f, .008f, 1f))
+                        else -> Unit
+                    }
+                }
+                Palette.glow(look, colorblind)?.let { g -> setEmissiveColor(Color4(g[0], g[1], g[2], 1f)) }
+            }
         }
-    }
 
     private val helpers = HashMap<Pair<String, Float>, Material>()
 
@@ -75,7 +128,7 @@ class ResourceBank {
         PhysicallyBasedMaterial.create(if (opacity < 1f) BlendingMode.TRANSPARENT else BlendingMode.OPAQUE).apply {
             toGlobal()
             setBaseColor(Color4.fromSRGBHex(hex))
-            setRoughness(0.8f)
+            setRoughness(if (hex == BridgeBay.WATER || hex == BridgeBay.RIPPLE) .5f else .8f)
             setMetallic(0f)
             if (opacity < 1f) setOpacity(opacity)
         }
@@ -100,12 +153,14 @@ class ResourceBank {
  */
 class ModelRig(private val bank: ResourceBank, name: String) {
 
+    private class Rotor(val entity: Entity, val basis: Quat4)
     private class PartNode(
         val part: Part,
         val entity: Entity,
         val meshEntities: Map<Entity, ColorToken>,
         val geometry: List<MeshResource>,
         val bounds: Gauge.Bounds?,
+        val rotors: List<Rotor>,
         var socket: Entity? = null,
         var tint: String? = null,
         var look: Look? = null,
@@ -120,6 +175,11 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     var drawing: DetailMeshes? = null
     private val guides = mutableListOf<Entity>()
     private var assemblyYaw = 0f
+    private var binding: Entity? = null
+    private var bay: Entity? = null
+    var jetSpread = 0f
+    private var bridgeSpread = 0f
+    private val bridgePairs = mutableMapOf<String, Map<Int, Entity>>()
 
     var spec: SceneSpec? = null
         private set
@@ -147,8 +207,16 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     private var halfExtent = SceneController.DEFAULT_HALF_EXTENT
 
     // Leave a margin around user content for the title and the control rail.
-    val shownScale: Float get() = scaleOverride ?: fit.scale * importScale
+    val shownScale: Float get() = scaleOverride ?: fit.scale * importScale * exhibitScale
     private var importScale = 1f
+    private var exhibitScale = 1f
+
+    fun frameExhibit(next: Float) {
+        if (next != exhibitScale) {
+            exhibitScale = next
+            applyRootTransform()
+        }
+    }
 
     fun setHalfExtent(h: Float) {
         halfExtent = h
@@ -162,11 +230,19 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     }
 
     private fun initialYaw(spec: SceneSpec?) = when (spec?.id) {
-        "jet_engine", "dc_motor" -> 0.58f
+        "jet_engine" -> Turbofan.YAW
+        "dc_motor" -> 0.58f
         "gearbox", "centrifugal_pump" -> -0.52f
-        "computer" -> 0.45f
-        "golden_gate" -> .24f
+        "computer" -> Desktop.YAW
+        "golden_gate" -> SuspensionBridge.YAW
         else -> drawing?.yaw ?: 0f
+    }
+
+    private fun initialPitch(id: String?) = when (id) {
+        "jet_engine" -> Turbofan.PITCH
+        "computer" -> Desktop.PITCH
+        "golden_gate" -> SuspensionBridge.PITCH
+        else -> drawing?.pitch ?: 0f
     }
 
     private var isolated: String? = null
@@ -182,7 +258,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     fun inspect(id: String?, zoom: Float) {
         if (id != isolated) {
             isolated = id
-            if (drawing == null) pitch = 0f
+            if (drawing == null) pitch = if (id == null) initialPitch(spec?.id) else 0f
             nodes.forEach { (key, node) -> node.entity.enabled = id == null || key == id }
         }
         if (id != null) {
@@ -200,7 +276,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     }
 
     fun resetRotation() {
-        pitch = drawing?.pitch ?: 0f
+        pitch = initialPitch(spec?.id)
         yawRadians = initialYaw(spec)
         applyRootTransform()
     }
@@ -217,7 +293,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         if (!extends && old != newSpec) {
             clear()
             yawRadians = initialYaw(newSpec)
-            pitch = drawing?.pitch ?: 0f
+            pitch = initialPitch(newSpec.id)
+            exhibitScale = 1f
         }
         spec = newSpec
         importScale = if (imported.isEmpty()) {
@@ -240,6 +317,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 node.meshEntities.keys.forEach { entityToPart[it.id] = part.id }
                 root.addChild(node.entity)
                 applyPoses(listOfNotNull(startPoses[part.id]), emptyMap(), false)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: ResourceLoadingException) {
                 failedParts++
                 Log.e(TAG, "part ${part.id} (${part.primitive}) failed to build", e)
@@ -248,30 +327,109 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 Log.e(TAG, "part ${part.id} skipped: ${e.message}")
             }
         }
+        if (newSpec.id == "paper" && binding == null) {
+            val group = Entity()
+            root.addChild(group)
+            binding = group
+            ResearchPaper.binding().forEach { (token, shape) ->
+                val key = "paper:binding:$token"
+                val mesh = bank.mesh(key) { upload(key, shape) }
+                val child = Entity()
+                child.components.set(ModelComponent(mesh, bank.material(token, Look.NORMAL, false, "paper")))
+                group.addChild(child)
+            }
+        }
+        if (newSpec.id == "golden_gate" && bay == null) {
+            val group = Entity()
+            root.addChild(group)
+            bay = group
+            BridgeBay.layers().forEach { (hex, shape) ->
+                val key = "bridge-bay:$hex"
+                val child = Entity()
+                child.components.set(ModelComponent(bank.mesh(key) { upload(key, shape) }, bank.helper(hex)))
+                group.addChild(child)
+            }
+            frameBridge(0f, true)
+        }
         applyRootTransform()
         // scripts/ship.sh's smoke test waits for this line (tag EXPLODED/render).
         Log.i(RENDER_TAG, "model ${newSpec.id} loaded: ${nodes.size} parts, $failedParts failed")
     }
 
-    private var cursor: Entity? = null
+    fun framePaper(spread: Float, reading: Boolean) {
+        binding?.let { group ->
+            group.enabled = reading && isolated == null && spread < .46f
+            group.components[TransformComponent::class.java]?.setPosition(Vector3(0f, -fit.center.y, -.36f * spread))
+        }
+        frameExhibit(if (reading) .87f - .13f * spread else .72f)
+    }
 
-    fun playhead(slot: Int, spread: Float) {
-        if (slot !in 0..15 || spec?.id != "song") {
-            cursor?.enabled = false
-            return
-        }
-        val line = cursor ?: Entity().also {
-            val mesh = bank.mesh("playhead") {
-                MeshResource.createBox(size = Vector3(.004f, 1f, .003f), cornerRadius = 0f)
+    fun frameBridge(fraction: Float, landscape: Boolean) {
+        val t = if (isolated == null) fraction else 0f
+        bridgeSpread = t
+        assemblyYaw = -.42f * t
+        bay?.let { group ->
+            val reveal = (1f - fraction * 2.4f).coerceIn(0f, 1f)
+            group.enabled = landscape && isolated == null && reveal > .001f
+            if (group.enabled) {
+                group.components[TransformComponent::class.java]?.apply {
+                    setScaleVector(Vector3(reveal, reveal, reveal))
+                    setPosition(Vector3(0f, BridgeBay.WATERLINE - fit.center.y - .055f * (1f - reveal), 0f))
+                }
             }
-            it.components.set(ModelComponent(mesh, bank.material(ColorToken.ACCENT, Look.SELECTED, false)))
-            root.addChild(it)
-            cursor = it
         }
-        line.enabled = true
-        line.components[TransformComponent::class.java]?.apply {
-            setPosition(Vector3((slot - 7.5f) * .041f, 0f, .045f))
-            setScaleVector(Vector3(1f, .28f + spread * .372f, 1f))
+        for ((id, pair) in bridgePairs) {
+            val pivot = SuspensionBridge.pivot(id)
+            val x = (pivot + (SuspensionBridge.spacing(id) - pivot) * t) / SuspensionBridge.scale(id, t).x
+            val yaw = if (id == "anchors") .38f else 1.06f
+            for ((side, child) in pair) {
+                child.components[TransformComponent::class.java]?.apply {
+                    setPosition(Vector3(side * x, 0f, 0f))
+                    setQuaternion(Quat4.axisAngle(Vec3(0f, 1f, 0f), yaw * t).toSdk())
+                }
+            }
+        }
+        exhibitScale = 1.01f - .13f * t
+        applyRootTransform()
+    }
+
+    // Parent the indicators to their own modules so hand pulls and explosion preserve alignment.
+    private val indicators = mutableMapOf<String, Entity>()
+
+    private val meters = mutableMapOf<Int, Entity>()
+
+    fun meters(peaks: List<Float>, score: Score) {
+        for ((row, mask) in meters) {
+            val gain = score.gains(row)
+            val peak = (peaks.getOrNull(row) ?: 0f) * max(gain.first, gain.second)
+            val bars = (kotlin.math.sqrt(peak) * 18f).toInt().coerceIn(0, 12)
+            mask.enabled = peaks.isNotEmpty() && bars < 12
+            if (!mask.enabled) continue
+            val height = (12 - bars) * .007f
+            mask.components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(.007f, .0425f - height / 2, .029f))
+                setScaleVector(Vector3(.025f, height, .002f))
+            }
+        }
+    }
+
+    fun playhead(slot: Int, score: Score = Score()) {
+        if (spec?.id != "song") return
+        for ((id, line) in indicators) {
+            val row = SongRack.solo(id) ?: continue
+            val pad = '_' !in id
+            val active = slot in 0..15 && score.levels[row] > 0 && (score.solo == null || score.solo == row)
+            line.enabled = active && (pad || score.hit(row, slot))
+            if (!line.enabled) continue
+            line.components[TransformComponent::class.java]?.apply {
+                if (pad) {
+                    setPosition(Vector3(SongRack.padX(slot), -.013f, .035f))
+                    setScaleVector(Vector3(.005f, .045f, .002f))
+                } else {
+                    setPosition(Vector3(0f, 0f, .034f))
+                    setScaleVector(Vector3(.013f, .013f, .003f))
+                }
+            }
         }
     }
 
@@ -341,6 +499,7 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         colorblind: Boolean,
         hands: HandAssembly? = null,
         overlay: Field? = null,
+        fanTurns: Float = 0f,
     ) {
         val frame = handFrame
         poses.forEach { pose ->
@@ -351,7 +510,17 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 setPosition(Vector3(local.x, local.y, local.z))
                 setQuaternion(pose.rotation.toSdk())
                 val s = if (isolated == null) hands?.thumbnail(pose.partId, frame) ?: 1f else 1f
-                setScaleVector(Vector3(s, s, s))
+                if (bridgeSpread > 0f) {
+                    val size = SuspensionBridge.scale(pose.partId, bridgeSpread) * s
+                    setScaleVector(Vector3(size.x, size.y, size.z))
+                } else {
+                    val size = if (jetSpread > 0f && isolated == null) s * Turbofan.scale(pose.partId, jetSpread) else s
+                    setScaleVector(Vector3(size, size, size))
+                }
+            }
+            node.rotors.forEach { rotor ->
+                val spin = Quat4.axisAngle(Vec3(0f, 0f, 1f), fanTurns * 2f * PI.toFloat())
+                rotor.entity.components[TransformComponent::class.java]?.setQuaternion((rotor.basis * spin).toSdk())
             }
             current[pose.partId] = pose.position
             val look = looks[pose.partId] ?: Look.NORMAL
@@ -359,7 +528,8 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             if (node.look != look || node.colorblind != colorblind || node.tint != tint) {
                 node.tint = tint
                 node.meshEntities.forEach { (mesh, token) ->
-                    val material = tint?.let { bank.helper(it) } ?: bank.material(token, look, colorblind)
+                    val material = tint?.let { bank.helper(it) }
+                        ?: bank.material(token, look, colorblind, spec?.id)
                     mesh.components[ModelComponent::class.java]?.materials?.set(0, material)
                 }
                 node.look = look
@@ -373,15 +543,15 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     fun owns(partId: String): Boolean = partId in nodes
 
     /** A part's center in [space]'s coordinates (meters), for panels, labels and leader lines. */
-    fun partPositionIn(partId: String, space: Entity): Vector3? =
-        nodes[partId]?.entity?.convertPositionTo(Vector3.ZERO, space)
+    fun partPositionIn(partId: String, space: Entity): Vector3? {
+        val side = if (partId == "saddles" || partId == "anchors") 1 else -1
+        val anchor = bridgePairs[partId]?.get(side) ?: nodes[partId]?.entity
+        return anchor?.convertPositionTo(Vector3.ZERO, space)
+    }
 
     fun clear() {
-        cursor?.let {
-            root.removeChild(it)
-            it.destroy()
-            cursor = null
-        }
+        indicators.clear()
+        meters.clear()
         nodes.values.forEach { node ->
             node.socket?.let {
                 root.removeChild(it)
@@ -399,6 +569,19 @@ class ModelRig(private val bank: ResourceBank, name: String) {
         }
         guides.clear()
         assemblyYaw = 0f
+        bridgeSpread = 0f
+        jetSpread = 0f
+        bridgePairs.clear()
+        bay?.let {
+            root.removeChild(it)
+            it.destroy()
+        }
+        bay = null
+        binding?.let {
+            root.removeChild(it)
+            it.destroy()
+        }
+        binding = null
         nodes.clear()
         entityToPart.clear()
         current.clear()
@@ -427,10 +610,15 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 return@forEach
             }
             val ghost = node.socket ?: Entity().also { group ->
-                node.geometry.forEach { mesh ->
+                node.geometry.forEachIndexed { index, mesh ->
                     val child = Entity()
                     child.components.set(ModelComponent(mesh, bank.helper("#56E9D8", .28f)))
                     group.addChild(child)
+                    if (id in bridgePairs) {
+                        val side = if (index < node.geometry.size / 2) -1 else 1
+                        val x = side * SuspensionBridge.pivot(id)
+                        child.components[TransformComponent::class.java]?.setPosition(Vector3(x, 0f, 0f))
+                    }
                 }
                 root.addChild(group)
                 node.socket = group
@@ -447,10 +635,23 @@ class ModelRig(private val bank: ResourceBank, name: String) {
     private fun applyRootTransform() {
         val s = shownScale
         root.components[TransformComponent::class.java]?.apply {
-            setPosition(Vector3(offset.x, offset.y, offset.z))
+            val lift = when {
+                isolated != null -> 0f
+                spec?.id == "golden_gate" -> halfExtent * (.11f - .08f * bridgeSpread)
+                spec?.id == "paper" -> halfExtent * .145f
+                spec?.id == "song" -> halfExtent * .075f
+                else -> 0f
+            }
+            setPosition(Vector3(offset.x, offset.y + lift, offset.z))
             setQuaternion(handFrame.orientation.toSdk())
             setScaleVector(Vector3(s, s, s))
         }
+    }
+
+    private fun upload(key: String, shape: PartMesh): MeshResource {
+        fun Vec3.sdk() = Vector3(x, y, z)
+        val data = MeshModel(shape.vertices.map { it.sdk() }, shape.indices, shape.normals.map { it.sdk() })
+        return MeshResource.createWithMeshModel(data, name = "part_${key.hashCode()}")
     }
 
     // ---- building ----
@@ -462,18 +663,16 @@ class ModelRig(private val bank: ResourceBank, name: String) {
 
         val geometry = mutableListOf<MeshResource>()
         val meshes = mutableListOf<PartMesh>()
-        fun meshChild(mesh: MeshResource, token: ColorToken = part.colorToken) {
+        val desktop = spec?.id == "computer"
+        val rotors = mutableListOf<Rotor>()
+        val paired = spec?.id == "golden_gate" && SuspensionBridge.pivot(part.id) > 0f
+        fun meshChild(mesh: MeshResource, token: ColorToken = part.colorToken, parent: Entity = entity): Entity {
             val child = Entity()
-            child.components.set(ModelComponent(mesh, bank.material(token, Look.NORMAL, false)))
-            entity.addChild(child)
+            child.components.set(ModelComponent(mesh, bank.material(token, Look.NORMAL, false, spec?.id)))
+            parent.addChild(child)
             meshEntities[child] = token
             geometry.add(mesh)
-        }
-
-        fun upload(key: String, shape: PartMesh): MeshResource {
-            fun Vec3.sdk() = Vector3(x, y, z)
-            val data = MeshModel(shape.vertices.map { it.sdk() }, shape.indices, shape.normals.map { it.sdk() })
-            return MeshResource.createWithMeshModel(data, name = "part_${key.hashCode()}")
+            return child
         }
 
         fun radial() {
@@ -500,6 +699,23 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 if (custom != null) {
                     val key = "$model:${part.id}"
                     meshChild(bank.mesh(key) { upload(key, custom) })
+                } else if (paired) {
+                    bridgePairs[part.id] = listOf(-1, 1).associateWith { side ->
+                        val half = Entity()
+                        entity.addChild(half)
+                        entityToPart[half.id] = part.id
+                        val shapes = SuspensionBridge.layers(part.id, side).map { (token, layer) ->
+                            val key = "bridge:${part.id}:$side:$token"
+                            val mesh = bank.mesh(key) { upload(key, layer) }
+                            meshChild(mesh, token, half)
+                            ShapeResource.createStaticMesh(mesh)
+                        }
+                        half.components.set(CollisionComponent(collisionShape = shapes, physicsMaterial = bank.physics))
+                        half.components.set(InteractableComponent())
+                        half.components.set(HoverEffectComponent())
+                        half
+                    }
+                    meshes.addAll(SuspensionBridge.layers(part.id).values)
                 } else if (detail || model in setOf("paper", "golden_gate", "song", "computer")) {
                     val layers = if (detail) {
                         requireNotNull(drawing).layers(part)
@@ -570,17 +786,28 @@ class ModelRig(private val bank: ResourceBank, name: String) {
                 )
             }
         }
+        if (paired) {
+            collider.close()
+            return PartNode(part, entity, meshEntities, geometry, Gauge.bounds(meshes), rotors)
+        }
         // Spanning boxes across hollow structures would intercept pinches through empty space.
         val openFrame = when (spec?.id) {
             "golden_gate" -> part.id !in setOf("deck", "truck", "truss")
-            "jet_engine" -> part.id == "nacelle"
-            "computer" -> part.id == "cover"
+            "jet_engine" -> part.id in setOf(
+                "intake", "nacelle", "lower_cowl", "fan_frame", "outlet_guide", "exhaust_frame", "nozzle",
+            )
+            "computer" -> part.id == "cover" || part.id == "tray"
             else -> false
         }
         val shapes = mutableListOf<ShapeResource>()
         if (openFrame) {
             try {
-                geometry.forEach { shapes.add(ShapeResource.createStaticMesh(it)) }
+                geometry.forEachIndexed { index, mesh ->
+                    // Keep the glass selectable at its frame while allowing pinches through the pane.
+                    if (!desktop || meshEntities.values.elementAt(index) != ColorToken.GLASS) {
+                        shapes.add(ShapeResource.createStaticMesh(mesh))
+                    }
+                }
             } catch (e: ResourceLoadingException) {
                 shapes.forEach { it.close() }
                 shapes.clear()
@@ -588,10 +815,35 @@ class ModelRig(private val bank: ResourceBank, name: String) {
             }
         }
         if (shapes.isEmpty()) shapes.add(collider) else collider.close()
+        val meter = part.id.endsWith("_mix")
+        if (spec?.id == "song" && ('_' !in part.id || part.id.endsWith("_out") || meter)) {
+            val mesh = bank.mesh("song:indicator") {
+                MeshResource.createBox(size = Vector3(1f, 1f, 1f), cornerRadius = 0f)
+            }
+            val light = Entity()
+            light.enabled = false
+            val token = if (meter) ColorToken.RUBBER else ColorToken.CERAMIC
+            light.components.set(ModelComponent(mesh, bank.material(token, Look.NORMAL, false, "song")))
+            entity.addChild(light)
+            if (meter) meters[requireNotNull(SongRack.solo(part.id))] = light else indicators[part.id] = light
+        }
+        // Attach fans after the static colliders so their local meshes do not block the case centre.
+        if (desktop) {
+            Desktop.fans(part.id).forEach { (position, radius, basis) ->
+                val key = "desktop:rotor:$radius"
+                val mesh = bank.mesh(key) { upload(key, Desktop.rotor(radius)) }
+                val child = meshChild(mesh, ColorToken.PLASTIC)
+                child.components[TransformComponent::class.java]?.apply {
+                    setPosition(Vector3(position.x, position.y, position.z))
+                    setQuaternion(basis.toSdk())
+                }
+                rotors.add(Rotor(child, basis))
+            }
+        }
         entity.components.set(CollisionComponent(collisionShape = shapes, physicsMaterial = bank.physics))
         entity.components.set(InteractableComponent())
         entity.components.set(HoverEffectComponent())
-        return PartNode(part, entity, meshEntities, geometry, Gauge.bounds(meshes))
+        return PartNode(part, entity, meshEntities, geometry, Gauge.bounds(meshes), rotors)
     }
 
     /** Params are guaranteed by SpecValidator; a gap here means an unvalidated spec slipped through. */
