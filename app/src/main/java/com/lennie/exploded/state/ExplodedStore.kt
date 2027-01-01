@@ -741,7 +741,7 @@ class ExplodedStore(
             "golden_gate" -> 9
             "song" -> 64
             "paper" -> if (current.bench.study.histogram) 17 else 16
-            "jet_engine" -> 10
+            "jet_engine" -> current.bench.engine.stations.size
             "computer" -> 9
             else -> 0
         }
