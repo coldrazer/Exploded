@@ -14,7 +14,7 @@ class TrayTest {
         val h = HandAssembly(spec)
         h.arrange(HandAssembly.Frame(Quat4.IDENTITY, 1f, Vec3.ZERO, .4f), true)
         val layout = h.snapshot(.4f to .1f)
-        assertEquals(10, layout.loose.map { it.position }.distinct().size)
+        assertEquals(spec.parts.size, layout.loose.map { it.position }.distinct().size)
         assertNull(TrayLayout.read("bad", spec))
         assertNull(TrayLayout.read(layout.encode(), TestSpecs.load("song")))
         val other = HandAssembly(spec)
