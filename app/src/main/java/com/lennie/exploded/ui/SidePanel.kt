@@ -39,8 +39,11 @@ import com.lennie.exploded.domain.Cascade
 import com.lennie.exploded.domain.Depth
 import com.lennie.exploded.domain.GeometryLint
 import com.lennie.exploded.domain.Language
+import com.lennie.exploded.state.Backdrop
+import com.lennie.exploded.state.EnvironmentMode
 import com.lennie.exploded.state.ExplodedStore
 import com.lennie.exploded.state.Generation
+import com.lennie.exploded.state.RoomWalk
 import com.lennie.exploded.state.SidePanel
 import com.lennie.exploded.state.UiState
 import com.lennie.exploded.state.ViewController
@@ -571,6 +574,24 @@ private fun SettingsTab(state: UiState, store: ExplodedStore) {
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         SectionTitle("Exploded   /   Christopher Guerrero")
+        SectionTitle("Environment")
+        EnvironmentMode.entries.forEach { mode ->
+            Toggle(mode.label, state.environment == mode) { store.setEnvironment(mode) }
+        }
+        val room = state.environment.backdrop(state.model?.id)
+        if (room.walkable && state.freeExplore &&
+            state.model != null && state.compare.other == null && !state.view.lifeSize
+        ) {
+            val label = when (room) {
+                Backdrop.ELECTRONICS -> "Walk electronics lab"
+                Backdrop.HANGAR -> "Walk hangar"
+                Backdrop.BAY -> "Walk bay pier"
+                else -> "Walk lab"
+            }
+            Key(label, primary = true) {
+                store.walkRoom(RoomWalk(room = room))
+            }
+        }
         if (state.generationConfigured) {
             // Explanation depth (add-on 5)
             SectionTitle("Explain it for")
