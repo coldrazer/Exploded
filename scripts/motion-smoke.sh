@@ -33,7 +33,7 @@ act Isolate
 act "Zoom in"
 act "Show all"
 act "Whole model"
-act "Explore Concentric shafts Inside"
+act "Explore Low-pressure shaft Inside"
 act Next
 act "Go deeper"
 capture detail/jet_engine_shaft_1 bearing
