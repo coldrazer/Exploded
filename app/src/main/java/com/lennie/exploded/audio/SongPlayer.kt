@@ -16,8 +16,22 @@ class SongPlayer {
     var mix = Score()
 
     @Volatile
-    var slot: Int = -1
-        private set
+    private var frame = -1
+    val slot get() = if (frame < 0) -1 else (frame * 64 / (rate * 10)) % 16
+
+    // Read the audible buffer near the playback head, not the queued audio ahead of it.
+    fun peaks(): List<Float> {
+        val at = frame
+        val stems = rendered?.second ?: return emptyList()
+        if (at < 0) return emptyList()
+        return stems.map { stem ->
+            var peak = 0
+            for (i in 0 until rate / 20) {
+                peak = maxOf(peak, kotlin.math.abs(stem[(at + stem.size - i) % stem.size].toInt()))
+            }
+            peak / 32768f
+        }
+    }
 
     private val rate = SoundSynth.SAMPLE_RATE
     private val ids = Afterglow.pattern.keys.toList()
@@ -84,10 +98,10 @@ class SongPlayer {
                 val count = track.write(buffer, 0, buffer.size)
                 check(count > 0) { "Audio output stopped" }
                 cursor = (cursor + count / 2) % length
-                slot = ((track.playbackHeadPosition.toUInt().toLong() % length) * 64 / length).toInt() % 16
+                frame = (track.playbackHeadPosition.toUInt().toLong() % length).toInt()
             }
         } finally {
-            slot = -1
+            frame = -1
             track.release()
         }
     }
