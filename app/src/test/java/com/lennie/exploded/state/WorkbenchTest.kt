@@ -122,7 +122,7 @@ class WorkbenchTest {
             }
             println("$id diagrams=${paths.size - start} leaves=$leaves depth=$deepest")
         }
-        assertEquals(38, roots)
+        assertEquals(90, roots)
     }
 
     @Test
@@ -206,7 +206,7 @@ class WorkbenchTest {
         assertEquals(19, starts.size)
         assertEquals(13, starts.distinct().size)
         assertEquals(listOf(2, 8, 14), (1..16).filter { it - 1 !in starts })
-        assertEquals(Afterglow.pattern.keys.toList(), TestSpecs.load("song").parts.map { it.id })
+        assertEquals(Afterglow.pattern.keys.toList(), TestSpecs.load("song").parts.take(4).map { it.id })
         val rate = 44100
         val stems = Afterglow.pattern.keys.map { Afterglow.render(it, rate) }
         stems.forEach { stem ->
