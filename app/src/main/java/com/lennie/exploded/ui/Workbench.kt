@@ -141,8 +141,13 @@ internal fun DrawingBoard(state: UiState, slot: Int, feedback: String?, orbit: (
             when (subject) {
                 "song" -> {
                     val solo = spec.parts.find { it.id == state.selectedPartId }?.name ?: "Full mix"
-                    val position = if (slot < 0) "Select a row to solo" else "Step ${slot + 1} / 16"
-                    "96 BPM     /     $solo     /     $position"
+                    if (slot < 0 && selected == null) {
+                        "Pattern    /    Source    /    Envelope    /    Mix    /    Output"
+                    } else if (slot < 0) {
+                        "96 BPM     /     $solo"
+                    } else {
+                        "Step ${slot + 1} of 16     /     $solo"
+                    }
                 }
                 "paper" -> "Study 01    /    Can four tracks leave gaps?"
                 "golden_gate" -> "Deck    →    Suspenders    →    Cables    →    Towers"
