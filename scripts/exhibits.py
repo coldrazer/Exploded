@@ -2,22 +2,6 @@
 
 
 def build_exhibits(Model):
-    def lessons(model, rows, questions):
-        for i, (key, title, color, note, loss) in enumerate(rows):
-            t = i - (len(rows) - 1) / 2
-            if model.id == "song":
-                size, at, vector, rotation = (.66, .06, .08), (0, -t * .067, 0), (0, -t * .124, 0), (0, 0, 0)
-            else:
-                size, at = (.25, .326, .008), (0, 0, t * .014)
-                vector, rotation = (t * .16, t * .055, t * .026), (0, 0, -t * 5)
-            distance = sum(x * x for x in vector) ** .5
-            axis = [round(x / distance, 5) for x in vector] if distance else (0, 1, 0)
-            model.p(key, title, "box", {"size": list(size)}, at, color, axis, distance, note, loss, rotation)
-            model.step([key], note)
-        for q in questions:
-            model.q(*q)
-        return model
-
     def quiz(model, questions):
         for q in questions:
             model.q(*q)
@@ -140,15 +124,59 @@ def build_exhibits(Model):
         ])
 
     def paper():
-        return lessons(Model("paper", "The space between notes", "How do you read a research paper?",
-            "A miniature original study of Afterglow. Pull apart its argument and check the numbers against the song. This is a teaching example."), [
-            ("question","Research question","ceramic","Does layering the four instruments of Afterglow leave any sixteenth-note slots without a new sound?", "A vague question gives the study no clear test."),
-            ("hypothesis","Hypothesis","plastic","We predict that at least one slot will have no new note, even when all four tracks play.", "Without a prediction, it is easy to explain a pattern only after seeing it."),
-            ("method","Method","ceramic","Divide one bar into 16 slots numbered 1 to 16. Count a slot once if any instrument starts a note there.", "Adding counts across tracks would double-count simultaneous hits."),
-            ("data","Observations","plastic","Kick starts at 1, 5, 9, 13. Hat starts at 3, 7, 11, 15. Bass adds 4 and 12. The lead fills 6, 10 and 16.", "Omitting a track changes the count. Compare these positions with the song."),
-            ("results","Results","ceramic","The mix has 19 starts across 13 distinct slots. Only slots 2, 8 and 14 lack a new hit. That leaves 3 of 16, or 18.75%.", "The total of 19 alone hides collisions between instruments."),
-            ("limits","Conclusion and limits","plastic","The prediction holds for this pattern. Notes ring out, so a gap in note starts does not imply silence. One loop cannot represent every song.", "Calling these gaps silent would confuse a note start with its duration."),
-        ], [
+        m = Model("paper", "The space between notes", "How do you read a research paper?",
+                  "A teaching study of Afterglow. Open a heading or figure to trace the argument. The printed figures use the original loop. Try a different pattern in the replication lab.")
+        sections = [
+            ("question", "Research question", "Do the four instruments in Afterglow leave any sixteenth-note positions without a new note?",
+             "Define the music, the time scale and the event before counting.", [
+                ("tempo", "Tempo and duration", "At 96 beats per minute, each beat lasts 625 ms and a four-beat bar lasts 2.5 seconds.", "Tempo links the written grid to playback time."),
+                ("grid", "Sixteenth-note grid", "Divide each beat into four equal parts. Each of the 16 slots lasts 156.25 ms.", "A coarser grid can merge distinct starts."),
+                ("voices", "Four instruments", "Kick, hi-hat, bass and lead share one clock. Their pitches and durations differ.", "Aligned clocks let us compare the same slot across tracks.")]),
+            ("hypothesis", "Hypothesis", "We predict that at least one slot will have no start when all four tracks play.",
+             "A prediction specifies what evidence could contradict it.", [
+                ("prediction", "Predicted gap", "One empty position is enough to support the prediction. The illustrated gap is an example.", "A specific threshold keeps the decision reproducible."),
+                ("counterexample", "Counterexample", "A start in all 16 positions would refute the prediction for that pattern.", "An explicit counterexample makes the test falsifiable."),
+                ("onset", "Onset versus sustain", "Mark only the instant a note begins. The rest of its waveform may cross several slots.", "An empty position need not be silent.")]),
+            ("method", "Method", "Align the four tracks, count starts in each column, then mark every nonempty column once.",
+             "Adding row totals would count simultaneous starts more than once.", [
+                ("align", "Align the tracks", "Keep the downbeat fixed. Each row records a one for a start and zero otherwise.", "Moving a row changes which starts coincide."),
+                ("union", "Combine the rows", "A slot is occupied if any row contains a start. Two simultaneous hits still fill one position.", "The union measures coverage rather than event density."),
+                ("shifts", "Circular shift model", "Fix the kick and rotate each other row by 0 to 15 slots. This gives 4,096 equally weighted shift combinations.", "Each row retains its own spacing while the alignment changes.")]),
+            ("data", "Observations", "Read the original four track patterns. Together they contain 19 starts per bar.",
+             "The original note grid lets another reader reproduce the count.", [
+                ("drums", "Kick and hi-hat", "Kick starts on 1, 5, 9 and 13. The hi-hat starts two slots later on 3, 7, 11 and 15.", "The percussion alone occupies eight slots."),
+                ("bassline", "Bass positions", "Bass starts on 1, 4, 7, 9, 12 and 15. Only 4 and 12 add positions beyond the drums.", "Six bass events expand coverage by only two."),
+                ("melody", "Lead positions", "Lead starts on 3, 6, 10, 13 and 16. The new positions are 6, 10 and 16.", "The melody contributes three previously empty positions.")]),
+            ("results", "Results", "There are 19 starts in 13 occupied positions. Slots 2, 8 and 14 have no new note.",
+             "Subtracting occupied slots from all 16 positions reveals the gaps.", [
+                ("events", "Start counts", "The rows contribute 4, 4, 6 and 5 events. Six starts share a position already counted.", "Simultaneous notes explain the difference between events and occupied slots."),
+                ("coverage", "Occupied fraction", "Thirteen of 16 positions have a note start. The occupied share is 81.25%.", "The denominator is the number of time slots."),
+                ("gaps", "Gap fraction", "Three of the 16 positions have no onset, or 18.75%. The prediction holds for this loop.", "This is a fraction of positions, not the fraction of time spent in silence.")]),
+            ("limits", "Conclusion and limits", "The pattern leaves gaps in note starts. It cannot tell us how all music is arranged or when a listener hears silence.",
+             "The conclusion depends on the chosen score, grid and comparison model.", [
+                ("tail", "Shift comparison", "1,504 of 4,096 shift combinations cover at least 13 slots, about 36.72%. This comparison is conditional on these four rows.", "The comparison describes rearrangements of one score."),
+                ("sensitivity", "Remove one track", "Omitting kick, hat, bass or lead leaves 12, 12, 11 or 10 occupied slots respectively.", "A track can reinforce other notes without adding many new positions."),
+                ("scope", "Scope and replication", "Four bars repeat the same onset pattern. Repeat the analysis on a new score before drawing a broader conclusion.", "Playing a loop repeatedly does not create independent observations.")]),
+        ]
+        for index, (key, title, note, why, figures) in enumerate(sections):
+            side, row = (-1 if index < 3 else 1), 1 - index % 3
+            def part(pid, name, text, reason, col=None):
+                heading = col is None
+                x = side * 210 + (0 if heading else col * 132)
+                y = row * 156 + (56 if heading else -22)
+                dx = side * 39 + (0 if heading else col * 22)
+                dy = row * 44 + (15 if heading else -4)
+                vector = [dx, dy, 6 if heading else 32 - 8 * abs(col)]
+                distance = sum(c*c for c in vector)**.5
+                size = [.396, .044, .012] if heading else [.132, .112, .012]
+                m.p(pid, name, "box", {"size": size}, (x/1000, y/1000, 0),
+                    "darkMetal" if heading else "ceramic", [round(c/distance, 5) for c in vector],
+                    distance/1000, text, reason)
+            part(key, title, note, why)
+            for col, figure in enumerate(figures):
+                part(*figure, col=col-1)
+            m.step([key] + [f[0] for f in figures], note)
+        return quiz(m, [
             ("What was counted?", ["Decibels","Lyrics","Slots with a note start","Seconds"],2,"Each occupied slot counts once."),
             ("How many slots had no start?",["Three","Six","Thirteen","Nineteen"],0,"Sixteen minus thirteen leaves three."),
             ("Does an empty slot mean silence?",["Always","No, earlier notes may sustain","Only in the bass","Only at 96 BPM"],1,"The study measured onsets, not loudness."),

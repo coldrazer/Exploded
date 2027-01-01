@@ -3,7 +3,7 @@
  "id": "paper",
  "title": "The space between notes",
  "prompt": "How do you read a research paper?",
- "summary": "A miniature original study of Afterglow. Pull apart its argument and check the numbers against the song. This is a teaching example.",
+ "summary": "A teaching study of Afterglow. Open a heading or figure to trace the argument. The printed figures use the original loop. Try a different pattern in the replication lab.",
  "parts": [
   {
    "id": "question",
@@ -11,30 +11,123 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.25,
-     0.326,
-     0.008
+     0.396,
+     0.044,
+     0.012
     ]
    },
    "position": [
-    0.0,
-    0.0,
-    -0.035
+    -0.21,
+    0.212,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
-    12.5
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -0.54946,
+    0.83123,
+    0.08453
+   ],
+   "explodeDistance": 0.07098,
+   "function": "Do the four instruments in Afterglow leave any sixteenth-note positions without a new note?",
+   "failureEffect": "Define the music, the time scale and the event before counting."
+  },
+  {
+   "id": "tempo",
+   "name": "Tempo and duration",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.342,
+    0.134,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
    ],
    "colorToken": "ceramic",
    "explodeAxis": [
-    -0.93471,
-    -0.32131,
-    -0.15189
+    -0.79435,
+    0.52089,
+    0.31253
    ],
-   "explodeDistance": 0.42794,
-   "function": "Does layering the four instruments of Afterglow leave any sixteenth-note slots without a new sound?",
-   "failureEffect": "A vague question gives the study no clear test."
+   "explodeDistance": 0.07679,
+   "function": "At 96 beats per minute, each beat lasts 625 ms and a four-beat bar lasts 2.5 seconds.",
+   "failureEffect": "Tempo links the written grid to playback time."
+  },
+  {
+   "id": "grid",
+   "name": "Sixteenth-note grid",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.21,
+    0.134,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.60576,
+    0.62129,
+    0.49704
+   ],
+   "explodeDistance": 0.06438,
+   "function": "Divide each beat into four equal parts. Each of the 16 slots lasts 156.25 ms.",
+   "failureEffect": "A coarser grid can merge distinct starts."
+  },
+  {
+   "id": "voices",
+   "name": "Four instruments",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.078,
+    0.134,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.34241,
+    0.80566,
+    0.4834
+   ],
+   "explodeDistance": 0.04965,
+   "function": "Kick, hi-hat, bass and lead share one clock. Their pitches and durations differ.",
+   "failureEffect": "Aligned clocks let us compare the same slot across tracks."
   },
   {
    "id": "hypothesis",
@@ -42,30 +135,123 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.25,
-     0.326,
-     0.008
+     0.396,
+     0.044,
+     0.012
     ]
    },
    "position": [
-    0.0,
-    0.0,
-    -0.021
+    -0.21,
+    0.056,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
-    7.5
+    0
    ],
-   "colorToken": "plastic",
+   "colorToken": "darkMetal",
    "explodeAxis": [
-    -0.93471,
-    -0.32131,
-    -0.15189
+    -0.92387,
+    0.35533,
+    0.14213
    ],
-   "explodeDistance": 0.25676,
-   "function": "We predict that at least one slot will have no new note, even when all four tracks play.",
-   "failureEffect": "Without a prediction, it is easy to explain a pattern only after seeing it."
+   "explodeDistance": 0.04221,
+   "function": "We predict that at least one slot will have no start when all four tracks play.",
+   "failureEffect": "A prediction specifies what evidence could contradict it."
+  },
+  {
+   "id": "prediction",
+   "name": "Predicted gap",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.342,
+    -0.022,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.92884,
+    -0.06091,
+    0.36544
+   ],
+   "explodeDistance": 0.06567,
+   "function": "One empty position is enough to support the prediction. The illustrated gap is an example.",
+   "failureEffect": "A specific threshold keeps the decision reproducible."
+  },
+  {
+   "id": "counterexample",
+   "name": "Counterexample",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.21,
+    -0.022,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.77065,
+    -0.07904,
+    0.63233
+   ],
+   "explodeDistance": 0.05061,
+   "function": "A start in all 16 positions would refute the prediction for that pattern.",
+   "failureEffect": "An explicit counterexample makes the test falsifiable."
+  },
+  {
+   "id": "onset",
+   "name": "Onset versus sustain",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.078,
+    -0.022,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.57274,
+    -0.13476,
+    0.80858
+   ],
+   "explodeDistance": 0.02968,
+   "function": "Mark only the instant a note begins. The rest of its waveform may cross several slots.",
+   "failureEffect": "An empty position need not be silent."
   },
   {
    "id": "method",
@@ -73,30 +259,123 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.25,
-     0.326,
-     0.008
+     0.396,
+     0.044,
+     0.012
     ]
    },
    "position": [
-    0.0,
-    0.0,
-    -0.007
+    -0.21,
+    -0.1,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
-    2.5
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    -0.79642,
+    -0.59221,
+    0.12253
+   ],
+   "explodeDistance": 0.04897,
+   "function": "Align the four tracks, count starts in each column, then mark every nonempty column once.",
+   "failureEffect": "Adding row totals would count simultaneous starts more than once."
+  },
+  {
+   "id": "align",
+   "name": "Align the tracks",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.342,
+    -0.178,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
    ],
    "colorToken": "ceramic",
    "explodeAxis": [
-    -0.93471,
-    -0.32131,
-    -0.15189
+    -0.7508,
+    -0.59079,
+    0.2954
    ],
-   "explodeDistance": 0.08559,
-   "function": "Divide one bar into 16 slots numbered 1 to 16. Count a slot once if any instrument starts a note there.",
-   "failureEffect": "Adding counts across tracks would double-count simultaneous hits."
+   "explodeDistance": 0.08125,
+   "function": "Keep the downbeat fixed. Each row records a one for a start and zero otherwise.",
+   "failureEffect": "Moving a row changes which starts coincide."
+  },
+  {
+   "id": "union",
+   "name": "Combine the rows",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.21,
+    -0.178,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.56007,
+    -0.68931,
+    0.45954
+   ],
+   "explodeDistance": 0.06963,
+   "function": "A slot is occupied if any row contains a start. Two simultaneous hits still fill one position.",
+   "failureEffect": "The union measures coverage rather than event density."
+  },
+  {
+   "id": "shifts",
+   "name": "Circular shift model",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    -0.078,
+    -0.178,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    -0.30199,
+    -0.85267,
+    0.42633
+   ],
+   "explodeDistance": 0.05629,
+   "function": "Fix the kick and rotate each other row by 0 to 15 slots. This gives 4,096 equally weighted shift combinations.",
+   "failureEffect": "Each row retains its own spacing while the alignment changes."
   },
   {
    "id": "data",
@@ -104,30 +383,123 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.25,
-     0.326,
-     0.008
+     0.396,
+     0.044,
+     0.012
     ]
    },
    "position": [
-    0.0,
-    0.0,
-    0.007
+    0.21,
+    0.212,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
-    -2.5
+    0
    ],
-   "colorToken": "plastic",
+   "colorToken": "darkMetal",
    "explodeAxis": [
-    0.93471,
-    0.32131,
-    0.15189
+    0.54946,
+    0.83123,
+    0.08453
    ],
-   "explodeDistance": 0.08559,
-   "function": "Kick starts at 1, 5, 9, 13. Hat starts at 3, 7, 11, 15. Bass adds 4 and 12. The lead fills 6, 10 and 16.",
-   "failureEffect": "Omitting a track changes the count. Compare these positions with the song."
+   "explodeDistance": 0.07098,
+   "function": "Read the original four track patterns. Together they contain 19 starts per bar.",
+   "failureEffect": "The original note grid lets another reader reproduce the count."
+  },
+  {
+   "id": "drums",
+   "name": "Kick and hi-hat",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.078,
+    0.134,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.34241,
+    0.80566,
+    0.4834
+   ],
+   "explodeDistance": 0.04965,
+   "function": "Kick starts on 1, 5, 9 and 13. The hi-hat starts two slots later on 3, 7, 11 and 15.",
+   "failureEffect": "The percussion alone occupies eight slots."
+  },
+  {
+   "id": "bassline",
+   "name": "Bass positions",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.21,
+    0.134,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.60576,
+    0.62129,
+    0.49704
+   ],
+   "explodeDistance": 0.06438,
+   "function": "Bass starts on 1, 4, 7, 9, 12 and 15. Only 4 and 12 add positions beyond the drums.",
+   "failureEffect": "Six bass events expand coverage by only two."
+  },
+  {
+   "id": "melody",
+   "name": "Lead positions",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.342,
+    0.134,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.79435,
+    0.52089,
+    0.31253
+   ],
+   "explodeDistance": 0.07679,
+   "function": "Lead starts on 3, 6, 10, 13 and 16. The new positions are 6, 10 and 16.",
+   "failureEffect": "The melody contributes three previously empty positions."
   },
   {
    "id": "results",
@@ -135,30 +507,123 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.25,
-     0.326,
-     0.008
+     0.396,
+     0.044,
+     0.012
     ]
    },
    "position": [
-    0.0,
-    0.0,
-    0.021
+    0.21,
+    0.056,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
-    -7.5
+    0
+   ],
+   "colorToken": "darkMetal",
+   "explodeAxis": [
+    0.92387,
+    0.35533,
+    0.14213
+   ],
+   "explodeDistance": 0.04221,
+   "function": "There are 19 starts in 13 occupied positions. Slots 2, 8 and 14 have no new note.",
+   "failureEffect": "Subtracting occupied slots from all 16 positions reveals the gaps."
+  },
+  {
+   "id": "events",
+   "name": "Start counts",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.078,
+    -0.022,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
    ],
    "colorToken": "ceramic",
    "explodeAxis": [
-    0.93471,
-    0.32131,
-    0.15189
+    0.57274,
+    -0.13476,
+    0.80858
    ],
-   "explodeDistance": 0.25676,
-   "function": "The mix has 19 starts across 13 distinct slots. Only slots 2, 8 and 14 lack a new hit. That leaves 3 of 16, or 18.75%.",
-   "failureEffect": "The total of 19 alone hides collisions between instruments."
+   "explodeDistance": 0.02968,
+   "function": "The rows contribute 4, 4, 6 and 5 events. Six starts share a position already counted.",
+   "failureEffect": "Simultaneous notes explain the difference between events and occupied slots."
+  },
+  {
+   "id": "coverage",
+   "name": "Occupied fraction",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.21,
+    -0.022,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.77065,
+    -0.07904,
+    0.63233
+   ],
+   "explodeDistance": 0.05061,
+   "function": "Thirteen of 16 positions have a note start. The occupied share is 81.25%.",
+   "failureEffect": "The denominator is the number of time slots."
+  },
+  {
+   "id": "gaps",
+   "name": "Gap fraction",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.342,
+    -0.022,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.92884,
+    -0.06091,
+    0.36544
+   ],
+   "explodeDistance": 0.06567,
+   "function": "Three of the 16 positions have no onset, or 18.75%. The prediction holds for this loop.",
+   "failureEffect": "This is a fraction of positions, not the fraction of time spent in silence."
   },
   {
    "id": "limits",
@@ -166,68 +631,179 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.25,
-     0.326,
-     0.008
+     0.396,
+     0.044,
+     0.012
     ]
    },
    "position": [
-    0.0,
-    0.0,
-    0.035
+    0.21,
+    -0.1,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
-    -12.5
+    0
    ],
-   "colorToken": "plastic",
+   "colorToken": "darkMetal",
    "explodeAxis": [
-    0.93471,
-    0.32131,
-    0.15189
+    0.79642,
+    -0.59221,
+    0.12253
    ],
-   "explodeDistance": 0.42794,
-   "function": "The prediction holds for this pattern. Notes ring out, so a gap in note starts does not imply silence. One loop cannot represent every song.",
-   "failureEffect": "Calling these gaps silent would confuse a note start with its duration."
+   "explodeDistance": 0.04897,
+   "function": "The pattern leaves gaps in note starts. It cannot tell us how all music is arranged or when a listener hears silence.",
+   "failureEffect": "The conclusion depends on the chosen score, grid and comparison model."
+  },
+  {
+   "id": "tail",
+   "name": "Shift comparison",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.078,
+    -0.178,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.30199,
+    -0.85267,
+    0.42633
+   ],
+   "explodeDistance": 0.05629,
+   "function": "1,504 of 4,096 shift combinations cover at least 13 slots, about 36.72%. This comparison is conditional on these four rows.",
+   "failureEffect": "The comparison describes rearrangements of one score."
+  },
+  {
+   "id": "sensitivity",
+   "name": "Remove one track",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.21,
+    -0.178,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.56007,
+    -0.68931,
+    0.45954
+   ],
+   "explodeDistance": 0.06963,
+   "function": "Omitting kick, hat, bass or lead leaves 12, 12, 11 or 10 occupied slots respectively.",
+   "failureEffect": "A track can reinforce other notes without adding many new positions."
+  },
+  {
+   "id": "scope",
+   "name": "Scope and replication",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.132,
+     0.112,
+     0.012
+    ]
+   },
+   "position": [
+    0.342,
+    -0.178,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "ceramic",
+   "explodeAxis": [
+    0.7508,
+    -0.59079,
+    0.2954
+   ],
+   "explodeDistance": 0.08125,
+   "function": "Four bars repeat the same onset pattern. Repeat the analysis on a new score before drawing a broader conclusion.",
+   "failureEffect": "Playing a loop repeatedly does not create independent observations."
   }
  ],
  "steps": [
   {
    "partIds": [
-    "question"
+    "question",
+    "tempo",
+    "grid",
+    "voices"
    ],
-   "caption": "Does layering the four instruments of Afterglow leave any sixteenth-note slots without a new sound?"
+   "caption": "Do the four instruments in Afterglow leave any sixteenth-note positions without a new note?"
   },
   {
    "partIds": [
-    "hypothesis"
+    "hypothesis",
+    "prediction",
+    "counterexample",
+    "onset"
    ],
-   "caption": "We predict that at least one slot will have no new note, even when all four tracks play."
+   "caption": "We predict that at least one slot will have no start when all four tracks play."
   },
   {
    "partIds": [
-    "method"
+    "method",
+    "align",
+    "union",
+    "shifts"
    ],
-   "caption": "Divide one bar into 16 slots numbered 1 to 16. Count a slot once if any instrument starts a note there."
+   "caption": "Align the four tracks, count starts in each column, then mark every nonempty column once."
   },
   {
    "partIds": [
-    "data"
+    "data",
+    "drums",
+    "bassline",
+    "melody"
    ],
-   "caption": "Kick starts at 1, 5, 9, 13. Hat starts at 3, 7, 11, 15. Bass adds 4 and 12. The lead fills 6, 10 and 16."
+   "caption": "Read the original four track patterns. Together they contain 19 starts per bar."
   },
   {
    "partIds": [
-    "results"
+    "results",
+    "events",
+    "coverage",
+    "gaps"
    ],
-   "caption": "The mix has 19 starts across 13 distinct slots. Only slots 2, 8 and 14 lack a new hit. That leaves 3 of 16, or 18.75%."
+   "caption": "There are 19 starts in 13 occupied positions. Slots 2, 8 and 14 have no new note."
   },
   {
    "partIds": [
-    "limits"
+    "limits",
+    "tail",
+    "sensitivity",
+    "scope"
    ],
-   "caption": "The prediction holds for this pattern. Notes ring out, so a gap in note starts does not imply silence. One loop cannot represent every song."
+   "caption": "The pattern leaves gaps in note starts. It cannot tell us how all music is arranged or when a listener hears silence."
   }
  ],
  "quiz": [
