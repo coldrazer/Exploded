@@ -24,6 +24,13 @@ object Afterglow {
         listOf(79, 76, 72, 67, 64),
     )
 
+    internal fun decay(id: String) = when (id) {
+        "kick" -> 13
+        "hat" -> 44
+        "bass" -> 10
+        else -> 7
+    }
+
     internal fun overtone(phase: Double, bass: Boolean): Double =
         if (bass) .27 * sin(2 * phase) else .38 * sin(2.003 * phase)
 
@@ -35,6 +42,7 @@ object Afterglow {
         val bar = rate * 60 * 4 / BPM
         val out = ShortArray(bar * 4)
         val noise = Random(96)
+        val rateOfDecay = decay(id)
         for (b in 0..3) {
             starts.forEachIndexed { n, slot ->
                 val start = b * bar + slot * bar / 16
@@ -45,15 +53,15 @@ object Afterglow {
                     val t = i.toDouble() / rate
                     val p = 2 * PI * hz * t
                     val v = when (id) {
-                        "kick" -> 0.39 * sin(2 * PI * (52 * t + 2.4 * (1 - exp(-52 * t)))) * exp(-13 * t)
+                        "kick" -> 0.39 * sin(2 * PI * (52 * t + 2.4 * (1 - exp(-52 * t)))) * exp(-rateOfDecay * t)
                         "hat" -> {
                             val raw = noise.nextDouble() - 0.5
                             val high = raw - previous
                             previous = raw
-                            high * 0.15 * exp(-44 * t)
+                            high * 0.15 * exp(-rateOfDecay * t)
                         }
-                        "bass" -> 0.22 * tone(p, true) * exp(-10 * t)
-                        else -> 0.14 * tone(p, false) * exp(-7 * t)
+                        "bass" -> 0.22 * tone(p, true) * exp(-rateOfDecay * t)
+                        else -> 0.14 * tone(p, false) * exp(-rateOfDecay * t)
                     }
                     val fade = min(1.0, min(t * 400, (0.6 - t) * 30))
                     val j = (start + i) % out.size
