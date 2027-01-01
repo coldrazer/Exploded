@@ -174,6 +174,8 @@ class ExplodedStore(
 
     private fun show(model: LoadedModel, diagnosing: Boolean = false) {
         quizJob?.cancel()
+        val opensAssembled = model.id in setOf("computer", "golden_gate", "jet_engine", "song", "paper")
+        val spread = if (opensAssembled && !diagnosing) 0f else DEFAULT_EXPLODE
         val fault = FaultLab.forModel(model.id)?.takeIf { diagnosing && model.source == ModelSource.CURATED }
         tour.stop()
         _state.update {
@@ -198,8 +200,8 @@ class ExplodedStore(
                 quality = GeometryLint.check(model.spec),
                 loadingModelId = null,
                 modelError = null,
-                mode = ViewMode.Free(DEFAULT_EXPLODE),
-                explode = DEFAULT_EXPLODE,
+                mode = ViewMode.Free(spread),
+                explode = spread,
                 animate = true,
                 selectedPartId = null,
                 highlight = emptySet(),
