@@ -22,7 +22,7 @@ object FaultLab {
             "The rear turbine turns, but the fan and its compressor stand still. What broke?",
             "Trace the long link through the center. It carries torque from back to front.",
             "shaft",
-            setOf("fan", "spinner", "lp_compressor", "shaft"),
+            setOf("fan", "spinner", "lp_compressor", "booster", "shaft"),
             "The low-pressure shaft had snapped. Reconnecting it lets the rear turbine drive the fan again.",
         ),
         FaultCase(
