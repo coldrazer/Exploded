@@ -70,6 +70,7 @@ class ExplodedStore(
             generationConfigured = generator.configured,
             showOnboarding = !prefs.onboardingSeen,
             muted = prefs.muted,
+            environment = prefs.environment,
             reducedMotion = prefs.reducedMotion,
             texts = TextState(depth = prefs.depth, language = prefs.language),
             a11y = A11y(colorblind = prefs.colorblind, textScale = prefs.textScale, captions = prefs.captions),
@@ -830,6 +831,15 @@ class ExplodedStore(
         val v = !_state.value.muted
         prefs.muted = v
         _state.update { it.copy(muted = v) }
+    }
+
+    fun walkRoom(walk: RoomWalk?) {
+        _state.update { it.copy(roomWalk = walk) }
+    }
+
+    fun setEnvironment(mode: EnvironmentMode) {
+        prefs.environment = mode
+        _state.update { it.copy(environment = mode, roomWalk = null) }
     }
 
     fun toggleReducedMotion() {
