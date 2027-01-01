@@ -108,7 +108,7 @@ internal fun DetailMeshes.propulsion() {
             }
             note = "The blade roots transmit torque at the rim. The disk and blades turn together."
         }
-        "jet_engine_lp_compressor" -> {
+        "jet_engine_booster", "jet_engine_rear_rotor", "jet_engine_lp_compressor" -> {
             piece(0) {
                 disk()
                 spin = 1f
@@ -124,7 +124,7 @@ internal fun DetailMeshes.propulsion() {
             }
             pieces[0].offset = Vec3.ZERO
         }
-        "jet_engine_hp_compressor", "jet_engine_lp_turbine" -> {
+        "jet_engine_hp_compressor", "jet_engine_rear_turbine", "jet_engine_lp_turbine" -> {
             piece(0) { stator() }
             piece(1) {
                 disk()
@@ -144,7 +144,7 @@ internal fun DetailMeshes.propulsion() {
             // Stator sits ahead of the rotor row.
             pieces[0].layers.values.forEach { mesh -> mesh.vertices.replaceAll { it - axial * 30f } }
         }
-        "jet_engine_shaft", "Torque coupling" -> {
+        "jet_engine_hp_shaft", "jet_engine_gearbox", "jet_engine_bearing", "jet_engine_shaft", "Torque coupling" -> {
             piece(0) {
                 repeat(18) {
                     val a = it * TURN / 18
@@ -249,7 +249,15 @@ internal fun DetailMeshes.propulsion() {
             route = emptyList()
             note = "The hub drives the web and rim at the same angular speed."
         }
-        "Support struts", "Stator cascade" -> {
+        "jet_engine_fan_frame",
+        "jet_engine_exhaust_frame",
+        "jet_engine_outlet_guide",
+        "jet_engine_lp_stator",
+        "jet_engine_hp_stator",
+        "jet_engine_nozzle_guide",
+        "Support struts",
+        "Stator cascade",
+        -> {
             piece(0) {
                 iron.blades(if (kind == "Support struts") 8 else 26, 27, 81, 0, -1f)
                 steel.rim(27, 20, -13, 13)
@@ -258,7 +266,12 @@ internal fun DetailMeshes.propulsion() {
             piece(2) { bolts(16, 88, 15) }
             note = "The fixed vanes redirect air as it passes through the shroud."
         }
-        "jet_engine_spinner", "Streamlined shell", "jet_engine_exhaust_cone" -> {
+        "jet_engine_spinner",
+        "Streamlined shell",
+        "jet_engine_diffuser",
+        "jet_engine_nozzle",
+        "jet_engine_exhaust_cone",
+        -> {
             piece(0) {
                 repeat(24) { i ->
                     val r = 9 + i * 2.9
@@ -289,7 +302,19 @@ internal fun DetailMeshes.propulsion() {
                 v(0, 92, 80),
             )
         }
-        "jet_engine_combustor", "Fuel injector", "Flame stabilizer" -> {
+        "jet_engine_lines" -> {
+            piece(0) {
+                steel.rim(24, 16, -90, -30)
+                iron.rim(33, 16, -50, -30, 6)
+            }
+            piece(1) { gold.rim(28, 16, -30, -20) }
+            piece(2) {
+                steel.rim(24, 16, -20, 90)
+                iron.rim(33, 16, -20, 0, 6)
+            }
+            trace("A union clamps the seal between two tubes.", v(0, 0, -90), v(0, 0, 90))
+        }
+        "jet_engine_manifold", "jet_engine_combustor", "Fuel injector", "Flame stabilizer" -> {
             piece(0) {
                 steel.rim(27, 10, -93, -35)
                 gold.blades(12, 12, 25, -47)
@@ -373,7 +398,7 @@ internal fun DetailMeshes.propulsion() {
                 *Array(13) { v(if (it % 2 == 0) 66 else 52, 0, it * 8 - 44) },
             )
         }
-        "Acoustic liner", "jet_engine_nacelle" -> {
+        "Acoustic liner", "jet_engine_intake", "jet_engine_lower_cowl", "jet_engine_nacelle" -> {
             piece(0) {
                 iron.slab(0, 0, -14, 170, 134, 4)
                 repeat(14) { i ->
