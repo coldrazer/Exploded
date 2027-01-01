@@ -25,9 +25,9 @@ act "Next station"
 act Isolate
 act "Next station"
 act "Zoom in"
-capture jet_engine 10 rotor
+capture jet_engine 28 rotor
 act "Show all"
-capture jet_engine 10 engine
+capture jet_engine 28 engine
 act Explore
 act "02 Golden Gate Bridge Follow the load path ›"
 act Lab
@@ -56,7 +56,7 @@ act "Toggle hit"
 act "Play song"
 act "Decrease Level −"
 act "Increase Pan L / R +"
-capture song 4 song
+capture song 20 song
 act Solo
 act "Full mix"
 act Stop
@@ -64,7 +64,7 @@ act Explore
 act "05 Research paper Trace a claim to its data ›"
 act Lab
 act "Null distribution"
-capture paper 6 study
+capture paper 24 study
 act Hat
 act "Increase Bass shift +"
 act "Reset analysis"
