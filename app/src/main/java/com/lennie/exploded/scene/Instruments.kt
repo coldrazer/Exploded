@@ -30,7 +30,6 @@ internal class Instruments(private val bank: ResourceBank, private val scene: Sc
     private var path = listOf<String>()
     private var phase = 0f
     private var time = 0L
-    private var scale = 1f
     private var spread = 0f
     private var cb = false
     private val cyan get() = if (cb) "#76CFFF" else "#44E4D1"
@@ -123,7 +122,6 @@ internal class Instruments(private val bank: ResourceBank, private val scene: Sc
                 particles += create(scene.primary.root, false, true)
             }
             particles.forEachIndexed { i, e -> e.enabled = id == "jet_engine" || i < 16 }
-            scale = scene.halfExtent / scene.primary.shownScale
             return
         }
         val h = scene.halfExtent
@@ -211,6 +209,7 @@ internal class Instruments(private val bank: ResourceBank, private val scene: Sc
         if (running && time != 0L) phase = (phase + ((now - time) * 1e-9f).coerceIn(0f, .05f) * speed) % 1f
         time = if (running) now else 0L
         val rig = scene.primary
+        val scale = scene.halfExtent / rig.shownScale
         val points = path.map { rig.anchor(it) ?: return }
         particles.forEachIndexed { i, e ->
             val t = (phase + (i % 16) / 16f) % 1f
