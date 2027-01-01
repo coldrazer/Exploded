@@ -16,25 +16,38 @@ data class Field(val name: String, val weights: Map<String, Float>, val legend: 
         return palette[(weight * 4).toInt().coerceIn(0, 3)]
     }
     fun markers(poses: List<PartPose>, phase: Float): List<Vec3> {
-        val points = weights.keys.mapNotNull { id -> poses.find { it.partId == id }?.position }
-        if (points.size < 2)return emptyList()
+        val airflow = name == "Case airflow"
+        val points = weights.keys.mapNotNull { id ->
+            val part = poses.firstOrNull { it.partId == id } ?: return@mapNotNull null
+            if (!airflow) return@mapNotNull part.position
+            // Follow the parts as they separate, ending at the roof radiator.
+            val offset = when (id) {
+                "gpu" -> v(.04, .02, .05)
+                "cpu" -> v(0, 0, .105)
+                "tray" -> v(-.07, .24, .03)
+                else -> Vec3.ZERO
+            }
+            part.position + part.rotation.rotate(offset)
+        }
+        if (points.size < 2) return emptyList()
         if (name == "Magnetism") {
             return List(30) {
                 val a = (it / 15f + phase) * PI
                 points.first() + Vec3(.085f * cos(a).toFloat(), .045f * sin(a).toFloat(), .04f)
             }
         }
+        val lift = if (airflow) Vec3.ZERO else Vec3(0f, .018f, .058f)
         return List(24) { i ->
             val t = ((phase + i / 24f) % 1f) * points.lastIndex
             val k = t.toInt().coerceAtMost(points.lastIndex - 1)
-            Vec3.lerp(points[k], points[k + 1], t - k) + Vec3(0f, .018f, .058f)
+            Vec3.lerp(points[k], points[k + 1], t - k) + lift
         }
     }
 }
 object Fields {
     fun options(subject: String) = when (subject) {
         "jet_engine" -> listOf("Thermal", "Pressure", "Airflow")
-        "computer" -> listOf("Current", "Magnetism")
+        "computer" -> listOf("Current", "Case airflow", "Magnetism")
         "golden_gate" -> listOf("Load path")
         "song" -> listOf("Spectrum")
         "paper" -> listOf("Evidence")
@@ -59,6 +72,11 @@ object Fields {
                 "Relative pressure · compressor ratio ${e.pressure.toInt()} to 1",
             )
             "Airflow" -> path(flow, List(7) { e.flow / 120 }, "Core path · inlet ${e.flow.toInt()} kg/s")
+            "Case airflow" -> path(
+                listOf("fan", "gpu", "cpu", "tray"),
+                listOf(.08, .4, .7, 1),
+                "Front intake → graphics card → CPU cooler → roof exhaust · illustrative",
+            )
             "Current" -> path(
                 listOf("psu", "board", "cpu", "memory", "gpu"),
                 listOf(1, .8, .6, .3, .9),
