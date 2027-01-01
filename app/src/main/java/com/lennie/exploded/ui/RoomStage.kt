@@ -19,15 +19,18 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.lennie.exploded.R
+import com.lennie.exploded.audio.SongPlayer
 import com.lennie.exploded.domain.BayPier
 import com.lennie.exploded.domain.Desktop
 import com.lennie.exploded.domain.ElectronicsLab
 import com.lennie.exploded.domain.FutureLab
 import com.lennie.exploded.domain.FutureLab.Finish
 import com.lennie.exploded.domain.Hangar
+import com.lennie.exploded.domain.Library
 import com.lennie.exploded.domain.Panorama
 import com.lennie.exploded.domain.PartMesh
 import com.lennie.exploded.domain.Quat4
+import com.lennie.exploded.domain.RecordingStudio
 import com.lennie.exploded.domain.Vec3
 import com.lennie.exploded.scene.RenderDirector
 import com.lennie.exploded.scene.SceneController
@@ -48,6 +51,7 @@ import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.foundation.content.SpatialView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.cos
@@ -63,7 +67,7 @@ private fun <F : Enum<F>> Map<F, PartMesh>.texturedBatches(uv: F.(Vec3, Vec3) ->
     }
 
 @Composable
-internal fun RoomStage(state: UiState, backdrop: Backdrop) {
+internal fun RoomStage(state: UiState, backdrop: Backdrop, song: SongPlayer) {
     val resources = LocalContext.current.resources
     var stage by remember { mutableStateOf<SpatialViewContent?>(null) }
     SpatialView(modifier = Modifier.fillMaxSize()) { content, _ -> stage = content }
@@ -95,6 +99,13 @@ internal fun RoomStage(state: UiState, backdrop: Backdrop) {
                     softenWrap(pixels)
                     BayPier().batches.texturedBatches(BayPier.Surface::sample, BayPier.Surface::texture) +
                         Triple("sunset", bayHorizon(), pixels)
+                } else if (backdrop == Backdrop.LIBRARY) {
+                    Library().batches.texturedBatches(Library.Surface::sample, Library.Surface::texture)
+                } else if (backdrop == Backdrop.RECORDING) {
+                    RecordingStudio().batches.texturedBatches(
+                        RecordingStudio.Surface::sample,
+                        RecordingStudio.Surface::texture,
+                    )
                 } else if (backdrop == Backdrop.HANGAR) {
                     Hangar().batches.texturedBatches(Hangar.Surface::sample, Hangar.Surface::texture)
                 } else {
@@ -142,7 +153,11 @@ internal fun RoomStage(state: UiState, backdrop: Backdrop) {
     }
     val desktop = backdrop == Backdrop.ELECTRONICS && state.model?.id == "computer"
     val bridge = backdrop == Backdrop.BAY && state.model?.id == "golden_gate"
+    val studio = backdrop == Backdrop.RECORDING
+    val paper = backdrop == Backdrop.LIBRARY && state.model?.id == "paper"
     val magnification = when {
+        paper -> 2.44f - .34f * state.explode
+        studio -> 2.7f - .34f * state.explode
         desktop -> ElectronicsLab.PC_SCALE - 1.22f * state.explode
         bridge -> 2.48f - .52f * state.explode
         else -> null
@@ -150,6 +165,14 @@ internal fun RoomStage(state: UiState, backdrop: Backdrop) {
     val inputs = renderInputs(state, magnification).copy(handsEnabled = false)
     LaunchedEffect(scene, inputs) {
         if (!director.update(inputs)) return@LaunchedEffect
+        if (paper) {
+            scene.primary.restoreOrientation(.055f to 0f)
+            scene.primary.offset = Vec3(0f, .216f + .082f * state.explode, 0f)
+        }
+        if (studio) {
+            scene.primary.restoreOrientation(0f to 0f)
+            scene.primary.offset = Vec3(0f, .092f + .06f * state.explode, 0f)
+        }
         if (bridge) {
             scene.primary.restoreOrientation(.24f to 0f)
             scene.primary.offset = Vec3(0f, -.044f + .19f * state.explode, 0f)
@@ -163,6 +186,17 @@ internal fun RoomStage(state: UiState, backdrop: Backdrop) {
         do {
             val more = withFrameNanos { director.frame(it) }
         } while (more)
+    }
+    if (studio) {
+        val live = state.songRequested && !state.muted && !state.reducedMotion
+        LaunchedEffect(scene, live, song) {
+            // The window owns playback. Read the same transport here without starting a second audio stream.
+            do {
+                scene.primary.playhead(if (live) song.slot else -1, song.mix)
+                scene.primary.meters(if (live) song.peaks() else emptyList(), song.mix)
+                if (live) delay(32)
+            } while (live)
+        }
     }
     LaunchedEffect(scene, walk) {
         do {

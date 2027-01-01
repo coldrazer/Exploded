@@ -586,6 +586,8 @@ private fun SettingsTab(state: UiState, store: ExplodedStore) {
                 Backdrop.ELECTRONICS -> "Walk electronics lab"
                 Backdrop.HANGAR -> "Walk hangar"
                 Backdrop.BAY -> "Walk bay pier"
+                Backdrop.LIBRARY -> "Walk library"
+                Backdrop.RECORDING -> "Walk recording studio"
                 else -> "Walk lab"
             }
             Key(label, primary = true) {

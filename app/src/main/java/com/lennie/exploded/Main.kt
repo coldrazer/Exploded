@@ -17,10 +17,12 @@ import com.pico.spatial.ui.foundation.dsl.Stage
 fun mainApp(scope: SpatialAppScope) = with(scope) {
     DefaultWindowContainer {
         PicoTheme {
-            ExplodedApp(AppGraph.get().store)
+            ExplodedApp(AppGraph.get().store, AppGraph.get().songPlayer)
         }
     }
-    Stage(ENVIRONMENT_STAGE, null, null, null, null) { EnvironmentStage(AppGraph.get().store) }
+    Stage(ENVIRONMENT_STAGE, null, null, null, null) {
+        EnvironmentStage(AppGraph.get().store, AppGraph.get().songPlayer)
+    }
     Stage(TABLETOP_STAGE, null, null, null, null) {
         PicoTheme {
             TabletopStage(AppGraph.get().store)

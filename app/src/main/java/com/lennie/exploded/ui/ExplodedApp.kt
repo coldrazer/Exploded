@@ -148,14 +148,13 @@ fun renderInputs(state: UiState, lifeScale: Float?): RenderDirector.Inputs {
  * A single volume holds the model, subject browser, recessed drawing board and control dock.
  */
 @Composable
-fun ExplodedApp(store: ExplodedStore) {
+fun ExplodedApp(store: ExplodedStore, song: SongPlayer) {
     val state by store.state.collectAsState()
     val latest by rememberUpdatedState(state)
     val context = LocalContext.current
     val scene = remember { SceneController(workbench = true) }
     val director = remember(scene) { RenderDirector(scene) }
     val sounds = remember { Sounds() }
-    val song = remember { SongPlayer() }
     var songSlot by remember { mutableIntStateOf(-1) }
     val solo = state.detail?.key?.substringAfter("song_")?.substringBefore('_') ?: state.selectedPartId
     val playing = state.songRequested && !state.muted

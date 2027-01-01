@@ -48,8 +48,9 @@ import kotlinx.coroutines.delay
 fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit) {
     state.roomWalk?.let { walk ->
         val vertical = walk.room == Backdrop.ELECTRONICS
+        val recording = walk.room == Backdrop.RECORDING
         val buttons: @Composable () -> Unit = {
-            if (vertical || !walk.touring) {
+            if (vertical || recording || walk.room == Backdrop.LIBRARY || !walk.touring) {
                 fun current() = walk.sample(System.nanoTime())
                 Key("Turn L") { store.walkRoom(current().turn(-1)) }
                 Key("Left") { store.walkRoom(current().step(0f, -.32f)) }
@@ -65,6 +66,12 @@ fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit)
             Key(if (state.explode > .5f) "Assemble" else "Explode") {
                 store.setExplode(if (state.explode > .5f) 0f else 1f)
             }
+            if (recording) {
+                val label = if (state.muted) "Unmute" else if (state.songRequested) "Stop song" else "Play song"
+                Key(label) {
+                    if (state.muted) store.toggleMute() else store.view.toggleMotion()
+                }
+            }
             Key("Home") { store.walkRoom(RoomWalk(room = walk.room)) }
             Key("Exit walk") { store.walkRoom(null) }
         }
@@ -75,7 +82,12 @@ fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit)
                 verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) { buttons() }
         } else {
-            val width = if (walk.touring) Sizes.controlsWidth else 1450.dp
+            val width = when {
+                recording -> 1640.dp
+                walk.room == Backdrop.LIBRARY -> 1450.dp
+                walk.touring -> Sizes.controlsWidth
+                else -> 1450.dp
+            }
             Row(Modifier.panel(width), horizontalArrangement = Arrangement.spacedBy(Space.sm)) { buttons() }
         }
         return

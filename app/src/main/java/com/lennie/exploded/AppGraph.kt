@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import androidx.room.Room
+import com.lennie.exploded.audio.SongPlayer
 import com.lennie.exploded.audio.SpeechNarrator
 import com.lennie.exploded.data.CuratedSeeder
 import com.lennie.exploded.data.ProxyClient
@@ -34,6 +35,7 @@ class AppGraph private constructor(context: Context) {
         .build()
     val models = RoomModelStore(db)
     val proxy = ProxyClient(BuildConfig.PROXY_BASE_URL, settings)
+    val songPlayer = SongPlayer()
     val narrator = SpeechNarrator(app)
     val store = ExplodedStore(
         scope = scope,

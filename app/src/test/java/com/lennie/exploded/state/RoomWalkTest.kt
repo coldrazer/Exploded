@@ -105,4 +105,42 @@ class RoomWalkTest {
             assertFalse(route.copy(z = .75f * side).clear)
         }
     }
+
+    @Test
+    fun studioRouteAvoidsConsoleAndLounge() {
+        val room = EnvironmentMode.SUBJECT.backdrop("song")
+        assertEquals(Backdrop.RECORDING, room)
+        assertTrue(room.walkable)
+        val route = RoomWalk(room = room, started = 0L)
+        for (tick in 0..720) {
+            val pose = route.sample(RoomWalk.PERIOD * tick / 720)
+            assertTrue("Blocked at $pose", pose.clear)
+        }
+        assertEquals(route.sample(0L), route.sample(RoomWalk.PERIOD))
+        val start = RoomWalk(room = room)
+        assertEquals(start, start.step(-.32f, 0f))
+        val desk = start.copy(z = 1.22f)
+        assertEquals(desk, desk.step(.32f, 0f))
+        assertTrue(start.copy(x = 3.8f, z = 0f).clear)
+        assertFalse(start.copy(x = 4.6f, z = 0f).clear)
+        assertFalse(start.copy(x = -3.1f, z = -3.6f).clear)
+    }
+
+    @Test
+    fun libraryLapPassesBetweenReadingChairsAndLampTables() {
+        val room = EnvironmentMode.SUBJECT.backdrop("paper")
+        assertEquals(Backdrop.LIBRARY, room)
+        assertTrue(room.walkable)
+        val route = RoomWalk(room = room, started = 0L)
+        for (tick in 0..720) {
+            val eye = route.sample(RoomWalk.PERIOD * tick / 720)
+            assertTrue("Blocked at $eye", eye.clear)
+        }
+        assertEquals(route.sample(0L), route.sample(RoomWalk.PERIOD))
+        val aisle = RoomWalk(room = room, z = 1.89f)
+        assertEquals(aisle, aisle.step(.32f, 0f))
+        assertFalse(aisle.copy(x = 1.62f, z = -1.42f).clear)
+        assertFalse(aisle.copy(x = 4.45f, z = 0f).clear)
+        assertTrue(aisle.copy(x = -3.85f, z = 0f).clear)
+    }
 }

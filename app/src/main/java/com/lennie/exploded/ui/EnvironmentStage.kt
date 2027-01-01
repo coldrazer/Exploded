@@ -13,8 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.lennie.exploded.R
+import com.lennie.exploded.audio.SongPlayer
 import com.lennie.exploded.domain.Panorama
-import com.lennie.exploded.state.Backdrop
 import com.lennie.exploded.state.ExplodedStore
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.Entity
@@ -33,25 +33,16 @@ import kotlinx.coroutines.withContext
 
 const val ENVIRONMENT_STAGE = "environment"
 
-private val Backdrop.image: Int
-    get() = when (this) {
-        Backdrop.LAB, Backdrop.HANGAR, Backdrop.ELECTRONICS -> error("This room uses geometry")
-        Backdrop.INFINITY -> R.drawable.env_infinity
-        Backdrop.BAY -> error("The bay uses geometry")
-        Backdrop.RECORDING -> R.drawable.env_recording
-        Backdrop.LIBRARY -> R.drawable.env_library
-    }
-
 // One closed, inward-facing sphere in stage space. No collision or gesture components.
 @Composable
-fun EnvironmentStage(store: ExplodedStore) {
+fun EnvironmentStage(store: ExplodedStore, song: SongPlayer) {
     val state by store.state.collectAsState()
     val room = state.environment.backdrop(state.model?.id)
     if (room.walkable) {
-        RoomStage(state, room)
+        RoomStage(state, room, song)
         return
     }
-    val image = room.image
+    val image = R.drawable.env_infinity
     val resources = LocalContext.current.resources
     var stage by remember { mutableStateOf<SpatialViewContent?>(null) }
     SpatialView(modifier = Modifier.fillMaxSize()) { content, _ -> stage = content }

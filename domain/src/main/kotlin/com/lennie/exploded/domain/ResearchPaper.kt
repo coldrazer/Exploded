@@ -26,7 +26,8 @@ object ResearchPaper {
         ' ' to "0000000", '?' to "EH12404",
     )
 
-    private fun PartMesh.print(text: String, x: Int, y: Int, unit: Float) {
+    private fun PartMesh.print(text: String, x: Int, y: Int, unit: Float, reverse: Boolean = false) {
+        fun ink(u: Float, v: Float) = if (reverse) Vec3(-u, v, -35f) else Vec3(u, v, 8f)
         val left = x - (text.length * 6 - 1) * unit / 2
         text.forEachIndexed { i, letter ->
             font.getValue(letter).forEachIndexed { row, code ->
@@ -39,7 +40,7 @@ object ResearchPaper {
                         val a = left + (6 * i + start) * unit
                         val b = left + (6 * i + col) * unit
                         val h = y + (2.5f - row) * unit
-                        quad(v(a, h, 8), v(b, h, 8), v(b, h + unit, 8), v(a, h + unit, 8))
+                        quad(ink(a, h), ink(b, h), ink(b, h + unit), ink(a, h + unit))
                     }
                     col++
                 }
@@ -58,6 +59,16 @@ object ResearchPaper {
         for (side in listOf(-1, 1)) {
             val x = side * 212
             black.slab(x, 0, -27, 420, 496, 12)
+            // Gilt tooling on the reverse of each cloth cover, visible from across the reading table.
+            for (edge in listOf(-1, 1)) {
+                gold.slab(x + edge * 188, 0, -34, 2, 452, 2)
+                gold.slab(x, edge * 225, -34, 376, 2, 2)
+                copper.slab(x, edge * 213, -34, 346, 2, 2)
+            }
+            for (i in -8..8) {
+                val h = 18 + (i * i * 31 + 7 * i + 130) % 93
+                gold.slab(x + i * 12, 0, -34, 5, h, 2)
+            }
             copper.slab(x, 0, -20, 416, 491, 2)
             for (i in 0..4) {
                 (if (i % 2 == 0) white else steel).slab(x, 0, -18 + i * 2.5, 404 - i, 476 - i, 2.5)
@@ -66,6 +77,9 @@ object ResearchPaper {
                 gold.slab(side * 412, edge * 238, -18, 19, 20, 5)
             }
         }
+        gold.print("STUDY 01", -212, 96, 4f, reverse = true)
+        gold.print("THE SPACE", 212, 123, 4f, reverse = true)
+        gold.print("BETWEEN NOTES", 212, 87, 3f, reverse = true)
         hot.slab(330, -246, -15, 24, 43, 3)
         repeat(12) { index ->
             val y = (index - 5.5f) * 39

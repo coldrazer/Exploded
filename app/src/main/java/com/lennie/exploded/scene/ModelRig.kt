@@ -84,7 +84,9 @@ class ResourceBank {
                 if (opacity < 1f) setOpacity(opacity)
                 if (model == "paper" && !colorblind && look == Look.NORMAL) {
                     when (token) {
-                        ColorToken.CERAMIC -> setEmissiveColor(Color4(.29f, .28f, .25f, 1f))
+                        ColorToken.CERAMIC -> setEmissiveColor(Color4(.37f, .36f, .31f, 1f))
+                        ColorToken.RUBBER -> setEmissiveColor(Color4(.009f, .024f, .043f, 1f))
+                        ColorToken.BRASS -> setEmissiveColor(Color4(.43f, .21f, .045f, 1f))
                         ColorToken.COPPER -> setEmissiveColor(Color4(.002f, .08f, .07f, 1f))
                         ColorToken.ACCENT -> setEmissiveColor(Color4(.25f, .03f, .002f, 1f))
                         else -> Unit

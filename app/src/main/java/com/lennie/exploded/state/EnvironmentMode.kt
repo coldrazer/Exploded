@@ -30,5 +30,5 @@ enum class Backdrop {
     LAB,
     INFINITY, ;
 
-    val walkable get() = this == BAY || this == LAB || this == HANGAR || this == ELECTRONICS
+    val walkable get() = this != INFINITY
 }

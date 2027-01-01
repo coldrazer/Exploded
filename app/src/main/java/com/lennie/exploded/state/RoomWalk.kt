@@ -17,6 +17,14 @@ data class RoomWalk(
 ) {
     val touring get() = started != null
     val clear get() = when (room) {
+        Backdrop.LIBRARY ->
+            x * x + z * z in 3.1f..17.64f &&
+                !(abs(abs(x) - 1.135f) < .65f && abs(abs(z) - 1.135f) < .65f)
+        Backdrop.RECORDING ->
+            abs(x) < 4.08f && z in -3.94f..4.2f &&
+                (abs(x) > 2.14f || abs(z) > 1.08f) &&
+                !(abs(x) > 2.2f && z < -3.29f) &&
+                !(abs(x) < 3.2f && z > 2.88f)
         Backdrop.BAY ->
             abs(x) < 4.74f && abs(z) < 3.92f &&
                 (abs(x) > 1.69f || abs(z) > .93f) &&
@@ -46,17 +54,25 @@ data class RoomWalk(
 
     fun sample(now: Long): RoomWalk {
         val elapsed = now - (started ?: return this)
-        val phase = ((elapsed % PERIOD).toDouble() / PERIOD * 2 * PI).toFloat()
+        val angle = ((elapsed % PERIOD).toDouble() / PERIOD * 2 * PI).toFloat()
+        // Spend more of the studio lap facing the illuminated controls than the backs of the racks.
+        val phase = if (room == Backdrop.RECORDING) angle - .34f * sin(angle) else angle
         val width = when (room) {
             Backdrop.HANGAR -> 2.5f - .35f * sin(phase * 2f)
+            Backdrop.RECORDING -> 3.02f
+            Backdrop.LIBRARY -> 2.88f
             Backdrop.BAY -> 2.58f
             Backdrop.ELECTRONICS -> 2.44f
             else -> 1.77f
         }
         val px = width * sin(phase)
         val pz = 2.65f * cos(phase)
-        // Let the plane enter the view while passing the cart on the return leg.
-        val glance = if (room == Backdrop.HANGAR) .32f * (-sin(phase)).coerceAtLeast(0f) else 0f
+        val glance = when (room) {
+            Backdrop.HANGAR -> .32f * (-sin(phase)).coerceAtLeast(0f)
+            Backdrop.LIBRARY -> .74f * (.5f - .5f * cos(phase))
+            Backdrop.RECORDING -> -.69f * (.5f - .5f * cos(phase))
+            else -> 0f
+        }
         return RoomWalk(px, pz, -atan2(px, pz) + glance, room)
     }
 
