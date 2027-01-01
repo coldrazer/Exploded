@@ -1,5 +1,7 @@
 package com.lennie.exploded
 
+import com.lennie.exploded.ui.ENVIRONMENT_STAGE
+import com.lennie.exploded.ui.EnvironmentStage
 import com.lennie.exploded.ui.ExplodedApp
 import com.lennie.exploded.ui.TABLETOP_STAGE
 import com.lennie.exploded.ui.TabletopStage
@@ -18,6 +20,7 @@ fun mainApp(scope: SpatialAppScope) = with(scope) {
             ExplodedApp(AppGraph.get().store)
         }
     }
+    Stage(ENVIRONMENT_STAGE, null, null, null, null) { EnvironmentStage(AppGraph.get().store) }
     Stage(TABLETOP_STAGE, null, null, null, null) {
         PicoTheme {
             TabletopStage(AppGraph.get().store)
