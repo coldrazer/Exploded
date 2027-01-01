@@ -26,9 +26,11 @@ import com.lennie.exploded.domain.Part
 import com.lennie.exploded.domain.PoseEngine
 import com.lennie.exploded.domain.RealScale
 import com.lennie.exploded.domain.SceneSpec
+import com.lennie.exploded.state.Backdrop
 import com.lennie.exploded.state.ChallengeUi
 import com.lennie.exploded.state.ExplodedStore
 import com.lennie.exploded.state.Generation
+import com.lennie.exploded.state.RoomWalk
 import com.lennie.exploded.state.SidePanel
 import com.lennie.exploded.state.Tabletop
 import com.lennie.exploded.state.TourUi
@@ -44,6 +46,40 @@ import kotlinx.coroutines.delay
 /** Docked under the model. Shows whichever control set fits the moment: free, steps, tour, challenge. */
 @Composable
 fun ControlsStrip(state: UiState, store: ExplodedStore, onResetView: () -> Unit) {
+    state.roomWalk?.let { walk ->
+        val vertical = walk.room == Backdrop.ELECTRONICS
+        val buttons: @Composable () -> Unit = {
+            if (vertical || !walk.touring) {
+                fun current() = walk.sample(System.nanoTime())
+                Key("Turn L") { store.walkRoom(current().turn(-1)) }
+                Key("Left") { store.walkRoom(current().step(0f, -.32f)) }
+                Key("Forward") { store.walkRoom(current().step(.32f, 0f)) }
+                Key("Back") { store.walkRoom(current().step(-.32f, 0f)) }
+                Key("Right") { store.walkRoom(current().step(0f, .32f)) }
+                Key("Turn R") { store.walkRoom(current().turn(1)) }
+            }
+            Key(if (walk.touring) "Stop" else "Walk around", primary = true) {
+                val now = System.nanoTime()
+                store.walkRoom(if (walk.touring) walk.sample(now) else RoomWalk(room = walk.room, started = now))
+            }
+            Key(if (state.explode > .5f) "Assemble" else "Explode") {
+                store.setExplode(if (state.explode > .5f) 0f else 1f)
+            }
+            Key("Home") { store.walkRoom(RoomWalk(room = walk.room)) }
+            Key("Exit walk") { store.walkRoom(null) }
+        }
+        if (vertical) {
+            Column(
+                modifier = Modifier.panel(238.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
+            ) { buttons() }
+        } else {
+            val width = if (walk.touring) Sizes.controlsWidth else 1450.dp
+            Row(Modifier.panel(width), horizontalArrangement = Arrangement.spacedBy(Space.sm)) { buttons() }
+        }
+        return
+    }
     Column(modifier = Modifier.panel(Sizes.controlsWidth), verticalArrangement = Arrangement.spacedBy(Space.md)) {
         if (state.studio) {
             if (state.asset == null) {
