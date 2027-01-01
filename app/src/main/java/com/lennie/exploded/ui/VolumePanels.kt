@@ -312,6 +312,19 @@ fun PartCard(state: UiState, part: Part?, stepNumber: Int?, store: ExplodedStore
         Body(part.function)
         Type(if (spec?.id == "paper") "Why it matters" else "Without it", 23, Ocean, true)
         Body(part.failureEffect)
+        if (spec?.id == "paper" && state.canDrill) {
+            Key("Test in Lab") {
+                store.showPanel(SidePanel.EXPERIMENT)
+                if (part.id in setOf("shifts", "tail")) {
+                    store.adjust { bench ->
+                        val study = bench.study.copy(histogram = true)
+                        bench.copy(study = study, column = study.analyze(bench.score).coverage)
+                    }
+                } else {
+                    store.adjust { it.copy(study = it.study.copy(histogram = false)) }
+                }
+            }
+        }
 
         if (ask != null && state.generationConfigured) {
             TextField(
