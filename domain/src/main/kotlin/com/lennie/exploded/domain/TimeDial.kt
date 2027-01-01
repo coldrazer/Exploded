@@ -34,10 +34,10 @@ data class TimeDial(
             else -> 1f
         }
 
-        fun duration(scene: String) = if (scene == "song") {
-            240f / Afterglow.BPM
-        } else {
-            turns(scene) / MotionEngine.CYCLES_PER_SECOND
+        fun duration(scene: String) = when (scene) {
+            "song" -> 240f / Afterglow.BPM
+            "paper" -> 48f
+            else -> turns(scene) / MotionEngine.CYCLES_PER_SECOND
         }
     }
     fun play(rate: Float, now: Long, seconds: Float) = copy(
