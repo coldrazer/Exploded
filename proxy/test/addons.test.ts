@@ -332,6 +332,25 @@ describe("streaming build", () => {
     expect(spend.usd).toBeGreaterThan(0.01);
   });
 
+  it("stops and counts a stream when the app disconnects", async () => {
+    const h = harness();
+    const t = await register(h);
+    let stopped = false;
+    const reply = new TextEncoder().encode(streamReply("emit_scene_spec", spec()).raw);
+    h.deps.fetch = (async () =>
+      new Response(new ReadableStream({ start: (c) => c.enqueue(reply), cancel: () => void (stopped = true) }))) as typeof fetch;
+    let work: Promise<unknown> = Promise.resolve();
+    h.deps.waitUntil = (p) => void (work = p);
+    const res = await handle(postJson("/generate/stream", { prompt: "flashlight" }, t), h.env, h.deps);
+    const reader = res.body!.getReader();
+    await reader.read();
+    await reader.cancel();
+    await work;
+    expect(stopped).toBe(true);
+    const spend = JSON.parse((await h.kv.get("spend:2026-12-10"))!) as { usd: number };
+    expect(spend.usd).toBeGreaterThan(0);
+  });
+
   it("reports declines and upstream failures as error events", async () => {
     const h = harness();
     const t = await register(h);

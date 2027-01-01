@@ -223,7 +223,7 @@ class ProxyClient(
             Log.w(TAG, "stream failed, falling back: ${e.javaClass.simpleName}")
             null
         }
-        // A broken stream still finishes server-side and is cached, so the plain request is cheap.
+        // The server stops a stream whose connection broke, so this asks once more from the start.
         streamed ?: generate(prompt, idempotencyKey)
     }
 

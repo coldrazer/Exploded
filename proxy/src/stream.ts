@@ -123,7 +123,8 @@ async function readOrStall(reader: ReadableStreamDefaultReader<Uint8Array>, ms: 
 
 /**
  * Streams a generation from Claude, calling [onPart] for each part as it completes. Ends with a
- * validated spec (repairing once without streaming if needed) or a failure.
+ * validated spec (repairing once without streaming if needed) or a failure. When [onPart] throws,
+ * nobody is listening any more: the stream is stopped and its usage so far is returned.
  */
 export async function streamGenerate(
   config: Config,
@@ -189,7 +190,14 @@ export async function streamGenerate(
         received += delta?.partial_json?.length ?? 0;
         if (b && delta?.type === "input_json_delta" && typeof delta.partial_json === "string") {
           for (const part of b.extractor.push(delta.partial_json)) {
-            if (b.name === SPEC_TOOL.name && PartShape.safeParse(part).success) await onPart(part);
+            if (b.name !== SPEC_TOOL.name || !PartShape.safeParse(part).success) continue;
+            try {
+              await onPart(part);
+            } catch {
+              // The app closed the connection. Stop the answer, and count what it cost so far.
+              reader.cancel().catch(() => undefined);
+              return { kind: "upstream_error", status: 499, usage: soFar() };
+            }
           }
         }
       } else if (type === "message_delta") {
