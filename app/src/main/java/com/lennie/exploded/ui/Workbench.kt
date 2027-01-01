@@ -291,9 +291,23 @@ internal fun PartsTab(state: UiState, store: ExplodedStore) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Type(spec.title, 33, bold = true)
         Body(spec.summary)
-        spec.parts.forEachIndexed { i, p ->
+        val headings = if (spec.id == "paper") spec.steps.map { it.partIds.first() } else emptyList()
+        val ordered = if (headings.isEmpty()) spec.parts else spec.parts.sortedBy { it.id !in headings }
+        ordered.forEachIndexed { i, p ->
+            if (headings.isNotEmpty() && (i == 0 || i == headings.size)) {
+                Type(if (i == 0) "Sections" else "Figures", 24, Ocean, true)
+            }
+            if (spec.id == "song" && i % 4 == 0) {
+                Type(listOf("Patterns", "Sound sources", "Envelopes", "Mixers", "Outputs")[i / 4], 24, Ocean, true)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Key("${i + 1}    ${p.name}", Modifier.weight(1f)) { store.selectPart(p.id) }
+                val number = if (headings.isEmpty() || i < headings.size) {
+                    (i + 1).toString()
+                } else {
+                    val step = spec.steps.indexOfFirst { p.id in it.partIds }
+                    "${step + 1}.${spec.steps[step].partIds.indexOf(p.id)}"
+                }
+                Key("$number    ${p.name}", Modifier.weight(1f)) { store.selectPart(p.id) }
                 if (state.canDrill) {
                     Key(
                         "Inside",
