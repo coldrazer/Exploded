@@ -124,6 +124,49 @@ data class Engine(val throttle: Int = 75, val bypass: Int = 5, val efficiency: I
                     "${(flow * bypass * cold / (1 + bypass) / 1000).reading()} kN of static thrust."
             },
         ),
+        Station("intake", "Inlet lip", "${flow.reading()} kg/s", "The lip admits the full flow before the split."),
+        Station("outlet_guide", "Fan outlet", "${fan.reading()} K", "Fixed vanes remove swirl without shaft work."),
+        Station(
+            "lower_cowl",
+            "Lower duct",
+            "${cold.reading()} m/s",
+            "The duct delivers bypass air to the cold outlet.",
+        ),
+        Station("fan_frame", "Fan frame", "${fan.reading()} K", "Struts carry rotor loads across the fan stream."),
+        Station("lp_stator", "Booster stator", "${lowRatio.reading()}×", "Pressure ratio across the low compressor."),
+        Station("booster", "Booster", "${low.reading()} K", "This is the low compressor delivery temperature."),
+        Station("hp_stator", "HP stator", "${highRatio.reading()}×", "Pressure ratio across the high compressor."),
+        Station("rear_rotor", "Final rotor", "${high.reading()} K", "Compression heats the air entering the diffuser."),
+        Station("diffuser", "Diffuser", "${pressure.reading()}×", "Overall pressure ratio before combustion."),
+        Station(
+            "manifold",
+            "Fuel manifold",
+            "${burner.reading()} K",
+            "Fuel delivery controls burner exit temperature.",
+        ),
+        Station(
+            "nozzle_guide",
+            "Hot vanes",
+            "${burner.reading()} K",
+            "Gas enters these vanes straight from the burner.",
+        ),
+        Station(
+            "rear_turbine",
+            "Last stage",
+            "${lpt.reading()} K",
+            "The last stage discharges into the exhaust frame.",
+        ),
+        Station("exhaust_frame", "Exhaust frame", "${lpt.reading()} K", "Struts support the hub in the hot exhaust."),
+        Station(
+            "hp_shaft",
+            "HP shaft",
+            "${(high - low).reading()} K",
+            "HP shaft work per kg divided by specific heat.",
+        ),
+        Station("bearing", "Fan bearing", "LP spool", "The bearing supports the shaft that drives the fan."),
+        Station("gearbox", "Accessories", "HP spool", "The cycle neglects the power drawn by accessory pumps."),
+        Station("lines", "Service lines", "Fuel and oil", "This cycle does not model fuel or oil flow separately."),
+        Station("nozzle", "Nozzle exit", "${core.reading()} m/s", "Ideal expansion accelerates the core exhaust."),
     )
 }
 
