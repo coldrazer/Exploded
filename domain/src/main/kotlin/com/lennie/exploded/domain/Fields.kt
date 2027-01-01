@@ -90,9 +90,12 @@ object Fields {
             )
             "Spectrum" -> Field(
                 name,
-                Afterglow.pattern.keys.mapIndexed { i, id ->
-                    id to (peaks.getValue(id) / 2000f * b.score.levels[i] / 100f).coerceIn(0f, 1f)
-                }.toMap(),
+                buildMap {
+                    Afterglow.pattern.keys.forEachIndexed { i, id ->
+                        val weight = (peaks.getValue(id) / 2000f * b.score.levels[i] / 100f).coerceIn(0f, 1f)
+                        listOf("", "_source", "_env", "_mix", "_out").forEach { put(id + it, weight) }
+                    }
+                },
                 "Peak Hz · " + peaks.values.joinToString(" / "),
             )
             else -> path(
