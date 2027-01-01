@@ -1,5 +1,6 @@
 package com.lennie.exploded.state
 
+import com.lennie.exploded.data.AiResult
 import com.lennie.exploded.data.GenerateResult
 import com.lennie.exploded.data.db.ModelSource
 import com.lennie.exploded.domain.SceneSpec
@@ -74,6 +75,40 @@ class ExplodedStoreTest {
         h.store.submitPrompt()
         assertNotNull(h.store.state.value.promptError)
         assertTrue(h.gen.calls.isEmpty())
+    }
+
+    @Test
+    fun `a storage failure ends every progress state and a retry works`() = runTest {
+        val h = harness(extra = listOf("golden_gate"))
+        h.gen.next = GenerateResult.Ok(spec("dc_motor"), cached = false, repaired = false)
+        h.ai.remix = GenerateResult.Ok(spec("dc_motor"), cached = false, repaired = false)
+        h.ai.openShare = AiResult.Ok(spec("dc_motor"))
+        h.models.broken = true
+
+        h.store.openModel("golden_gate")
+        runCurrent()
+        assertNull(h.store.state.value.loadingModelId)
+        assertNotNull(h.store.state.value.modelError)
+
+        h.store.remix.setInstruction("make it electric")
+        h.store.remix.submit()
+        h.store.share.setInput("7KQM4P")
+        h.store.share.open()
+        runCurrent()
+        assertFalse(h.store.state.value.remix.running)
+        assertNotNull(h.store.state.value.remix.error)
+        assertFalse(h.store.state.value.share.opening)
+        assertNotNull(h.store.state.value.share.error)
+
+        h.store.setPrompt("How does an electric motor turn?")
+        h.store.submitPrompt()
+        runCurrent()
+        assertTrue((h.store.state.value.generation as Generation.Failed).retryable)
+        h.models.broken = false
+        h.store.retryGeneration()
+        runCurrent()
+        assertEquals(Generation.Idle, h.store.state.value.generation)
+        assertEquals("dc_motor", h.store.state.value.model?.spec?.id)
     }
 
     @Test

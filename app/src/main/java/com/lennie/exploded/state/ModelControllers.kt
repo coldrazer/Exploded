@@ -41,7 +41,12 @@ class RemixController internal constructor(
             is PromptRules.Check.Ok -> Unit
         }
         host.update { it.copy(remix = it.remix.copy(running = true, error = null)) }
-        remixJob = host.scope.launch {
+        val onFailure = {
+            host.update {
+                it.copy(remix = it.remix.copy(running = false, error = "Couldn't save the remix. Try again."))
+            }
+        }
+        remixJob = host.scope.launchOrRecover(onFailure) {
             val message: String? = when (val r = ai.remix(model.spec, instruction)) {
                 is GenerateResult.Ok -> {
                     val saved = models.saveRemix(r.spec, model, instruction)
@@ -116,14 +121,19 @@ class ShareController internal constructor(
             return
         }
         host.update { it.copy(share = it.share.copy(opening = true, error = null)) }
-        openJob = host.scope.launch {
+        val onFailure = {
+            host.update {
+                it.copy(share = it.share.copy(opening = false, error = "Couldn't save that model. Try again."))
+            }
+        }
+        openJob = host.scope.launchOrRecover(onFailure) {
             // Opened before? It's in the Library, no network needed.
             val local = models.findShared(code)
             if (local != null) {
                 models.touch(local.id)
                 host.update { it.copy(share = it.share.copy(opening = false, input = "")) }
                 host.open(local)
-                return@launch
+                return@launchOrRecover
             }
             when (val r = ai.openShare(code)) {
                 is AiResult.Ok -> {

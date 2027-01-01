@@ -54,6 +54,10 @@ class FakeModels : ModelStore {
     val deleted = mutableListOf<String>()
     val quizScores = mutableListOf<Pair<String, Int>>()
 
+    /** Set to make every load and save throw, like SQLite on a full disk. */
+    var broken = false
+    private fun checkStorage() = check(!broken) { "disk full" }
+
     fun add(
         id: String,
         source: ModelSource,
@@ -64,6 +68,7 @@ class FakeModels : ModelStore {
         parentId: String? = null,
         version: Int = 1,
     ): LoadedModel {
+        checkStorage()
         val model = LoadedModel(id, source, spec, parentId, version)
         stored[id] = model
         keys[key] = id
@@ -77,6 +82,7 @@ class FakeModels : ModelStore {
 
     override suspend fun load(id: String): LoadResult {
         delay(loadDelay[id] ?: 0)
+        checkStorage()
         return stored[id]?.let { LoadResult.Ok(it) } ?: LoadResult.Missing
     }
     override suspend fun findByPrompt(prompt: String): LoadedModel? =

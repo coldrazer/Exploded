@@ -148,7 +148,10 @@ class ExplodedStore(
         share.cancelOpen()
         _state.update { it.copy(generation = Generation.Idle, streamPreview = null) }
         _state.update { it.copy(loadingModelId = id, modelError = null) }
-        modelJob = scope.launch {
+        val onFailure = {
+            _state.update { it.copy(loadingModelId = null, modelError = "Couldn't open that model. Try again.") }
+        }
+        modelJob = scope.launchOrRecover(onFailure) {
             when (val r = models.load(id)) {
                 is LoadResult.Ok -> {
                     models.touch(id)
@@ -592,13 +595,18 @@ class ExplodedStore(
                 streamPreview = null,
             )
         }
-        generationJob = scope.launch {
+        val onFailure = {
+            val message = "Couldn't save that model. Check your storage and try again."
+            val failed = Generation.Failed(prompt, key, message, true)
+            _state.update { it.copy(generation = failed, streamPreview = null) }
+        }
+        generationJob = scope.launchOrRecover(onFailure) {
             // Asked before? Open the saved copy, no network needed.
             models.findByPrompt(prompt)?.let { saved ->
                 models.touch(saved.id)
                 _state.update { it.copy(generation = Generation.Idle, prompt = "") }
                 show(saved)
-                return@launch
+                return@launchOrRecover
             }
             // Parts arrive on a network thread; the update is atomic and only applies to this run.
             val result = generator.generateStreaming(prompt, key) { part ->
