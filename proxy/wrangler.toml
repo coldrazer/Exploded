@@ -14,11 +14,13 @@ id = "set-by-scripts-deploy_proxy-sh"
 
 [vars]
 MODEL = "claude-sonnet-5-5"
+# How hard the model thinks: low, medium or high. Leave empty for a model without effort levels.
+EFFORT = "low"
 # Approximate daily threshold (KV is eventually consistent) in USD. Above it, /generate returns 503 generation_paused; cache hits still work.
 DAILY_USD_CAP = "5"
 # Set these to the published per-million-token prices of MODEL; used only for the spend estimate.
-INPUT_USD_PER_MTOK = "3"
-OUTPUT_USD_PER_MTOK = "15"
+INPUT_USD_PER_MTOK = "2"
+OUTPUT_USD_PER_MTOK = "10"
 GENERATIONS_PER_TOKEN_PER_DAY = "20"
 GENERATIONS_PER_IP_PER_DAY = "60"
 REQUESTS_PER_IP_PER_DAY = "300"

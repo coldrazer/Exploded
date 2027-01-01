@@ -80,8 +80,6 @@ export const SPEC_TOOL = {
   input_schema: toolSchema(),
 };
 
-export const TOOLS = [SPEC_TOOL, DECLINE_TOOL];
-
 interface ContentBlock {
   type: string;
   id?: string;
@@ -99,7 +97,16 @@ interface MessagesResponse {
 export const RETRYABLE = new Set([408, 429, 500, 502, 503, 504, 529]);
 export const BACKOFF_MS = [500, 1500];
 const REQUEST_TIMEOUT_MS = 45_000;
-const MAX_TOKENS = 12_000;
+/** Room for the model's thinking as well as the spec: both count toward the cap. */
+export const MAX_TOKENS = 16_000;
+
+/** Current models reject a forced tool_choice, so the prompt asks for the call and the code checks for it. */
+export const TOOL_CHOICE = { type: "auto", disable_parallel_tool_use: true };
+
+/** Thinking can't be turned off on current models; effort is what keeps it short. */
+export function effortParam(config: Config): Record<string, unknown> {
+  return config.effort ? { output_config: { effort: config.effort } } : {};
+}
 
 /** Opens a Messages API request with up to two retries on transient statuses. */
 export async function openMessages(config: Config, deps: Deps, body: Record<string, unknown>): Promise<{ ok: true; res: Response } | { ok: false; status: number }> {
@@ -157,22 +164,25 @@ export interface ToolCall<T> {
   maxTokens?: number;
 }
 
-/** One forced tool call with validation and at most one repair round. */
+/** One tool call with validation and at most one repair round. */
 export async function runTool<T>(config: Config, deps: Deps, call: ToolCall<T>): Promise<ToolOutcome<T>> {
   const messages: Array<Record<string, unknown>> = [{ role: "user", content: call.user }];
   const tools = call.allowDecline ? [call.tool, DECLINE_TOOL] : [call.tool];
+  const system = `${call.system}\n\nAlways answer by calling a tool, never with plain text. Use ${call.tool.name}${call.allowDecline ? `, or ${DECLINE_TOOL.name} when the request is out of scope` : ""}.`;
   let usage: Usage = NO_USAGE;
   for (let round = 0; round < 2; round++) {
     const res = await callMessages(config, deps, {
       model: config.model,
       max_tokens: call.maxTokens ?? MAX_TOKENS,
-      system: call.system,
+      ...effortParam(config),
+      system,
       tools,
-      tool_choice: round === 0 && call.allowDecline ? { type: "any" } : { type: "tool", name: call.tool.name },
+      tool_choice: TOOL_CHOICE,
       messages,
     });
     if (!res.ok) return { kind: "upstream_error", status: res.status, usage };
     usage = addUsage(usage, res.data.usage);
+    if (res.data.stop_reason === "refusal") return { kind: "declined", reason: "Request declined.", usage };
     const blocks = res.data.content ?? [];
     const decline = blocks.find((b) => b.type === "tool_use" && b.name === DECLINE_TOOL.name);
     if (decline) {
@@ -183,8 +193,11 @@ export async function runTool<T>(config: Config, deps: Deps, call: ToolCall<T>):
     if (!used || res.data.stop_reason === "max_tokens") {
       const reason = res.data.stop_reason === "max_tokens" ? "model output was cut off" : "model did not call the tool";
       if (round === 1) return { kind: "failed", reason, issues: [], usage };
-      messages.push({ role: "assistant", content: blocks.length > 0 ? blocks : [{ type: "text", text: "(no output)" }] });
-      messages.push({ role: "user", content: `${reason}. Call ${call.tool.name} with a complete, shorter answer.` });
+      // Start over instead of replaying: a cut-off tool call has no result to answer it with.
+      messages.splice(0, messages.length, {
+        role: "user",
+        content: `${call.user}\n\nIn your last attempt the ${reason}. Call ${call.tool.name} with a complete, shorter answer.`,
+      });
       continue;
     }
     const checked = call.check(used.input);

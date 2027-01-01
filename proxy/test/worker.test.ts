@@ -126,7 +126,9 @@ describe("generate", () => {
     const call = h.calls[0]!;
     expect(call.url).toBe("https://api.anthropic.com/v1/messages");
     expect(call.body.model).toBe("claude-test");
-    expect(call.body.tool_choice).toEqual({ type: "any" });
+    // Claude Sonnet 5.5 and later answer a forced tool_choice ("any" or "tool") with a 400.
+    expect(call.body.tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true });
+    expect(call.body.output_config).toEqual({ effort: "low" });
     expect((call.body.tools as Array<{ name: string }>).map((x) => x.name)).toEqual(["emit_scene_spec", "decline_request"]);
   });
 
@@ -157,7 +159,7 @@ describe("generate", () => {
     const repairMessages = h.calls[1]!.body.messages as Array<{ role: string; content: unknown }>;
     const last = repairMessages.at(-1)!;
     expect(JSON.stringify(last.content)).toContain("parts[1].explodeDistance");
-    expect(h.calls[1]!.body.tool_choice).toEqual({ type: "tool", name: "emit_scene_spec" });
+    expect(h.calls[1]!.body.tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true });
   });
 
   it("fails with 422 when the repair is still invalid, and does not cache it", async () => {
@@ -221,6 +223,24 @@ describe("generate", () => {
     const r = await generate(h, t, "flashlight");
     expect(r.status).toBe(200);
     expect(h.calls).toHaveLength(2);
+    // A tool call replayed without a result is rejected, so the second attempt starts over.
+    const retry = h.calls[1]!.body.messages as Array<{ role: string; content: unknown }>;
+    expect(retry).toHaveLength(1);
+    expect(String(retry[0]!.content)).toContain("cut off");
+  });
+
+  it("asks again when the model answers in text, and treats a refusal as declined", async () => {
+    const h = harness();
+    const t = await register(h);
+    const text = toolReply("emit_scene_spec", {});
+    text.body.stop_reason = "end_turn";
+    h.replies.push({ status: 200, body: { ...text.body, content: [{ type: "text", text: "Here is a flashlight." }] } });
+    h.replies.push(toolReply("emit_scene_spec", validSpec()));
+    expect((await generate(h, t, "flashlight")).status).toBe(200);
+    h.replies.push({ status: 200, body: { ...text.body, stop_reason: "refusal", content: [] } });
+    const refused = await generate(h, t, "toaster");
+    expect(refused.status).toBe(400);
+    expect((refused.body.error as { code: string }).code).toBe("content_refused");
   });
 
   it("returns the same response for a repeated idempotency key without a second call", async () => {

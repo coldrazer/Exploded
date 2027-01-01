@@ -24,7 +24,7 @@ Put the ids of the context's parts you mention in mentionedPartIds.`,
     },
     allowDecline: false,
     check: (input) => checkAnswer(input, context),
-    maxTokens: 800,
+    maxTokens: 4000,
   };
 }
 
@@ -55,7 +55,7 @@ Usually 2 to 8 links. Use only part ids from the context. The summary says, in o
     },
     allowDecline: false,
     check: (input: unknown) => checkChain(input, context, partId),
-    maxTokens: 1500,
+    maxTokens: 4000,
   } satisfies ToolCall<unknown>;
 }
 
@@ -113,7 +113,7 @@ Limits: title 60, summary 400, name 40, function and failureEffect 280, caption 
     },
     allowDecline: false,
     check: (input: unknown) => checkTexts(input, context),
-    maxTokens: 8000,
+    maxTokens: 40000,
   } satisfies ToolCall<unknown>;
 }
 
@@ -138,6 +138,6 @@ Be concrete about the parts each uses and why. summary: 2 or 3 sentences. Up to 
     },
     allowDecline: false,
     check: (input: unknown) => checkComparison(input),
-    maxTokens: 1500,
+    maxTokens: 4000,
   } satisfies ToolCall<unknown>;
 }

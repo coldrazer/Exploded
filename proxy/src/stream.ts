@@ -1,4 +1,4 @@
-import { addUsage, checkSpec, DECLINE_TOOL, NO_USAGE, openMessages, runTool, SPEC_TOOL, SYSTEM_PROMPT, TOOLS, type Deps, type Usage } from "./claude";
+import { addUsage, checkSpec, DECLINE_TOOL, effortParam, MAX_TOKENS, NO_USAGE, openMessages, runTool, SPEC_TOOL, SYSTEM_PROMPT, TOOL_CHOICE, type Deps, type Usage } from "./claude";
 import type { Config } from "./env";
 import type { QualityReport } from "./geometry";
 import { PartShape, type SceneSpec } from "./schema";
@@ -120,10 +120,12 @@ export async function streamGenerate(
 ): Promise<StreamResult> {
   const opened = await openMessages(config, deps, {
     model: config.model,
-    max_tokens: 12_000,
-    system: SYSTEM_PROMPT,
-    tools: TOOLS,
-    tool_choice: { type: "any" },
+    max_tokens: MAX_TOKENS,
+    ...effortParam(config),
+    system: `${SYSTEM_PROMPT}\n\nAlways answer by calling a tool, never with plain text.`,
+    // Without eager streaming the whole parts array arrives at once. The full spec is validated below.
+    tools: [{ ...SPEC_TOOL, eager_input_streaming: true }, DECLINE_TOOL],
+    tool_choice: TOOL_CHOICE,
     stream: true,
     messages: [{ role: "user", content: prompt }],
   });
@@ -174,12 +176,11 @@ export async function streamGenerate(
     }
   }
 
-  if (declined) return { kind: "declined", usage };
+  if (declined || stopReason === "refusal") return { kind: "declined", usage };
   const specBlock = [...blocks.values()].find((b) => b.name === SPEC_TOOL.name);
-  if (!specBlock) return { kind: "failed", usage };
   let input: unknown = null;
   try {
-    input = JSON.parse(specBlock.extractor.text);
+    input = JSON.parse(specBlock?.extractor.text ?? "");
   } catch {
     input = null;
   }
@@ -187,7 +188,7 @@ export async function streamGenerate(
   if (checked?.ok) return { kind: "spec", spec: checked.value.spec, quality: checked.value.quality, repaired: false, usage };
 
   // One repair round, not streamed: send the issues back with the partial output.
-  const issues = checked && !checked.ok ? checked.issues : [{ path: "", message: stopReason === "max_tokens" ? "output was cut off; use at most 20 parts" : "not valid JSON" }];
+  const issues = checked && !checked.ok ? checked.issues : [{ path: "", message: stopReason === "max_tokens" ? "output was cut off; use at most 20 parts" : specBlock ? "not valid JSON" : "the tool was not called" }];
   const repaired = await runTool(config, deps, {
     system: SYSTEM_PROMPT,
     user: `${prompt}\n\nYour previous answer broke these rules:\n${issues

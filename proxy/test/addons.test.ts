@@ -112,7 +112,8 @@ describe("ask the part", () => {
     const b = await call(h, "/ask", body, t);
     expect(b.body.cached).toBe(true);
     expect(h.calls).toHaveLength(1);
-    expect(h.calls[0]!.body.tool_choice).toEqual({ type: "tool", name: "answer_question" });
+    expect(h.calls[0]!.body.tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true });
+    expect(h.calls[0]!.body.system).toContain("answer_question");
   });
 
   it("rejects unknown parts, bad shapes and blocked topics before paying", async () => {
@@ -305,6 +306,16 @@ describe("streaming build", () => {
     expect(done.event).toBe("done");
     expect(done.data.repaired).toBe(true);
     expect(h.calls[1]!.body.stream).toBeUndefined();
+  });
+
+  it("streams parts eagerly and repairs a streamed answer that never called the tool", async () => {
+    const h = harness();
+    const t = await register(h);
+    h.replies.push({ status: 200, raw: 'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":5}}\n\n' });
+    h.replies.push(toolReply("emit_scene_spec", spec()));
+    const events = await readSse(await handle(postJson("/generate/stream", { prompt: "flashlight" }, t), h.env, h.deps));
+    expect(events.at(-1)!.event).toBe("done");
+    expect((h.calls[0]!.body.tools as Array<Record<string, unknown>>)[0]!.eager_input_streaming).toBe(true);
   });
 
   it("reports declines and upstream failures as error events", async () => {

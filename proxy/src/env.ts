@@ -4,6 +4,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   TOKEN_SIGNING_KEY?: string;
   MODEL?: string;
+  /** output_config.effort for every call. Set it empty for a model without effort levels. */
+  EFFORT?: string;
   DAILY_USD_CAP?: string;
   INPUT_USD_PER_MTOK?: string;
   OUTPUT_USD_PER_MTOK?: string;
@@ -23,6 +25,7 @@ export interface Config {
   apiKey: string;
   signingKey: string;
   model: string;
+  effort: string | null;
   dailyUsdCap: number;
   inputUsdPerMTok: number;
   outputUsdPerMTok: number;
@@ -56,9 +59,10 @@ export function loadConfig(env: Env): Config {
     apiKey: env.ANTHROPIC_API_KEY,
     signingKey: env.TOKEN_SIGNING_KEY,
     model: env.MODEL && env.MODEL.length > 0 ? env.MODEL : "claude-sonnet-5-5",
+    effort: env.EFFORT === undefined ? "low" : env.EFFORT.trim() || null,
     dailyUsdCap: num(env.DAILY_USD_CAP, "DAILY_USD_CAP", 5),
-    inputUsdPerMTok: num(env.INPUT_USD_PER_MTOK, "INPUT_USD_PER_MTOK", 3),
-    outputUsdPerMTok: num(env.OUTPUT_USD_PER_MTOK, "OUTPUT_USD_PER_MTOK", 15),
+    inputUsdPerMTok: num(env.INPUT_USD_PER_MTOK, "INPUT_USD_PER_MTOK", 2),
+    outputUsdPerMTok: num(env.OUTPUT_USD_PER_MTOK, "OUTPUT_USD_PER_MTOK", 10),
     generationsPerTokenPerDay: num(env.GENERATIONS_PER_TOKEN_PER_DAY, "GENERATIONS_PER_TOKEN_PER_DAY", 20),
     generationsPerIpPerDay: num(env.GENERATIONS_PER_IP_PER_DAY, "GENERATIONS_PER_IP_PER_DAY", 60),
     requestsPerIpPerDay: num(env.REQUESTS_PER_IP_PER_DAY, "REQUESTS_PER_IP_PER_DAY", 300),
