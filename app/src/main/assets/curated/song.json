@@ -3,7 +3,7 @@
  "id": "song",
  "title": "Afterglow",
  "prompt": "How is a song layered?",
- "summary": "An original four-bar loop at 96 BPM. Each row is one instrument. Read the 16 steps from left to right. Play the mix and select a row to hear it alone.",
+ "summary": "Four tracks at 96 BPM. Follow each row from the timing pads through the sound source, envelope and mixer to the speaker. Select any module to hear its track alone.",
  "parts": [
   {
    "id": "kick",
@@ -11,14 +11,262 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.66,
-     0.06,
-     0.08
+     0.228,
+     0.114,
+     0.078
     ]
    },
    "position": [
-    0.0,
-    0.1005,
+    -0.289,
+    0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    -0.74976,
+    0.64752,
+    0.13632
+   ],
+   "explodeDistance": 0.08803,
+   "function": "Four kicks mark the quarter notes. Each pad spans 156.25 ms. Four groups of four pads make one bar.",
+   "failureEffect": "Removing the pattern stops new notes on this track."
+  },
+  {
+   "id": "hat",
+   "name": "Hi-hat",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.228,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.289,
+    0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    -0.94663,
+    0.27252,
+    0.17211
+   ],
+   "explodeDistance": 0.06972,
+   "function": "The hat lands halfway between kicks. Each pad spans 156.25 ms. Four groups of four pads make one bar.",
+   "failureEffect": "Removing the pattern stops new notes on this track."
+  },
+  {
+   "id": "bass",
+   "name": "Bass line",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.228,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.289,
+    -0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    -0.94663,
+    -0.27252,
+    0.17211
+   ],
+   "explodeDistance": 0.06972,
+   "function": "Six notes per bar connect the roots, fifths and octaves. Each pad spans 156.25 ms. Four groups of four pads make one bar.",
+   "failureEffect": "Removing the pattern stops new notes on this track."
+  },
+  {
+   "id": "lead",
+   "name": "Lead melody",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.228,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.289,
+    -0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    -0.74976,
+    -0.64752,
+    0.13632
+   ],
+   "explodeDistance": 0.08803,
+   "function": "Five plucks per bar carry the changing melody. Each pad spans 156.25 ms. Four groups of four pads make one bar.",
+   "failureEffect": "Removing the pattern stops new notes on this track."
+  },
+  {
+   "id": "kick_source",
+   "name": "Kick sweep",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.162,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.089,
+    0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    -0.42245,
+    0.72969,
+    0.53767
+   ],
+   "explodeDistance": 0.07812,
+   "function": "The pitch falls rapidly from 176.8 Hz toward 52 Hz, giving each hit a sharp edge and a deep body.",
+   "failureEffect": "Triggers still arrive, but there is no signal to shape."
+  },
+  {
+   "id": "hat_source",
+   "name": "Filtered noise",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.162,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.089,
+    0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    -0.58209,
+    0.33514,
+    0.74084
+   ],
+   "explodeDistance": 0.05669,
+   "function": "Subtracting the previous noise sample emphasizes fast changes and gives the hat its bright hiss.",
+   "failureEffect": "Triggers still arrive, but there is no signal to shape."
+  },
+  {
+   "id": "bass_source",
+   "name": "Bass oscillator",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.162,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.089,
+    -0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    -0.58209,
+    -0.33514,
+    0.74084
+   ],
+   "explodeDistance": 0.05669,
+   "function": "A sine wave and a quieter second harmonic reinforce the bass pitch.",
+   "failureEffect": "Triggers still arrive, but there is no signal to shape."
+  },
+  {
+   "id": "lead_source",
+   "name": "Lead oscillator",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.162,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    -0.089,
+    -0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    -0.42245,
+    -0.72969,
+    0.53767
+   ],
+   "explodeDistance": 0.07812,
+   "function": "Three partials form a bright tone. A slightly detuned second partial adds motion.",
+   "failureEffect": "Triggers still arrive, but there is no signal to shape."
+  },
+  {
+   "id": "kick_env",
+   "name": "Kick drum envelope",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.144,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.069,
+    0.1785,
     0.0
    ],
    "rotationDeg": [
@@ -29,89 +277,27 @@
    "colorToken": "accent",
    "explodeAxis": [
     0.0,
-    1.0,
-    0.0
+    0.92735,
+    0.37419
    ],
-   "explodeDistance": 0.186,
-   "function": "Four deep hits anchor the quarter notes. Each hit starts high and quickly drops in pitch.",
-   "failureEffect": "Without the kick the downbeats lose their weight."
+   "explodeDistance": 0.06147,
+   "function": "The gain rises over 2.5 ms, then drops to about 37% after 76.9 ms.",
+   "failureEffect": "A hard start can click and an unshaped tail can mask the next note."
   },
   {
-   "id": "hat",
-   "name": "Hi-hat",
+   "id": "hat_env",
+   "name": "Hi-hat envelope",
    "primitive": "box",
    "params": {
     "size": [
-     0.66,
-     0.06,
-     0.08
+     0.144,
+     0.114,
+     0.078
     ]
    },
    "position": [
-    0.0,
-    0.0335,
-    0.0
-   ],
-   "rotationDeg": [
-    0,
-    0,
-    0
-   ],
-   "colorToken": "ceramic",
-   "explodeAxis": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "explodeDistance": 0.062,
-   "function": "Short bursts of filtered noise fall halfway between the kicks, on the offbeats.",
-   "failureEffect": "The groove loses its bright offbeat pulse."
-  },
-  {
-   "id": "bass",
-   "name": "Bass line",
-   "primitive": "box",
-   "params": {
-    "size": [
-     0.66,
-     0.06,
-     0.08
-    ]
-   },
-   "position": [
-    0.0,
-    -0.0335,
-    0.0
-   ],
-   "rotationDeg": [
-    0,
-    0,
-    0
-   ],
-   "colorToken": "brass",
-   "explodeAxis": [
-    0.0,
-    -1.0,
-    0.0
-   ],
-   "explodeDistance": 0.062,
-   "function": "Six low notes per bar follow the roots and fifths. Some land between the drum hits.",
-   "failureEffect": "The harmony loses its low foundation."
-  },
-  {
-   "id": "lead",
-   "name": "Lead melody",
-   "primitive": "box",
-   "params": {
-    "size": [
-     0.66,
-     0.06,
-     0.08
-    ]
-   },
-   "position": [
-    0.0,
-    -0.1005,
+    0.069,
+    0.0595,
     0.0
    ],
    "rotationDeg": [
@@ -122,38 +308,369 @@
    "colorToken": "glass",
    "explodeAxis": [
     0.0,
-    -1.0,
+    0.63688,
+    0.77096
+   ],
+   "explodeDistance": 0.02983,
+   "function": "The gain rises over 2.5 ms, then drops to about 37% after 22.7 ms.",
+   "failureEffect": "A hard start can click and an unshaped tail can mask the next note."
+  },
+  {
+   "id": "bass_env",
+   "name": "Bass line envelope",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.144,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.069,
+    -0.0595,
     0.0
    ],
-   "explodeDistance": 0.186,
-   "function": "Five plucked notes per bar trace a melody over the bass. Listen for the change over four bars.",
-   "failureEffect": "The rhythm continues but the main tune disappears."
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0.0,
+    -0.63688,
+    0.77096
+   ],
+   "explodeDistance": 0.02983,
+   "function": "The gain rises over 2.5 ms, then drops to about 37% after 100.0 ms.",
+   "failureEffect": "A hard start can click and an unshaped tail can mask the next note."
+  },
+  {
+   "id": "lead_env",
+   "name": "Lead melody envelope",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.144,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.069,
+    -0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0.0,
+    -0.92735,
+    0.37419
+   ],
+   "explodeDistance": 0.06147,
+   "function": "The gain rises over 2.5 ms, then drops to about 37% after 142.9 ms.",
+   "failureEffect": "A hard start can click and an unshaped tail can mask the next note."
+  },
+  {
+   "id": "kick_mix",
+   "name": "Kick drum mixer",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.136,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.214,
+    0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0.42825,
+    0.7397,
+    0.51909
+   ],
+   "explodeDistance": 0.07706,
+   "function": "Level sets the track gain. Pan changes its balance between the left and right channels. Try both in Song Lab.",
+   "failureEffect": "An overpowering track can hide the other instruments or clip the mix."
+  },
+  {
+   "id": "hat_mix",
+   "name": "Hi-hat mixer",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.136,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.214,
+    0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0.59754,
+    0.34404,
+    0.72429
+   ],
+   "explodeDistance": 0.05523,
+   "function": "Level sets the track gain. Pan changes its balance between the left and right channels. Try both in Song Lab.",
+   "failureEffect": "An overpowering track can hide the other instruments or clip the mix."
+  },
+  {
+   "id": "bass_mix",
+   "name": "Bass line mixer",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.136,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.214,
+    -0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0.59754,
+    -0.34404,
+    0.72429
+   ],
+   "explodeDistance": 0.05523,
+   "function": "Level sets the track gain. Pan changes its balance between the left and right channels. Try both in Song Lab.",
+   "failureEffect": "An overpowering track can hide the other instruments or clip the mix."
+  },
+  {
+   "id": "lead_mix",
+   "name": "Lead melody mixer",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.136,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.214,
+    -0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0.42825,
+    -0.7397,
+    0.51909
+   ],
+   "explodeDistance": 0.07706,
+   "function": "Level sets the track gain. Pan changes its balance between the left and right channels. Try both in Song Lab.",
+   "failureEffect": "An overpowering track can hide the other instruments or clip the mix."
+  },
+  {
+   "id": "kick_out",
+   "name": "Kick drum output",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.116,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.345,
+    0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "accent",
+   "explodeAxis": [
+    0.74855,
+    0.64648,
+    0.14744
+   ],
+   "explodeDistance": 0.08817,
+   "function": "This monitor represents the track contribution to the stereo sum. Open it to follow sample values through playback.",
+   "failureEffect": "Muting this contribution removes it from both channels while the other parts keep playing."
+  },
+  {
+   "id": "hat_out",
+   "name": "Hi-hat output",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.116,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.345,
+    0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "glass",
+   "explodeAxis": [
+    0.94421,
+    0.27182,
+    0.18598
+   ],
+   "explodeDistance": 0.0699,
+   "function": "This monitor represents the track contribution to the stereo sum. Open it to follow sample values through playback.",
+   "failureEffect": "Muting this contribution removes it from both channels while the other parts keep playing."
+  },
+  {
+   "id": "bass_out",
+   "name": "Bass line output",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.116,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.345,
+    -0.0595,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "brass",
+   "explodeAxis": [
+    0.94421,
+    -0.27182,
+    0.18598
+   ],
+   "explodeDistance": 0.0699,
+   "function": "This monitor represents the track contribution to the stereo sum. Open it to follow sample values through playback.",
+   "failureEffect": "Muting this contribution removes it from both channels while the other parts keep playing."
+  },
+  {
+   "id": "lead_out",
+   "name": "Lead melody output",
+   "primitive": "box",
+   "params": {
+    "size": [
+     0.116,
+     0.114,
+     0.078
+    ]
+   },
+   "position": [
+    0.345,
+    -0.1785,
+    0.0
+   ],
+   "rotationDeg": [
+    0,
+    0,
+    0
+   ],
+   "colorToken": "copper",
+   "explodeAxis": [
+    0.74855,
+    -0.64648,
+    0.14744
+   ],
+   "explodeDistance": 0.08817,
+   "function": "This monitor represents the track contribution to the stereo sum. Open it to follow sample values through playback.",
+   "failureEffect": "Muting this contribution removes it from both channels while the other parts keep playing."
   }
  ],
  "steps": [
   {
    "partIds": [
-    "kick"
-   ],
-   "caption": "Four deep hits anchor the quarter notes. Each hit starts high and quickly drops in pitch."
-  },
-  {
-   "partIds": [
-    "hat"
-   ],
-   "caption": "Short bursts of filtered noise fall halfway between the kicks, on the offbeats."
-  },
-  {
-   "partIds": [
-    "bass"
-   ],
-   "caption": "Six low notes per bar follow the roots and fifths. Some land between the drum hits."
-  },
-  {
-   "partIds": [
+    "kick",
+    "hat",
+    "bass",
     "lead"
    ],
-   "caption": "Five plucked notes per bar trace a melody over the bass. Listen for the change over four bars."
+   "caption": "Place the four 16-step patterns. Read left to right and compare which pads light together."
+  },
+  {
+   "partIds": [
+    "kick_source",
+    "hat_source",
+    "bass_source",
+    "lead_source"
+   ],
+   "caption": "Generate each voice from a pitch sweep, noise or a stack of sine waves."
+  },
+  {
+   "partIds": [
+    "kick_env",
+    "hat_env",
+    "bass_env",
+    "lead_env"
+   ],
+   "caption": "Shape each note with a short attack and a separate decay rate."
+  },
+  {
+   "partIds": [
+    "kick_mix",
+    "hat_mix",
+    "bass_mix",
+    "lead_mix"
+   ],
+   "caption": "Set level and pan for each track before adding the left and right channels."
+  },
+  {
+   "partIds": [
+    "kick_out",
+    "hat_out",
+    "bass_out",
+    "lead_out"
+   ],
+   "caption": "Follow each track into the shared stereo output. The cones represent its contribution."
   }
  ],
  "quiz": [

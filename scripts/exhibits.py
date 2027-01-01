@@ -18,6 +18,11 @@ def build_exhibits(Model):
             model.q(*q)
         return model
 
+    def quiz(model, questions):
+        for q in questions:
+            model.q(*q)
+        return model
+
     def bridge():
         m = Model("golden_gate", "Golden Gate Bridge", "How does a suspension bridge carry traffic?",
                   "Follow a vehicle load across the deck, up the suspenders and out to the towers and anchorages. Vertical dimensions and cable thickness are exaggerated.")
@@ -85,13 +90,50 @@ def build_exhibits(Model):
         return m
 
     def song():
-        return lessons(Model("song", "Afterglow", "How is a song layered?",
-            "An original four-bar loop at 96 BPM. Each row is one instrument. Read the 16 steps from left to right. Play the mix and select a row to hear it alone."), [
-            ("kick","Kick drum","accent","Four deep hits anchor the quarter notes. Each hit starts high and quickly drops in pitch.", "Without the kick the downbeats lose their weight."),
-            ("hat","Hi-hat","ceramic","Short bursts of filtered noise fall halfway between the kicks, on the offbeats.", "The groove loses its bright offbeat pulse."),
-            ("bass","Bass line","brass","Six low notes per bar follow the roots and fifths. Some land between the drum hits.", "The harmony loses its low foundation."),
-            ("lead","Lead melody","glass","Five plucked notes per bar trace a melody over the bass. Listen for the change over four bars.", "The rhythm continues but the main tune disappears."),
-        ], [
+        m = Model("song", "Afterglow", "How is a song layered?",
+                  "Four tracks at 96 BPM. Follow each row from the timing pads through the sound source, envelope and mixer to the speaker. Select any module to hear its track alone.")
+        tracks = [
+            ("kick", "Kick drum", "accent", "Kick sweep", "Four kicks mark the quarter notes.",
+             "The pitch falls rapidly from 176.8 Hz toward 52 Hz, giving each hit a sharp edge and a deep body.", 13),
+            ("hat", "Hi-hat", "glass", "Filtered noise", "The hat lands halfway between kicks.",
+             "Subtracting the previous noise sample emphasizes fast changes and gives the hat its bright hiss.", 44),
+            ("bass", "Bass line", "brass", "Bass oscillator", "Six notes per bar connect the roots, fifths and octaves.",
+             "A sine wave and a quieter second harmonic reinforce the bass pitch.", 10),
+            ("lead", "Lead melody", "copper", "Lead oscillator", "Five plucks per bar carry the changing melody.",
+             "Three partials form a bright tone. A slightly detuned second partial adds motion.", 7),
+        ]
+        widths = [228, 162, 144, 136, 116]
+        stages = [
+            ("", "Place the four 16-step patterns. Read left to right and compare which pads light together."),
+            ("source", "Generate each voice from a pitch sweep, noise or a stack of sine waves."),
+            ("env", "Shape each note with a short attack and a separate decay rate."),
+            ("mix", "Set level and pan for each track before adding the left and right channels."),
+            ("out", "Follow each track into the shared stereo output. The cones represent its contribution."),
+        ]
+        for col, (suffix, caption) in enumerate(stages):
+            ids = []
+            for row, (key, title, color, source, pattern, voice, decay) in enumerate(tracks):
+                pid = key if not suffix else key + "_" + suffix
+                ids.append(pid)
+                name, note, loss = [
+                    (title, pattern + " Each pad spans 156.25 ms. Four groups of four pads make one bar.",
+                     "Removing the pattern stops new notes on this track."),
+                    (source, voice, "Triggers still arrive, but there is no signal to shape."),
+                    (title + " envelope", f"The gain rises over 2.5 ms, then drops to about 37% after {1000/decay:.1f} ms.",
+                     "A hard start can click and an unshaped tail can mask the next note."),
+                    (title + " mixer", "Level sets the track gain. Pan changes its balance between the left and right channels. Try both in Song Lab.",
+                     "An overpowering track can hide the other instruments or clip the mix."),
+                    (title + " output", "This monitor represents the track contribution to the stereo sum. Open it to follow sample values through playback.",
+                     "Muting this contribution removes it from both channels while the other parts keep playing."),
+                ][col]
+                x = sum(widths[:col]) + col * 5 + widths[col] / 2 - 403
+                y = (1.5 - row) * 119
+                vector = [(col-2)*.033, (1.5-row)*.038, (.012, .042, .023, .04, .013)[col]]
+                distance = sum(c*c for c in vector)**.5
+                m.p(pid, name, "box", {"size": [widths[col]/1000, .114, .078]}, (x/1000, y/1000, 0),
+                    color, [round(c/distance, 5) for c in vector], distance, note, loss)
+            m.step(ids, caption)
+        return quiz(m, [
             ("How many beats are in this bar?",["Three","Four","Five","Six"],1,"The four kicks mark four beats."),
             ("What plays on the offbeats?",["Kick","A voice","Hi-hat","Silence"],2,"Each hat lands halfway between two beats."),
             ("What provides the low pitched notes?",["Bass","Lead","Hi-hat","Noise"],0,"The bass follows the harmony."),
