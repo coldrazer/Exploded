@@ -22,13 +22,13 @@ class ExplodedStoreTest {
     private fun spec(id: String): SceneSpec = TestSpecs.load(id)
 
     @Test
-    fun `start loads the library and opens the jet engine spread out`() = runTest {
+    fun `start loads the library and opens the jet engine assembled`() = runTest {
         val h = harness()
         val s = h.store.state.value
         assertTrue(s.libraryLoaded)
         assertEquals(2, s.library.size)
         assertEquals("jet_engine", s.model?.id)
-        assertEquals(ViewMode.Free(DEFAULT_EXPLODE), s.mode)
+        assertEquals(ViewMode.Free(0f), s.mode)
         assertTrue(s.showOnboarding)
     }
 
@@ -261,5 +261,31 @@ class ExplodedStoreTest {
         assertTrue(h.prefs.muted)
         assertTrue(h.prefs.reducedMotion)
         assertFalse(h.store.state.value.showOnboarding)
+    }
+
+    @Test
+    fun `subject environment follows the five featured models`() = runTest {
+        val mode = harness().store.state.value.environment
+        assertEquals(EnvironmentMode.SUBJECT, mode)
+        assertEquals(Backdrop.HANGAR, mode.backdrop("jet_engine"))
+        assertEquals(Backdrop.BAY, mode.backdrop("golden_gate"))
+        assertEquals(Backdrop.ELECTRONICS, mode.backdrop("computer"))
+        assertEquals(Backdrop.RECORDING, mode.backdrop("song"))
+        assertEquals(Backdrop.LIBRARY, mode.backdrop("paper"))
+        assertEquals(Backdrop.LAB, mode.backdrop("custom"))
+    }
+
+    @Test
+    fun `fixed environments persist across subjects and restarts`() = runTest {
+        val h = harness()
+        h.store.setEnvironment(EnvironmentMode.LAB)
+        h.store.openModel("flashlight")
+        runCurrent()
+        assertEquals(Backdrop.LAB, h.store.state.value.environment.backdrop("flashlight"))
+        h.store.setEnvironment(EnvironmentMode.INFINITY)
+        val restarted = harness(prefs = h.prefs)
+        assertEquals(Backdrop.INFINITY, restarted.store.state.value.environment.backdrop("jet_engine"))
+        restarted.store.setEnvironment(EnvironmentMode.SUBJECT)
+        assertEquals(EnvironmentMode.SUBJECT, h.prefs.environment)
     }
 }
