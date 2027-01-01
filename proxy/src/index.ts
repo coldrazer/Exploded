@@ -6,7 +6,7 @@ import { askCall, compareCall, rewriteCall, whatIfCall } from "./features";
 import { checkGeometry, type QualityReport } from "./geometry";
 import { checkPrompt, screenPrompt } from "./prompt";
 import { parseSpecValue, type SceneSpec } from "./schema";
-import { CACHE_TTL, IDEMPOTENCY_TTL, Store, utcDay, utcHour } from "./store";
+import { CACHE_TTL, IDEMPOTENCY_TTL, Store, StoreBusyError, utcDay, utcHour } from "./store";
 import { sse, streamGenerate } from "./stream";
 
 export const VERSION = "1.1.0";
@@ -128,7 +128,7 @@ async function guardPaid(ctx: Ctx, caller: Caller, kind: "generation" | "ai"): P
 
 async function recordSpend(ctx: Ctx, usage: Usage): Promise<number> {
   const usd = estimateUsd(ctx.config, usage);
-  if (usage.inputTokens + usage.outputTokens > 0) await ctx.store.addSpend(ctx.day, usd);
+  if (usage.inputTokens + usage.outputTokens > 0 && !(await ctx.store.addSpend(ctx.day, usd))) log("spend_not_recorded", { usd });
   return Math.round(usd * 1e6) / 1e6;
 }
 
@@ -436,7 +436,7 @@ async function handleShareCreate(ctx: Ctx): Promise<Response> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = newCode(await sha256Hex(`${ctx.deps.uuid()}|${attempt}`));
     if ((await ctx.store.getJson(`share:${code}`)) === null) {
-      await ctx.store.putJson(`share:${code}`, parsed.spec, SHARE_TTL);
+      if (!(await ctx.store.putJson(`share:${code}`, parsed.spec, SHARE_TTL))) break;
       log("share_created", { token: caller.tokenHash });
       return json({ code, expiresInDays: 90 });
     }
@@ -468,7 +468,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     }
     throw e;
   }
-  const store = new Store(env.EXPLODED_KV);
+  const store = new Store(env.EXPLODED_KV, deps.sleep);
   if (url.pathname === "/health") {
     if (req.method !== "GET") return error("method_not_allowed", "Use GET.", 405, { allow: "GET" });
     return json({ ok: true, version: VERSION, model: config.model, kv: await store.ping() });
@@ -508,6 +508,10 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
       return await handler(ctx);
     }
   } catch (e) {
+    if (e instanceof StoreBusyError) {
+      log("store_busy", { path: url.pathname, counter: e.message });
+      return error("upstream_error", "The service is busy. Try again in a minute.", 503, { "retry-after": "60" });
+    }
     log("unhandled_error", { path: url.pathname, name: e instanceof Error ? e.name : "unknown" });
     return error("upstream_error", "Something went wrong. Try again.", 500);
   }

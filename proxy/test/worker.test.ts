@@ -269,6 +269,41 @@ describe("generate", () => {
 });
 
 describe("limits and spend cap", () => {
+  /** KV refuses writes to keys that start with [prefix], [times] times. */
+  function refuseWrites(h: Harness, prefix: string, times: number) {
+    const put = h.kv.put.bind(h.kv);
+    h.kv.put = async (key, value, opts) => {
+      if (key.startsWith(prefix) && times-- > 0) throw new Error("KV PUT failed: 429 Too Many Requests");
+      return put(key, value, opts);
+    };
+  }
+
+  it("delivers a paid answer and records its cost when KV refuses the first write", async () => {
+    const h = harness();
+    const t = await register(h);
+    h.replies.push(toolReply("emit_scene_spec", validSpec()));
+    refuseWrites(h, "spend:", 1);
+    expect((await generate(h, t, "flashlight")).status).toBe(200);
+    expect(JSON.parse((await h.kv.get("spend:2026-12-10"))!)).toMatchObject({ requests: 1 });
+  });
+
+  it("delivers a paid answer even when its cost and cache entry can't be stored", async () => {
+    const h = harness();
+    const t = await register(h);
+    h.replies.push(toolReply("emit_scene_spec", validSpec()));
+    refuseWrites(h, "spend:", 99);
+    refuseWrites(h, "cache:", 99);
+    expect((await generate(h, t, "flashlight")).status).toBe(200);
+  });
+
+  it("makes no paid call when a limit can't be counted", async () => {
+    const h = harness();
+    const t = await register(h);
+    refuseWrites(h, "gen:", 99);
+    expect((await generate(h, t, "flashlight")).status).toBe(503);
+    expect(h.calls).toHaveLength(0);
+  });
+
   it("a burst of 200 prompts from one token gets 429 after 20, with no extra API calls", async () => {
     const h = harness();
     const t = await register(h);

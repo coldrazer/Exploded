@@ -3,8 +3,11 @@
  *
  * Workers KV is eventually consistent and has no atomic increment, so counters can under-count
  * under a burst that spans data centers. That is acceptable for hackathon-scale traffic; the spend
- * cap still bounds cost because the estimate is checked before every paid call. See
- * SECURITY_FINDINGS.md (P1: move counters to a Durable Object).
+ * cap still bounds cost because the estimate is checked before every paid call. Busier traffic
+ * needs the counters in a Durable Object.
+ *
+ * KV also takes one write per second per key and throws on the next one. Two people finishing at
+ * the same moment share the spend key, so writes are retried after that second has passed.
  */
 
 export function utcDay(nowMs: number): string {
@@ -20,8 +23,30 @@ const HOUR_TTL = 60 * 60 * 2;
 export const CACHE_TTL = 60 * 60 * 24 * 30;
 export const IDEMPOTENCY_TTL = 60 * 10;
 
+const WRITE_ATTEMPTS = 3;
+const WRITE_RETRY_MS = 1_100;
+
+/** A counter couldn't be written. Thrown before any paid call, so the limits still hold. */
+export class StoreBusyError extends Error {}
+
 export class Store {
-  constructor(private readonly kv: KVNamespace) {}
+  constructor(
+    private readonly kv: KVNamespace,
+    private readonly sleep: (ms: number) => Promise<void>,
+  ) {}
+
+  /** Writes [value], computed again for each attempt. False when every attempt failed. */
+  private async write(key: string, value: () => Promise<string>, ttlSeconds: number): Promise<boolean> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.kv.put(key, await value(), { expirationTtl: ttlSeconds });
+        return true;
+      } catch {
+        if (attempt === WRITE_ATTEMPTS) return false;
+        await this.sleep(WRITE_RETRY_MS);
+      }
+    }
+  }
 
   async count(key: string): Promise<number> {
     const v = await this.kv.get(key);
@@ -29,17 +54,10 @@ export class Store {
     return Number.isFinite(n) ? n : 0;
   }
 
-  async increment(key: string, ttlSeconds: number): Promise<number> {
-    const next = (await this.count(key)) + 1;
-    await this.kv.put(key, String(next), { expirationTtl: ttlSeconds });
-    return next;
-  }
-
   /** Increments and reports whether the caller is still within [limit]. */
   async hit(key: string, limit: number, ttlSeconds: number): Promise<boolean> {
-    const current = await this.count(key);
-    if (current >= limit) return false;
-    await this.kv.put(key, String(current + 1), { expirationTtl: ttlSeconds });
+    if ((await this.count(key)) >= limit) return false;
+    if (!(await this.write(key, async () => String((await this.count(key)) + 1), ttlSeconds))) throw new StoreBusyError(key.split(":")[0]);
     return true;
   }
 
@@ -65,11 +83,16 @@ export class Store {
     }
   }
 
-  async addSpend(day: string, usd: number): Promise<{ requests: number; usd: number }> {
-    const current = await this.spend(day);
-    const next = { requests: current.requests + 1, usd: Math.round((current.usd + usd) * 1e6) / 1e6 };
-    await this.kv.put(`spend:${day}`, JSON.stringify(next), { expirationTtl: DAY_TTL * 30 });
-    return next;
+  /** False when the spend couldn't be recorded. The caller has paid by now, so it must not throw. */
+  async addSpend(day: string, usd: number): Promise<boolean> {
+    return this.write(
+      `spend:${day}`,
+      async () => {
+        const current = await this.spend(day);
+        return JSON.stringify({ requests: current.requests + 1, usd: Math.round((current.usd + usd) * 1e6) / 1e6 });
+      },
+      DAY_TTL * 30,
+    );
   }
 
   async getJson<T>(key: string): Promise<T | null> {
@@ -82,8 +105,9 @@ export class Store {
     }
   }
 
-  async putJson(key: string, value: unknown, ttlSeconds: number): Promise<void> {
-    await this.kv.put(key, JSON.stringify(value), { expirationTtl: ttlSeconds });
+  /** False when it couldn't be stored. A cache that misses a write only costs a later call. */
+  async putJson(key: string, value: unknown, ttlSeconds: number): Promise<boolean> {
+    return this.write(key, async () => JSON.stringify(value), ttlSeconds);
   }
 
   async ping(): Promise<boolean> {
