@@ -83,47 +83,84 @@ def norm(*v):
 def jet_engine():
     m = Model("jet_engine", "Turbofan jet engine", "How does a jet engine work?",
               "The fan pushes air around the core for thrust. Hot gas spins the turbines that drive the fan and compressors.")
-    m.p("shaft", "Concentric shafts", "cylinder", {"radius": 0.012, "height": 0.4}, (0, 0, 0), "metal", (0, 1, 0), 0,
-        "Two shafts, one inside the other, link each turbine to the compressor or fan it drives.",
-        "A broken shaft disconnects turbine from compressor; the engine loses power immediately.", ALONG_X)
-    m.p("fan", "Fan", "gear", {"radius": 0.1, "thickness": 0.02, "teeth": 24, "toothDepth": 0.02}, (-0.17, 0, 0), "accent",
-        (-1, 0, 0), 0.22, "Accelerates a huge mass of air; in a high-bypass engine most thrust comes from this bypass air.",
-        "A damaged fan blade unbalances the rotor and the engine must be shut down.", ALONG_X)
-    m.p("spinner", "Spinner", "cone", {"radius": 0.035, "height": 0.06}, (-0.21, 0, 0), "metal", (-1, 0, 0), 0.06,
-        "Smooths airflow into the fan hub and sheds ice.", "Turbulent air at the hub lowers fan efficiency.", ALONG_X,
-        parent="fan")
-    m.p("lp_compressor", "Low-pressure compressor", "cylinder", {"radius": 0.07, "height": 0.06}, (-0.11, 0, 0), "metal",
-        (-1, 0, 0), 0.14, "First stages of squeezing the core air, turned by the low-pressure shaft.",
-        "Less pressure reaches the core and the engine burns more fuel for the same thrust.", ALONG_X)
-    m.p("hp_compressor", "High-pressure compressor", "cylinder", {"radius": 0.055, "height": 0.08}, (-0.04, 0, 0),
-        "metal", (0, -1, 0), 0.1, "Many small blade rows raise core pressure 30 to 50 times before combustion.",
-        "A stall here can reverse airflow, a compressor surge.", ALONG_X)
-    m.p("combustor", "Combustor", "torus", {"outerRadius": 0.07, "innerRadius": 0.045}, (0.04, 0, 0), "accent",
-        (0, 1, 0), 0.16, "A ring-shaped chamber where fuel sprays into the compressed air and burns continuously.",
-        "If the flame goes out the turbines stop getting energy: a flameout.", ALONG_X)
-    m.p("hp_turbine", "High-pressure turbine", "gear", {"radius": 0.06, "thickness": 0.02, "teeth": 30, "toothDepth": 0.01},
-        (0.1, 0, 0), "darkMetal", (1, 0, 0), 0.08,
-        "Takes energy from the hottest gas to spin the high-pressure compressor.",
-        "Overheated blades can creep, crack and shed, so turbine temperature is closely limited.", ALONG_X)
-    m.p("lp_turbine", "Low-pressure turbine", "gear", {"radius": 0.07, "thickness": 0.03, "teeth": 36, "toothDepth": 0.012},
-        (0.145, 0, 0), "darkMetal", (1, 0, 0), 0.15, "Extracts the remaining energy to drive the fan and LP compressor.",
-        "The fan slows down and most of the engine's thrust disappears.", ALONG_X)
-    m.p("exhaust_cone", "Exhaust cone", "cone", {"radius": 0.06, "height": 0.08}, (0.21, 0, 0), "darkMetal", (1, 0, 0), 0.22,
-        "Shapes the hot core flow as it leaves the engine.", "Rough exhaust flow adds drag and noise.", ALONG_X_TIP_POS)
-    m.p("nacelle", "Nacelle", "cylinder", {"radius": 0.11, "height": 0.42}, (0, 0, 0), "glass", (0, 1, 0), 0.228,
-        "The streamlined casing that guides bypass air and holds the engine together.",
-        "Without it bypass air spills out and thrust drops sharply.", ALONG_X)
-    m.step(["hp_compressor", "hp_turbine"], "The high-pressure compressor and turbine share the inner spool.")
-    m.step(["combustor"], "The combustor sits between them, where fuel burns.")
-    m.step(["lp_compressor", "lp_turbine"], "The low-pressure compressor and turbine ride the outer spool.")
-    m.step(["fan", "spinner"], "The fan and spinner bolt onto the front of the low-pressure spool.")
-    m.step(["nacelle", "exhaust_cone"], "The nacelle closes it in and the exhaust cone finishes the tail.")
+    # Axial stations and drawing dimensions in millimetres. Each row follows the parts tray.
+    def stage(pid, name, x, radius, length, fn, fail, color="metal", y=0, z=0):
+        row, col = divmod(len(m.parts), 7)
+        delta = ((col-3)*.164-x/1000, (1.5-row)*.154-y/1000, -z/1000)
+        m.p(pid, name, "cylinder", {"radius": radius/1000, "height": length/1000},
+            (x/1000, y/1000, z/1000), color, norm(*delta), math.hypot(*delta), fn, fail, ALONG_X)
+
+    stage("intake", "Inlet lip", -226, 162, 54, "The rounded lip guides air into the fan even in a crosswind.",
+          "Ice changes the inlet profile and distorts the flow reaching the fan.", "ceramic")
+    stage("spinner", "Spinner", -244, 39, 60, "The curved nose guides air around the fan hub.",
+          "An uneven buildup of ice shakes the fan.", "rubber")
+    stage("fan", "Fan", -201, 147, 30, "The fan accelerates bypass air to produce most of the thrust.",
+          "A damaged blade unbalances the rotor.", "rubber")
+    stage("outlet_guide", "Fan outlet guide vanes", -177, 147, 18, "Fixed vanes straighten the swirling fan discharge.",
+          "Bent vanes leave energy in the swirl and reduce thrust.")
+    stage("nacelle", "Upper nacelle", 12, 160, 422, "The upper cowl encloses the bypass duct and absorbs fan noise.",
+          "A loose latch lets the panel lift in flight.", "ceramic", y=80)
+    stage("lower_cowl", "Lower nacelle", 12, 160, 422, "The lower cowl protects accessories and shapes the bypass stream.",
+          "A cracked panel can flutter and damage its hinges.", "ceramic", y=-80)
+    stage("fan_frame", "Fan support frame", -155, 145, 20, "Struts carry bearing loads into the outer case.",
+          "A cracked strut can let the rotor move off center.")
+    stage("lp_compressor", "Low-pressure compressor", -134, 89, 22, "The low-pressure shaft drives the first core compression stage.",
+          "Poor compression reduces the air mass reaching the burner.")
+    stage("lp_stator", "Booster stator", -114, 86, 16, "Stationary vanes slow the flow and raise static pressure.",
+          "A bent vane feeds the next rotor at the wrong angle.")
+    stage("booster", "Booster rotor", -94, 81, 24, "The second rotor adds energy before the high-pressure spool.",
+          "Tip wear lets air leak back past the blades.")
+    stage("hp_compressor", "High-pressure compressor", -54, 74, 56, "Closely spaced blade rows compress air before combustion.",
+          "A stall can trigger a compressor surge.")
+    stage("hp_stator", "Compressor guide ring", -19, 69, 14, "The stator redirects compressed air toward the last rotor.",
+          "A blocked passage limits core airflow.")
+    stage("rear_rotor", "Final compressor rotor", -4, 66, 16, "The last rotating stage raises the delivery pressure.",
+          "Blade erosion lowers the pressure available for combustion.")
+    stage("diffuser", "Diffuser case", 11, 73, 14, "Expanding passages slow air before it enters the burner.",
+          "Separated flow makes the flame less stable.")
+    stage("manifold", "Fuel injector manifold", 21, 77, 10, "The ring feeds fuel to injectors around the chamber.",
+          "A blocked injector creates uneven heating.", "brass")
+    stage("combustor", "Combustor", 61, 76, 72, "Fuel burns continuously inside a perforated annular liner.",
+          "A flameout removes the energy driving the turbines.", "copper")
+    stage("nozzle_guide", "Turbine nozzle guide vanes", 108, 75, 16, "Fixed nozzles accelerate hot gas toward the first turbine.",
+          "Heat damage changes the angle of the gas jets.", "darkMetal")
+    stage("hp_turbine", "High-pressure turbine", 126, 75, 20, "Hot gas turns the outer shaft and high-pressure compressor.",
+          "Overheated blades stretch and can rub the casing.", "darkMetal")
+    stage("lp_turbine", "Low-pressure turbine", 147, 81, 22, "The inner shaft carries turbine torque forward to the fan.",
+          "The fan slows and most thrust disappears.", "darkMetal")
+    stage("rear_turbine", "Final turbine stage", 170, 88, 24, "Longer blades extract more work as the gas expands.",
+          "A cracked blade can cause severe vibration.")
+    stage("exhaust_frame", "Exhaust frame", 192, 91, 20, "Radial struts support the rear bearing and centerbody.",
+          "Distorted struts can misalign the rear bearing.")
+    stage("shaft", "Low-pressure shaft", -9, 14, 392, "The long inner shaft connects the low-pressure turbine to the fan.",
+          "A fracture disconnects the fan from its drive.")
+    stage("hp_shaft", "High-pressure shaft", 26, 21, 210, "This hollow shaft turns independently around the fan shaft.",
+          "Loss of torque stops the high-pressure compressor.")
+    stage("bearing", "Fan bearing", -156, 35, 19, "Rolling elements support the shaft while allowing it to turn.",
+          "Loss of lubrication overheats the races.")
+    stage("gearbox", "Accessory gearbox", -76, 34, 80, "Gears transmit shaft power to pumps and generators.",
+          "Broken teeth can interrupt oil circulation.", y=-94, z=54)
+    stage("lines", "Fuel and oil lines", 3, 32, 210, "Separate pipes carry fuel and lubricant around the core.",
+          "A leak starves a circuit and can expose liquid to hot metal.", y=-62, z=78)
+    stage("nozzle", "Exhaust nozzle", 232, 94, 60, "The narrowing outlet accelerates the core exhaust.",
+          "Distortion changes the exit area and reduces thrust.", "darkMetal")
+    stage("exhaust_cone", "Exhaust cone", 267, 52, 130, "The centerbody guides exhaust around the rear hub.",
+          "A dent increases turbulence and noise.", "darkMetal")
+    m.step(["shaft", "hp_shaft", "bearing"], "Nest the two independent shafts and support the fan shaft in its bearing.")
+    m.step(["lp_compressor", "lp_stator", "booster"], "Alternate rotating and stationary stages to compress the core flow.")
+    m.step(["hp_compressor", "hp_stator", "rear_rotor", "diffuser"], "Fit the high-pressure stages and diffuser.")
+    m.step(["manifold", "combustor"], "Feed the annular burner through a ring of injectors.")
+    m.step(["nozzle_guide", "hp_turbine", "lp_turbine", "rear_turbine"], "Connect each turbine to its own spool.")
+    m.step(["exhaust_frame", "nozzle", "exhaust_cone"], "Support the rear hub and shape the exhaust passage.")
+    m.step(["gearbox", "lines"], "Connect the accessory drive and service lines.")
+    m.step(["fan_frame", "outlet_guide", "fan", "spinner"], "Mount the fan ahead of the fixed vanes.")
+    m.step(["nacelle", "lower_cowl", "intake"], "Close the cowls and fit the rounded intake lip.")
     m.q("In a modern high-bypass turbofan, where does most of the thrust come from?",
         ["The hot exhaust jet", "Air pushed by the fan around the core", "The combustor walls", "The spinner"], 1,
         "Most air bypasses the core; the fan accelerates it and that gives most of the thrust.")
     m.q("What drives the big fan at the front?",
         ["An electric motor", "The high-pressure turbine", "The low-pressure turbine, through a shaft", "The bypass air itself"], 2,
-        "The low-pressure turbine at the back turns the fan through the outer shaft.")
+        "The low-pressure turbine at the back turns the fan through the inner shaft.")
     m.q("Why compress the air before burning fuel in it?",
         ["It cools the fuel", "Burning at high pressure extracts more work from the fuel", "It slows the engine down",
          "It stops the turbines from spinning"], 1,
@@ -975,6 +1012,7 @@ EXTRAS = {
     "computer": {"real": .44, "label": "Fan", "drivers": [spin("fan", X, 1)]},
     "jet_engine": {"real": 3.5, "label": "Run engine", "drivers": [
         spin("fan", X, 1), spin("spinner", X, 1), spin("lp_compressor", X, 1), spin("lp_turbine", X, 1),
+        spin("booster", X, 1), spin("rear_turbine", X, 1), spin("hp_shaft", X, 2.5), spin("rear_rotor", X, 2.5),
         spin("shaft", X, 1), spin("hp_compressor", X, 2.5), spin("hp_turbine", X, 2.5)]},
     "bicycle_hub": {"real": 0.15, "label": "Spin wheel", "drivers": [
         spin("hub_shell", X, 1), spin("flange_left", X, 1), spin("flange_right", X, 1), spin("freewheel", X, 1),
