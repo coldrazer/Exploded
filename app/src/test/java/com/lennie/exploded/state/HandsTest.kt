@@ -70,8 +70,8 @@ class HandsTest {
             runCurrent()
             walk(requireNotNull(store.state.value.model).spec, 0)
         }
-        assertEquals(300, levels)
-        assertEquals(923, parts)
+        assertEquals(737, levels)
+        assertEquals(2290, parts)
         println("Verified $parts parts across $levels scenes")
     }
 
