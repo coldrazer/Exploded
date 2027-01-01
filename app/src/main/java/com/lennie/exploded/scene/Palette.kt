@@ -47,6 +47,56 @@ object Palette {
         ColorToken.GLASS to Finish("#56B4E9", roughness = 0.1f, metallic = 0f, opacity = 0.45f),
     )
 
+    private val paper = mapOf(
+        ColorToken.RUBBER to Finish("#081A2B", .86f, .01f),
+        ColorToken.DARK_METAL to Finish("#123858", .72f, .04f),
+        ColorToken.CERAMIC to Finish("#FFF8DC", .86f, 0f),
+        ColorToken.METAL to Finish("#B3C5C4", .8f, .02f),
+        ColorToken.COPPER to Finish("#00867F", .68f, .03f),
+        ColorToken.ACCENT to Finish("#E55125", .66f, .02f),
+        ColorToken.BRASS to Finish("#FFB642", .3f, .48f),
+    )
+
+    fun paperFinish(token: ColorToken) = paper[token] ?: finish(token)
+
+    private val rack = mapOf(
+        ColorToken.RUBBER to Finish("#0F1928", .56f, .12f),
+        ColorToken.DARK_METAL to Finish("#475B75", .36f, .45f),
+        ColorToken.METAL to Finish("#C4D0DF", .29f, .55f),
+        ColorToken.ACCENT to Finish("#FD6046", .25f, .05f),
+        ColorToken.GLASS to Finish("#23DCF9", .25f, .05f),
+        ColorToken.BRASS to Finish("#B1FA48", .25f, .05f),
+        ColorToken.COPPER to Finish("#BE88FF", .25f, .05f),
+    )
+
+    fun rackFinish(token: ColorToken) = rack[token] ?: finish(token)
+
+    private val bridge = mapOf(
+        ColorToken.COPPER to Finish("#C83D1E", .47f, .25f),
+        ColorToken.ACCENT to Finish("#FF622B", .38f, .24f),
+        ColorToken.DARK_METAL to Finish("#525A62", .86f, .03f),
+        ColorToken.METAL to Finish("#C8B59D", .84f, .03f),
+        ColorToken.CERAMIC to Finish("#F7EBD2", .65f, .06f),
+        ColorToken.RUBBER to Finish("#162433", .28f, .13f),
+    )
+
+    fun bridgeFinish(token: ColorToken) = bridge[token] ?: finish(token)
+
+    private val desktop = mapOf(
+        ColorToken.DARK_METAL to Finish("#626B77", .36f, .35f),
+        ColorToken.METAL to Finish("#DAE4EE", .32f, .54f),
+        ColorToken.RUBBER to Finish("#2A303A", .58f, .03f),
+        ColorToken.PLASTIC to Finish("#4F5964", .31f, .23f),
+        ColorToken.GLASS to Finish("#58798D", .12f, 0f, .055f),
+        ColorToken.ACCENT to Finish("#0CD5FE", .25f, .1f),
+    )
+
+    fun desktopFinish(token: ColorToken, accessible: Boolean): Finish = if (accessible && token == ColorToken.ACCENT) {
+        finish(token, true)
+    } else {
+        desktop[token] ?: finish(token, accessible)
+    }
+
     /** Ghosted parts (later assembly steps) fade to this opacity. */
     const val GHOST_OPACITY = 0.22f
     const val CUT_OPACITY = 0.07f
