@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.lennie.exploded.domain.Depth
 import com.lennie.exploded.domain.Language
+import com.lennie.exploded.state.EnvironmentMode
 import com.lennie.exploded.state.Preferences
 
 /** Preferences that can travel with the user. Keep the installation identity out of backups. */
@@ -36,6 +37,10 @@ class Settings(context: Context) : TokenStore, Preferences {
     override var muted: Boolean
         get() = prefs.getBoolean(KEY_MUTED, false)
         set(value) = prefs.edit { putBoolean(KEY_MUTED, value) }
+
+    override var environment: EnvironmentMode
+        get() = enumOr(prefs.getString("environment", null), EnvironmentMode.SUBJECT)
+        set(value) = prefs.edit { putString("environment", value.name) }
 
     override var reducedMotion: Boolean
         get() = prefs.getBoolean(KEY_REDUCED_MOTION, false)

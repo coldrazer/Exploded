@@ -225,6 +225,7 @@ class FakePrefs : Preferences {
     override var solved = emptySet<String>()
     override var onboardingSeen = false
     override var muted = false
+    override var environment = EnvironmentMode.SUBJECT
     override var reducedMotion = false
     override var depth = Depth.STUDENT
     override var language = Language.EN

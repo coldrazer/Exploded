@@ -226,6 +226,8 @@ data class UiState(
     val quiz: QuizState? = null,
     val showOnboarding: Boolean = false,
     val muted: Boolean = false,
+    val environment: EnvironmentMode = EnvironmentMode.SUBJECT,
+    val roomWalk: RoomWalk? = null,
     val reducedMotion: Boolean = false,
     val toast: Toast? = null,
     val view: ViewOptions = ViewOptions(),
@@ -290,6 +292,7 @@ interface Preferences {
     var solved: Set<String>
     var onboardingSeen: Boolean
     var muted: Boolean
+    var environment: EnvironmentMode
     var reducedMotion: Boolean
     var depth: Depth
     var language: Language
