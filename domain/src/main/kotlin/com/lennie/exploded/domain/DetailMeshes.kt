@@ -21,7 +21,7 @@ class DetailMeshes(private val key: String, private val node: Element) {
     private fun build(): SceneSpec {
         when {
             key.startsWith("song_") -> scoreDrawing()
-            key.startsWith("paper_") -> studyDrawing()
+            key.startsWith("paper_") -> studyDrawing(node.children)
             kind == "Rolling bearing" || kind == "Bolted joint" || kind == "Surface protection" -> hardware()
             key.startsWith("jet_engine_") -> propulsion()
             key.startsWith("golden_gate_") -> structure()
