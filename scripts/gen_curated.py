@@ -972,7 +972,7 @@ CARRIER = round(18 / 68, 4)
 
 EXTRAS = {
     "golden_gate": {"label": "Move vehicle", "drivers": [slide("truck", X, .16, .35)]},
-    "computer": {"real": .44, "label": "Fan", "drivers": [spin("fan", Z, 1)]},
+    "computer": {"real": .44, "label": "Fan", "drivers": [spin("fan", X, 1)]},
     "jet_engine": {"real": 3.5, "label": "Run engine", "drivers": [
         spin("fan", X, 1), spin("spinner", X, 1), spin("lp_compressor", X, 1), spin("lp_turbine", X, 1),
         spin("shaft", X, 1), spin("hp_compressor", X, 2.5), spin("hp_turbine", X, 2.5)]},

@@ -13,14 +13,14 @@
     "size": [
      0.38,
      0.44,
-     0.025
+     0.21
     ],
     "cornerRadius": 0.003
    },
    "position": [
     0.0,
     0.0,
-    -0.105
+    0.0
    ],
    "rotationDeg": [
     0,
@@ -29,11 +29,11 @@
    ],
    "colorToken": "darkMetal",
    "explodeAxis": [
-    -0.98387,
+    -0.99795,
     0.0,
-    -0.17889
+    -0.06397
    ],
-   "explodeDistance": 0.44721,
+   "explodeDistance": 0.62528,
    "function": "Holds the components in alignment and supports the main board.",
    "failureEffect": "Loose parts may move and stress connectors."
   },
@@ -43,15 +43,15 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.31,
-     0.3,
+     0.28,
+     0.29,
      0.014
     ],
     "cornerRadius": 0.003
    },
    "position": [
-    0.0,
-    0.04,
+    -0.025,
+    0.034,
     -0.077
    ],
    "rotationDeg": [
@@ -59,13 +59,13 @@
     0,
     0
    ],
-   "colorToken": "glass",
+   "colorToken": "darkMetal",
    "explodeAxis": [
-    -0.94868,
-    0.0,
-    -0.31623
+    -0.99509,
+    0.05941,
+    -0.07921
    ],
-   "explodeDistance": 0.15811,
+   "explodeDistance": 0.20199,
    "function": "Carries signals and power between the processor, memory, storage and expansion slots.",
    "failureEffect": "A broken trace can isolate an entire device."
   },
@@ -75,16 +75,16 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.085,
-     0.085,
-     0.014
+     0.08,
+     0.08,
+     0.06
     ],
     "cornerRadius": 0.003
    },
    "position": [
     -0.04,
-    0.11,
-    -0.063
+    0.096,
+    -0.04
    ],
    "rotationDeg": [
     0,
@@ -93,11 +93,11 @@
    ],
    "colorToken": "metal",
    "explodeAxis": [
-    0.2421,
-    0.67249,
-    0.69939
+    0.56392,
+    0.36489,
+    0.74084
    ],
-   "explodeDistance": 0.18588,
+   "explodeDistance": 0.18088,
    "function": "The CPU runs program instructions, updates the game world and submits drawing commands.",
    "failureEffect": "No instructions execute."
   },
@@ -108,28 +108,28 @@
    "params": {
     "size": [
      0.044,
-     0.15,
-     0.035
+     0.134,
+     0.044
     ],
     "cornerRadius": 0.003
    },
    "position": [
-    0.085,
+    0.051,
     0.096,
-    -0.05
+    -0.048
    ],
    "rotationDeg": [
     0,
     0,
     0
    ],
-   "colorToken": "brass",
+   "colorToken": "darkMetal",
    "explodeAxis": [
-    0.74381,
-    0.62384,
-    0.23994
+    0.81379,
+    0.3494,
+    0.46439
    ],
-   "explodeDistance": 0.20839,
+   "explodeDistance": 0.2261,
    "function": "RAM holds the active program and data the processor needs quickly.",
    "failureEffect": "With too little RAM, frequent transfers from storage cause pauses."
   },
@@ -140,28 +140,28 @@
    "params": {
     "size": [
      0.095,
-     0.028,
-     0.01
+     0.024,
+     0.012
     ],
     "cornerRadius": 0.003
    },
    "position": [
     -0.045,
-    0.028,
-    -0.063
+    0.034,
+    -0.064
    ],
    "rotationDeg": [
     0,
     0,
     0
    ],
-   "colorToken": "copper",
+   "colorToken": "metal",
    "explodeAxis": [
-    0.70601,
-    0.05574,
-    0.70601
+    0.74209,
+    0.13146,
+    0.65728
    ],
-   "explodeDistance": 0.26912,
+   "explodeDistance": 0.23582,
    "function": "Flash memory keeps files when power is off. The game loads assets into working memory.",
    "failureEffect": "If the drive fails, saved files may be unreadable."
   },
@@ -171,16 +171,16 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.266,
-     0.077,
-     0.13
+     0.316,
+     0.114,
+     0.068
     ],
     "cornerRadius": 0.003
    },
    "position": [
-    0.0,
-    -0.047,
-    0.0
+    -0.012,
+    -0.049,
+    0.044
    ],
    "rotationDeg": [
     0,
@@ -189,11 +189,11 @@
    ],
    "colorToken": "darkMetal",
    "explodeAxis": [
-    0.83925,
-    -0.46625,
-    0.27975
+    0.96769,
+    -0.18974,
+    0.16603
    ],
-   "explodeDistance": 0.21448,
+   "explodeDistance": 0.21081,
    "function": "The GPU processes many vertices and pixels in parallel to produce the next frame.",
    "failureEffect": "The display may go blank or rendering may fall back to another GPU."
   },
@@ -203,29 +203,29 @@
    "primitive": "box",
    "params": {
     "size": [
-     0.22,
-     0.083,
-     0.15
+     0.342,
+     0.086,
+     0.18
     ],
     "cornerRadius": 0.003
    },
    "position": [
-    0.0,
-    -0.156,
-    -0.005
+    -0.009,
+    -0.161,
+    0.0
    ],
    "rotationDeg": [
     0,
     0,
     0
    ],
-   "colorToken": "metal",
+   "colorToken": "darkMetal",
    "explodeAxis": [
-    0.16584,
-    -0.9287,
-    0.33168
+    -0.20463,
+    -0.87191,
+    0.44485
    ],
-   "explodeDistance": 0.15075,
+   "explodeDistance": 0.1124,
    "function": "Converts incoming power to the DC voltages used inside the computer.",
    "failureEffect": "Unstable power can reset the system."
   },
@@ -234,29 +234,29 @@
    "name": "Cooling fan",
    "primitive": "gear",
    "params": {
-    "radius": 0.064,
+    "radius": 0.061,
     "thickness": 0.02,
     "teeth": 9,
-    "toothDepth": 0.035
+    "toothDepth": 0.005
    },
    "position": [
-    -0.04,
-    0.11,
-    0.012
+    0.175,
+    0.0,
+    0.0
    ],
    "rotationDeg": [
-    90,
     0,
-    0
+    0,
+    -90
    ],
-   "colorToken": "accent",
+   "colorToken": "darkMetal",
    "explodeAxis": [
+    1.25,
     1,
-    0,
     1
    ],
-   "explodeDistance": 0.29,
-   "function": "Moves air across the processor heat sink to carry heat away.",
+   "explodeDistance": 0.251,
+   "function": "Draws cool air through the front grille. The roof radiator transfers heat from the CPU coolant to the air.",
    "failureEffect": "The processor may slow down to limit its temperature."
   },
   {
@@ -267,14 +267,14 @@
     "size": [
      0.38,
      0.44,
-     0.012
+     0.006
     ],
     "cornerRadius": 0.003
    },
    "position": [
     0.0,
     0.0,
-    0.093
+    0.108
    ],
    "rotationDeg": [
     0,
@@ -283,11 +283,11 @@
    ],
    "colorToken": "glass",
    "explodeAxis": [
-    0.96078,
-    0.03922,
-    0.27451
+    0.99732,
+    0.01885,
+    0.07068
    ],
-   "explodeDistance": 0.51,
+   "explodeDistance": 0.63671,
    "function": "Protects the internals and helps guide the airflow.",
    "failureEffect": "Dust and accidental contact become more likely."
   }
@@ -371,9 +371,9 @@
     "partId": "fan",
     "kind": "spin",
     "axis": [
+     1,
      0,
-     0,
-     1
+     0
     ],
     "ratio": 1,
     "phaseDeg": 0
